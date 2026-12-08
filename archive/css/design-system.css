@@ -1,0 +1,88 @@
+/* ==========================================================================
+   RABA 7 design system  ·  ADTECH × Nothing-style
+   Base tokens:  Open Props (assets/vendor/open-props.min.css, MIT) — spacing, easing, shadows
+   Brand tokens: Tangerine #F26522 + Black + White (+ one warm paper grey)
+   Spacing:      8-pt grid. Use multiples of 4px (Tailwind 1 = 4px). Cards: 24–32px padding,
+                 24px gap between cards, 48–64px between page sections.
+   Radius:       28px cards · 20px tiles · 999px pills & buttons
+   Type:         Plus Jakarta Sans (UI) · Doto (dot-matrix numerals & wordmark) · JetBrains Mono (code)
+   Surfaces:     two tones only — glass WHITE and glass BLACK — orange is the single accent.
+   ========================================================================== */
+:root {
+  --r7-orange: #F26522; --r7-orange-hover: #D95314; --r7-orange-tint: #FFF1E9; --r7-orange-soft: #FF8A4C;
+  --r7-black: #0B0B0C; --r7-white: #FFFFFF; --r7-paper: #F4F4F2;
+  --r7-grey-1: #E6E6E3; --r7-grey-2: #C9C9C6; --r7-grey-3: #8E8E8A; --r7-grey-4: #55555A;
+
+  --r7-space-1: var(--size-2);   /*  8 */
+  --r7-space-2: var(--size-3);   /* 16 */
+  --r7-space-3: var(--size-5);   /* 24 */
+  --r7-space-4: var(--size-7);   /* 32 */
+  --r7-space-5: var(--size-8);   /* 48 */
+  --r7-space-6: var(--size-9);   /* 64 */
+
+  --r7-radius-card: 28px; --r7-radius-tile: 20px; --r7-radius-pill: 999px;
+  --r7-ease: var(--ease-out-4, cubic-bezier(.2,.8,.2,1));
+  --r7-shadow-card: 0 1px 0 rgba(255,255,255,.85) inset, 0 12px 32px -14px rgba(11,11,12,.22);
+  --r7-shadow-dark: 0 1px 0 rgba(255,255,255,.10) inset, 0 18px 40px -16px rgba(11,11,12,.55);
+  --r7-shadow-glow: 0 0 0 1px rgba(242,101,34,.5), 0 14px 36px -10px rgba(242,101,34,.45);
+}
+
+html, body { background: var(--r7-paper); -webkit-font-smoothing: antialiased; }
+body {
+  /* ambient layer so glass has something to refract: dot grid + two soft orange orbs */
+  background:
+    radial-gradient(520px 420px at 8% 4%, rgba(242,101,34,.20), transparent 70%),
+    radial-gradient(560px 460px at 96% 92%, rgba(242,101,34,.14), transparent 70%),
+    radial-gradient(rgba(11,11,12,.13) 1px, transparent 1.3px) 0 0 / 18px 18px,
+    var(--r7-paper);
+  background-attachment: fixed;
+}
+
+/* ---- surfaces ---- */
+.glass {
+  background: rgba(255,255,255,.60); border: 1px solid rgba(255,255,255,.75);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: var(--r7-shadow-card);
+}
+.glass-strong { background: rgba(255,255,255,.84); border: 1px solid rgba(255,255,255,.9); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); box-shadow: var(--r7-shadow-card); }
+.glass-dark {
+  background: rgba(11,11,12,.86); color: #fff; border: 1px solid rgba(255,255,255,.10);
+  -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: var(--r7-shadow-dark);
+}
+.tile { background: rgba(255,255,255,.52); border: 1px solid rgba(11,11,12,.07); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.glass-dark .tile, .tile-dark { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10); }
+
+/* text on black */
+.glass-dark .text-slate2, .glass-dark .text-ink\/70 { color: rgba(255,255,255,.64); }
+.glass-dark .text-silver { color: rgba(255,255,255,.42); }
+.glass-dark .bg-canvas { background: rgba(255,255,255,.07); }
+.glass-dark .border-ink\/8, .glass-dark .border-ink\/10 { border-color: rgba(255,255,255,.12); }
+
+/* dot-matrix details (Nothing-style) */
+.dot-font { font-family: 'Doto', 'JetBrains Mono', monospace; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.dots-light { background-image: radial-gradient(rgba(11,11,12,.16) 1px, transparent 1.3px); background-size: 14px 14px; }
+.dots-dark  { background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.3px); background-size: 14px 14px; }
+.dots-orange{ background-image: radial-gradient(rgba(242,101,34,.55) 1.2px, transparent 1.6px); background-size: 12px 12px; }
+
+/* press feedback on every button */
+button { transition: transform .15s var(--r7-ease), background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+button:active:not(:disabled) { transform: scale(.97); }
+.lift { transition: transform .3s var(--r7-ease), box-shadow .3s var(--r7-ease); }
+.lift:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -18px rgba(11,11,12,.35); }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .45s var(--r7-ease) both; }
+@keyframes pop { 0% { transform: scale(.97); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.pop { animation: pop .25s var(--r7-ease) both; }
+@keyframes blink { 50% { opacity: .25; } }
+.live-dot { animation: blink 1.2s ease-in-out infinite; }
+@keyframes wave { 0%,100% { height: 4px; } 50% { height: 20px; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toastIn .35s var(--r7-ease) both; }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+.grid > * { min-width: 0; }
+::selection { background: rgba(242,101,34,.28); }
+:focus-visible { outline: 2px solid var(--r7-orange); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

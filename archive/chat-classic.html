@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RABA 7 · ADTECH AI</title>
+  <link rel="icon" href="assets/adtech-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="chat.css" />
+</head>
+<body>
+  <header class="topbar glass">
+    <button class="menu-btn" id="menu-btn" aria-label="Toggle sidebar">☰</button>
+    <img class="brand-logo" src="assets/adtech-logo.svg" alt="ADTECH" />
+    <span class="raba-pill">RABA 7</span>
+    <span class="tagline">AI-native. Enterprise-grade. Built for industries where failure costs.</span>
+    <span class="model-tag"><i></i>Claude Opus 5.5</span>
+  </header>
+
+  <div class="app">
+    <aside class="sidebar glass" id="sidebar">
+      <button class="new-chat" id="new-chat">+ New chat</button>
+
+      <h3>Conversations</h3>
+      <ul class="convo-list" id="convo-list"></ul>
+
+      <h3>Topics</h3>
+      <div class="topics" id="topics"></div>
+    </aside>
+
+    <main class="chat glass">
+      <div class="chat-header">
+        <h1 id="chat-title">New chat</h1>
+      </div>
+
+      <section class="messages" id="messages" aria-live="polite">
+        <div class="empty" id="empty">
+          <span class="raba-pill big">RABA 7</span>
+          <h2>What are you working on?</h2>
+          <p>Ask about programmatic, campaign metrics, measurement, privacy, CTV, retail media, and more.</p>
+          <div class="starters" id="starters"></div>
+        </div>
+      </section>
+
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="Ask RABA 7 anything about adtech… (Enter to send, Shift+Enter for a new line)" required></textarea>
+        <button type="submit" id="send">Send</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="chat.js"></script>
+</body>
+</html>

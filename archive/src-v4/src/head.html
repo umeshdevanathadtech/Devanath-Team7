@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RABA 7 · ADTECH</title>
+  <link rel="icon" href="assets/adtech-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Doto:wght@400;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/vendor/open-props.min.css" />
+  <link rel="stylesheet" href="assets/design-system.css" />
+  <script src="assets/vendor/tailwind.js"></script>
+  <script>
+    // Tokens from raba7-design-system.json
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          tangerine: { DEFAULT: "#F26522", hover: "#D95314", tint: "#FFF1E9", soft: "#FF8A4C" },
+          ink: "#0B0B0C", slate2: "#55555A", silver: "#8E8E8A", canvas: "#F4F4F2",
+          // two-tone system: every status colour collapses to orange / black / grey
+          ok: "#0B0B0C", risk: "#F26522", fusion: "#0B0B0C", gemini: "#0B0B0C", claude: "#F26522", groq: "#8E8E8A",
+        },
+        fontFamily: { sans: ["'Plus Jakarta Sans'", "-apple-system", "BlinkMacSystemFont", "'SF Pro Display'", "sans-serif"], mono: ["'JetBrains Mono'", "ui-monospace", "monospace"], dot: ["Doto", "'JetBrains Mono'", "monospace"] },
+        borderRadius: { squircle: "28px", sub: "20px" },
+      } },
+    };
+  </script>
+  
+</head>
+<body class="font-sans text-ink text-[14px] leading-relaxed antialiased">
+  <div id="root"><p class="text-center text-slate2 mt-[30vh]">Loading RABA 7…</p></div>
+  <script src="assets/vendor/react.min.js"></script>
+  <script src="assets/vendor/react-dom.min.js"></script>
+  <script src="assets/vendor/babel.min.js"></script>
+  

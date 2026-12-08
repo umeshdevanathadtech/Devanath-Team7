@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RABA 7 × Agent KAI · ADTECH</title>
+  <link rel="icon" href="assets/adtech-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="assets/vendor/tailwind.js"></script>
+  <script>
+    // Tokens from raba7-design-system.json
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tangerine: { DEFAULT: "#F26522", hover: "#D95314", tint: "#FFF4ED", soft: "#FB923C" },
+            silver: "#9CA3AF", slate2: "#4B5563", ink: "#111827", canvas: "#F7F8FA",
+            gemini: "#2563EB", claude: "#D97706", groq: "#059669",
+            ok: "#10B981", fusion: "#7C3AED", risk: "#EF4444",
+          },
+          fontFamily: {
+            sans: ["'Plus Jakarta Sans'", "-apple-system", "BlinkMacSystemFont", "'SF Pro Display'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
+          },
+          borderRadius: { squircle: "24px", sub: "16px" },
+          boxShadow: {
+            card: "0 12px 32px -4px rgba(17,24,39,0.06), 0 2px 6px -1px rgba(242,101,34,0.05)",
+            glow: "0 0 0 2px rgba(242,101,34,0.35), 0 16px 36px -6px rgba(242,101,34,0.16)",
+            btn: "0 10px 24px -10px rgba(242,101,34,0.8)",
+          },
+          backgroundImage: {
+            metallic: "linear-gradient(135deg, #FF7A2F 0%, #F26522 48%, #9CA3AF 100%)",
+            consensus: "linear-gradient(135deg, #F26522 0%, #FB923C 55%, #4B5563 100%)",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 10% 10%, rgba(242,101,34,0.13), transparent 40%),
+        radial-gradient(circle at 90% 15%, rgba(156,163,175,0.16), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(251,146,60,0.09), transparent 48%),
+        #F7F8FA;
+      background-attachment: fixed;
+    }
+    .glass { background: rgba(255,255,255,0.82); border: 1px solid rgba(255,255,255,0.78);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); }
+    .glass-hi { background: rgba(255,255,255,0.94); }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .rise { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes pop { 0% { transform: scale(.96); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .pop { animation: pop .35s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes pulseGlow { 50% { box-shadow: 0 0 0 6px rgba(242,101,34,.08), 0 8px 24px -4px rgba(242,101,34,.8); } }
+    .pill-glow { box-shadow: 0 0 0 3px rgba(242,101,34,.12), 0 6px 18px -4px rgba(242,101,34,.7); animation: pulseGlow 3s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
+    .live-dot { animation: blink 1.2s ease-in-out infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .shimmer { background: linear-gradient(90deg, #F3F4F6 25%, #FFF4ED 50%, #F3F4F6 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .grid > * { min-width: 0; }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-ink text-[14px] leading-relaxed antialiased">
+  <div id="root"><p class="text-center text-slate2 mt-[30vh]">Loading RABA 7…</p></div>
+
+  <script src="assets/vendor/react.min.js"></script>
+  <script src="assets/vendor/react-dom.min.js"></script>
+  <script src="assets/vendor/babel.min.js"></script>
+  <script type="text/babel" data-presets="react" src="raba7-v2-data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="raba7-v2-ui.jsx"></script>
+  <script type="text/babel" data-presets="react" src="raba7-v2-steps-a.jsx"></script>
+  <script type="text/babel" data-presets="react" src="raba7-v2-steps-b.jsx"></script>
+  <script type="text/babel" data-presets="react" src="raba7-v2-app.jsx"></script>
+</body>
+</html>

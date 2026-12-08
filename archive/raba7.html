@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RABA 7 · ADTECH</title>
+  <link rel="icon" href="assets/adtech-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="assets/vendor/tailwind.js"></script>
+  <script>
+    // Tokens from raba7-design-system.json
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tangerine: { DEFAULT: "#F26522", hover: "#D95314", tint: "#FFF4ED", soft: "#FB923C" },
+            silver: "#9CA3AF", slate2: "#4B5563", ink: "#111827", canvas: "#F7F8FA",
+            gemini: "#2563EB", claude: "#D97706", groq: "#059669",
+            ok: "#10B981", fusion: "#7C3AED", risk: "#EF4444",
+          },
+          fontFamily: {
+            sans: ["'Plus Jakarta Sans'", "-apple-system", "BlinkMacSystemFont", "'SF Pro Display'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
+          },
+          borderRadius: { squircle: "24px", sub: "16px" },
+          boxShadow: {
+            card: "0 12px 32px -4px rgba(17,24,39,0.06), 0 2px 6px -1px rgba(242,101,34,0.05)",
+            glow: "0 0 0 2px rgba(242,101,34,0.35), 0 16px 36px -6px rgba(242,101,34,0.16)",
+            btn: "0 10px 24px -10px rgba(242,101,34,0.8)",
+          },
+          backgroundImage: {
+            metallic: "linear-gradient(135deg, #FF7A2F 0%, #F26522 48%, #9CA3AF 100%)",
+            consensus: "linear-gradient(135deg, #F26522 0%, #FB923C 55%, #4B5563 100%)",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body { background: #fff; }
+    body { -webkit-font-smoothing: antialiased; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .rise { animation: rise .4s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes pop { 0% { transform: scale(.97); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .pop { animation: pop .25s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes blink { 50% { opacity: .25; } }
+    .live-dot { animation: blink 1.2s ease-in-out infinite; }
+    .grid > * { min-width: 0; }
+    ::selection { background: #FFE0CE; }
+    :focus-visible { outline: 2px solid #F26522; outline-offset: 2px; }
+  </style>
+</head>
+<body class="font-sans text-ink text-[14px] leading-relaxed antialiased">
+  <div id="root"><p class="text-center text-slate2 mt-[30vh]">Loading RABA 7…</p></div>
+  <script src="assets/vendor/react.min.js"></script>
+  <script src="assets/vendor/react-dom.min.js"></script>
+  <script src="assets/vendor/babel.min.js"></script>
+  <script type="text/babel" data-presets="react" src="r7-data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="r7-core.jsx"></script>
+  <script type="text/babel" data-presets="react" src="r7-chat.jsx"></script>
+  <script type="text/babel" data-presets="react" src="r7-pages.jsx"></script>
+  <script type="text/babel" data-presets="react" src="r7-app.jsx"></script>
+</body>
+</html>
