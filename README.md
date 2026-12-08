@@ -1,6 +1,6 @@
 # RABA 7 · ADTECH idea workspace
 
-Open `http://localhost:8000/` after `python3 server.py` (or `.venv/bin/python server.py`). Everything the UI needs is in `index.html`.
+Open `http://localhost:8000/` after `python3 server.py` (or `.venv/bin/python server.py`). Everything the UI needs is in one file, `index.html` (React, Tailwind, Babel, fonts and logo are embedded; no internet needed). Just double-click it.
 
 **Sign in** with one of two accounts: Admin (Vikramaditya Nair) or Demo user (Ananya Sharma).
 
