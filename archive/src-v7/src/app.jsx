@@ -41,21 +41,24 @@ function OutlineMenu({ o }) {
 
 /* ---------- Stepper: shown only inside an idea ---------- */
 function Stepper({ done, cur, go }) {
+  const n = STEPS6.length;
   return (
-    <div className="overflow-x-auto no-scrollbar">
-      <div className="flex items-center min-w-max">
+    <nav aria-label="Idea steps" className="w-full">
+      <ol className="flex w-full">
         {STEPS6.map((j, i) => {
           const d = done[i], c = cur === i + 1;
-          return <React.Fragment key={j.id}>
-            <button onClick={() => go(i + 1)} title={j.help} className={cx("flex items-center gap-2 h-10 pl-2 pr-4 rounded-full transition", c ? "bg-ink text-white" : "hover:bg-ink/[.05]")}>
-              <span className={cx("h-6 w-6 rounded-full grid place-items-center text-[11px] font-bold dot-font", d ? "bg-tangerine text-white" : c ? "bg-white text-ink" : "bg-ink/[.08] text-slate2")}>{d ? <Icon n="check" s={12} c="#fff" /> : i + 1}</span>
-              <span className={cx("text-[13px] font-medium", !c && "text-slate2")}>{j.short}</span>
-            </button>
-            {i < STEPS6.length - 1 && <span className={cx("h-px w-4 sm:w-8 shrink-0", d ? "bg-tangerine" : "bg-ink/15")} />}
-          </React.Fragment>;
+          return (
+            <li key={j.id} className="relative flex-1 min-w-0">
+              {i < n - 1 && <span aria-hidden className={cx("absolute top-[17px] left-1/2 w-full h-[3px] rounded-full", d ? "bg-tangerine" : "bg-ink/12")} />}
+              <button onClick={() => go(i + 1)} title={j.help} aria-current={c ? "step" : undefined} className="relative z-10 w-full flex flex-col items-center gap-1.5 group">
+                <span className={cx("h-[36px] w-[36px] rounded-full grid place-items-center text-[13px] font-bold dot-font transition ring-4 ring-white/70", c ? "bg-ink text-white scale-110" : d ? "bg-tangerine text-white" : "bg-[#E7E7E5] text-slate2 group-hover:bg-ink/20")}>{d && !c ? <Icon n="check" s={14} c="#fff" /> : i + 1}</span>
+                <span className={cx("text-[11px] sm:text-[13px] leading-tight text-center truncate max-w-full px-0.5", c ? "font-semibold text-ink" : "font-medium text-slate2 group-hover:text-ink")}>{j.short}</span>
+              </button>
+            </li>
+          );
         })}
-      </div>
-    </div>
+      </ol>
+    </nav>
   );
 }
 
@@ -64,14 +67,14 @@ const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?
 const INITIAL = {
   wstep: 0, riskOk: {}, reuseAdd: {}, extra: [], meeting: "idle", meetingLines: 0, mlink: "", mset: { transcript: true, ideas: true, notes: true, answer: true, simplify: true, research: true, prototype: true, muted: false },
   fused: false, opened: false, selected: "IDEA-FUSION-01", mode: "auto", brain: "claude",
-  improved: {}, rescued: false, vaultRequested: false, vaultApproved: false, vaultSeen: false, usedPalette: false, podConfirmed: false, built: {}, exec: {}, ms: {}, audit: [],
+  improved: {}, edits: {}, dashHide: {}, rescued: false, vaultRequested: false, vaultApproved: false, vaultSeen: false, usedPalette: false, podConfirmed: false, built: {}, exec: {}, ms: {}, audit: [],
   status: { "IDEA-FUSION-01": "Under Review", "IDEA-007": "Under Review", "IDEA-004": "Submitted", "IDEA-005": "Under Review", "IDEA-006": "Under Review", "IDEA-008": "Under Review" },
   comments: {
     "IDEA-FUSION-01": [{ who: "vikram", text: "Strong merge. Please make sure all three authors get co-credit.", tag: "Committee" }],
     "IDEA-007": [{ who: "divya", text: "SEC-AUDIT-109 is still open — this would close it for good.", tag: "Submitter note" }], "IDEA-004": [],
   },
 };
-const KEY = "raba7.v6.";
+const KEY = "raba7.v7.";
 
 function ChatPane({ thread, prefs, setPrefs, user, save, pending, clearPending, onIdea, onNav, onBatch }) {
   const chat = useChat(thread.msgs, (m) => save(thread.id, m)); const ran = useRef(false);

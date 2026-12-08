@@ -1,14 +1,17 @@
 /* ---------- Shared accordion ---------- */
-function Acc({ title, meta, open: o0 = false, children, dark }) {
+function Acc({ title, meta, open: o0 = false, children, dark, onHide }) {
   const [open, setOpen] = useState(o0);
   return (
     <div className={cx("rounded-[24px] overflow-hidden", dark ? "glass-dark dots-dark text-white" : "glass")}>
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="w-full flex items-center gap-4 px-5 sm:px-6 py-4 text-left">
-        <span data-sec className="flex-1 min-w-0 text-[16px] font-semibold tracking-tight">{title}</span>
-        {meta && <span className={cx("hidden sm:block text-[12.5px] truncate max-w-[55%]", dark ? "text-white/60" : "text-slate2")}>{meta}</span>}
-        <span className={cx("transition-transform shrink-0", open && "rotate-180")}><Icon n="down" s={16} /></span>
-      </button>
-      {open && <div className="px-5 sm:px-6 pb-6 pt-1 rise">{children}</div>}
+      <div className="flex items-center gap-1 pr-3 sm:pr-4">
+        <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex-1 min-w-0 flex items-center gap-3 sm:gap-4 pl-5 sm:pl-6 py-4 text-left">
+          <span data-sec className="shrink-0 text-[16px] font-semibold tracking-tight">{title}</span>
+          {meta && <span className={cx("flex-1 min-w-0 text-[12.5px] truncate", dark ? "text-white/60" : "text-slate2")}>{meta}</span>}
+          <span className={cx("transition-transform shrink-0", open && "rotate-180")}><Icon n="down" s={16} /></span>
+        </button>
+        {onHide && <button onClick={onHide} title="Hide this section" aria-label={"Hide " + title} className={cx("h-8 w-8 shrink-0 rounded-full grid place-items-center text-[14px]", dark ? "hover:bg-white/10" : "hover:bg-ink/[.06] text-slate2")}>✕</button>}
+      </div>
+      {open && <div className="px-4 sm:px-6 pb-5 sm:pb-6 pt-1 rise">{children}</div>}
     </div>
   );
 }

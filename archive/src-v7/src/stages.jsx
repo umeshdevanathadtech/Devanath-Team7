@@ -34,11 +34,34 @@ function Rescue({ s, set, me, bare }) {
     </Card>
   );
 }
+function SpecRow({ x, e, me, onChange }) {
+  const [edit, setEdit] = useState(false); const [draft, setDraft] = useState("");
+  const mode = e && e.mode; const text = mode === "human" ? e.text : mode === "ai" ? x.up : x.base;
+  const start = () => { setDraft(text); setEdit(true); };
+  const save = () => { const v = draft.trim(); if (v) onChange({ mode: "human", text: v, by: me }); setEdit(false); };
+  return (
+    <div className={cx("rounded-[20px] tile px-4 py-3.5 transition", mode === "human" && "border-ink/40", mode === "ai" && "border-tangerine/40")}>
+      <div className="flex flex-wrap items-center gap-2 mb-1.5"><Pill tone={mode === "human" ? "ink" : mode === "ai" ? "orange" : "slate"}>{mode === "human" ? "✎ Corrected by " + PEOPLE[e.by].name.split(" ")[0] : mode === "ai" ? "AI suggestion applied" : "Original"}</Pill>{mode && <span className="text-[11.5px] text-silver line-through truncate max-w-[60%]">{x.base}</span>}</div>
+      {edit ? <div className="flex flex-col sm:flex-row gap-2"><textarea autoFocus value={draft} onChange={(ev) => setDraft(ev.target.value)} rows={2} aria-label="Edit this improvement" className="flex-1 min-w-0 rounded-2xl border border-ink/15 px-4 py-2.5 text-[14px] outline-none focus:border-tangerine/60 resize-none bg-white" />
+        <div className="flex sm:flex-col gap-2"><Btn kind="dark" className="!h-9 !px-4 !text-[13px]" onClick={save}>Save</Btn><Btn kind="ghost" className="!h-9 !px-4 !text-[13px]" onClick={() => setEdit(false)}>Cancel</Btn></div></div>
+        : <div className="flex flex-col sm:flex-row sm:items-center gap-3"><p className="flex-1 text-[14px] font-medium min-w-0">{text}</p>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            {mode !== "ai" && <button onClick={() => onChange({ mode: "ai" })} className="h-8 px-3.5 rounded-full bg-tangerine/12 text-[#D95314] text-[12.5px] font-semibold hover:bg-tangerine/20">{mode === "human" ? "Use AI’s version" : "Replace with AI"}</button>}
+            <button onClick={start} className="h-8 px-3.5 rounded-full glass text-[12.5px] font-medium hover:bg-white">Edit</button>
+            {mode && <button onClick={() => onChange(null)} className="h-8 px-3.5 rounded-full glass text-[12.5px] font-medium hover:bg-white">Back to original</button>}</div></div>}
+      {!mode && !edit && <p className="text-[12.5px] text-slate2 mt-2"><b className="text-[#D95314]">AI suggests: </b>{x.up}</p>}
+    </div>
+  );
+}
 function Refine({ s, set, go, me }) {
   const tab = s.selected; const [runs, setRuns] = useState(200);
   const idea = TOP[tab]; const improved = idea && !!s.improved[idea.id];
   const base = idea && (s.mode === "manual" ? idea.brains[s.brain].score : idea.confidence);
   const conf = idea && Math.min(99, base + (improved ? idea.boosted - idea.confidence : 0));
+  const edits = s.edits || {};
+  const commit = (next) => { const any = idea.spec.some((_, k) => (next[idea.id + k] || {}).mode); set((st) => ({ edits: next, improved: { ...st.improved, [idea.id]: any } })); };
+  const setRow = (i, v) => { const n = { ...edits }; if (v) n[idea.id + i] = v; else delete n[idea.id + i]; commit(n); if (v) audit(set, me, (v.mode === "human" ? "Corrected improvement " : "AI replaced improvement ") + (i + 1) + " of " + idea.id); };
+  const setAll = (on) => { const n = { ...edits }; idea.spec.forEach((x, i) => { if (on) { if (!n[idea.id + i]) n[idea.id + i] = { mode: "ai" }; } else delete n[idea.id + i]; }); commit(n); };
   const cost = idea && Math.round(idea.compute.baseCost * (runs / 200) * (improved ? 1.15 : 1));
   return (
     <div>
@@ -58,9 +81,11 @@ function Refine({ s, set, go, me }) {
           </div>
           <div className="grid md:grid-cols-3 gap-6">{Object.entries(BRAINS).map(([k, b]) => { const active = s.mode === "auto" || s.brain === k; return (
             <Card key={k} className={cx("p-5 border-t-[3px] transition", !active && "opacity-40 grayscale")} style={{ borderTopColor: b.color }}><div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: b.color }} /><b>{b.name}</b><span className="text-[12px] text-silver">{b.lens}</span></div><span className="dot-font text-[30px]" style={{ color: b.color }}>{idea.brains[k].score}</span></div><p className="text-[13.5px] text-slate2 mt-2">{idea.brains[k].note}</p></Card>); })}</div>
-          <Card className={cx("p-6 transition", improved && "border-tangerine/40 ring-4 ring-tangerine/10")}>
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-5"><div><Label>Make it stronger</Label><div data-sec className="text-[18px] font-semibold">Improvements RABA 7 suggests</div></div><Switch on={improved} onChange={(v) => { set((st) => ({ improved: { ...st.improved, [idea.id]: v } })); if (v) audit(set, me, `Applied improvements to ${idea.id}`); }} label="Apply improvements" /></div>
-            <div className="space-y-2.5">{idea.spec.map((x, i) => <div key={i} className="grid md:grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-[20px] tile px-4 py-3"><span className={cx("text-[13.5px] transition", improved ? "text-silver line-through" : "font-medium")}>{x.base}</span><span className={cx("text-tangerine transition", improved ? "opacity-100" : "opacity-20")}>→</span><span className={cx("text-[13.5px] font-semibold transition-all duration-500", improved ? "opacity-100" : "opacity-0 -translate-x-2")}>{x.up}</span></div>)}</div></Card>
+          <Card className={cx("p-5 sm:p-6 transition", improved && "border-tangerine/40 ring-4 ring-tangerine/10")}>
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-2"><div><Label>Make it stronger</Label><div data-sec className="text-[18px] font-semibold">Improvements: AI suggests, a person has the last word</div></div><Switch on={improved} onChange={(v) => { setAll(v); if (v) audit(set, me, `Applied all AI improvements to ${idea.id}`); }} label="Use all AI suggestions" /></div>
+            <p className="text-[13px] text-slate2 mb-4">Each line is one slot. The AI can replace it, and you can correct the wording in the same slot. Your edit always wins over the AI.</p>
+            <div className="space-y-2.5">{idea.spec.map((x, i) => <SpecRow key={idea.id + i} x={x} e={edits[idea.id + i]} me={me} onChange={(v) => setRow(i, v)} />)}</div>
+            <div className="mt-4 flex flex-wrap gap-2 text-[12.5px] text-slate2"><span className="rounded-full bg-ink/[.06] px-3 py-1">{idea.spec.filter((_, i) => (edits[idea.id + i] || {}).mode === "ai").length} by AI</span><span className="rounded-full bg-ink/[.06] px-3 py-1">{idea.spec.filter((_, i) => (edits[idea.id + i] || {}).mode === "human").length} corrected by a person</span><span className="rounded-full bg-ink/[.06] px-3 py-1">{idea.spec.filter((_, i) => !(edits[idea.id + i] || {}).mode).length} original</span></div></Card>
         </div>)}
       <StageNav n={2} go={go} />
     </div>

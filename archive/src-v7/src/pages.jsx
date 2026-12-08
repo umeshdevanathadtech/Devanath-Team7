@@ -46,19 +46,19 @@ function Reading({ id, compact }) {
   return <div className={cx("space-y-2", !compact && "grid sm:grid-cols-2 gap-3 space-y-0")}>{items.map((x) => <a key={x.u} href={x.u} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="flex items-start gap-2.5 rounded-2xl tile px-3.5 py-2.5 hover:bg-white/80 transition"><span className={cx("shrink-0 mt-0.5 rounded-full px-2 py-0.5 text-[10.5px] font-semibold", x.k === "Video" ? "bg-ink text-white" : "bg-tangerine-tint text-tangerine-hover")}>{x.k}</span><span className="text-[13px] leading-snug flex-1">{x.t}<span className="block text-[11.5px] text-silver">{x.s} ↗</span></span></a>)}</div>;
 }
 function RankCard({ id, onOpen, status }) {
-  const t = TOP[id], p = P(id);
+  const t = TOP[id], p = P(id); const [rd, setRd] = useState(false);
   return (
-    <div className="rounded-[28px] overflow-hidden lift glass flex flex-col cursor-pointer group" onClick={() => onOpen(id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen(id)}>
-      <div className="p-6 sm:p-7 flex-1">
-        <div className="flex items-center justify-between mb-5"><span className="dot-font text-[26px] text-tangerine">#{t.rank}</span><StatusPill s={status} /></div>
-        <h3 className="text-[21px] font-semibold tracking-[-0.02em] leading-snug mb-2">{p.title}</h3>
-        <p className="text-[14.5px] text-slate2 mb-5">{p.short}</p>
-        <div className="text-[11px] font-semibold uppercase tracking-[.1em] text-silver mb-2">Related reading</div>
-        <Reading id={id} compact />
+    <div className="rounded-[24px] overflow-hidden lift glass flex flex-col cursor-pointer group" onClick={() => onOpen(id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen(id)}>
+      <div className="p-4 sm:p-5 flex-1">
+        <div className="flex items-center justify-between mb-2.5"><span className="dot-font text-[22px] text-tangerine">#{t.rank}</span><StatusPill s={status} /></div>
+        <h3 className="text-[17px] sm:text-[18px] font-semibold tracking-[-0.02em] leading-snug mb-1.5">{p.title}</h3>
+        <p className="text-[13.5px] text-slate2">{p.short}</p>
+        <button onClick={(e) => { e.stopPropagation(); setRd(!rd); }} aria-expanded={rd} className="mt-3 text-[12.5px] font-medium text-slate2 hover:text-ink underline underline-offset-2">{rd ? "Hide reading" : "Related reading"}</button>
+        {rd && <div className="mt-2 rise"><Reading id={id} compact /></div>}
       </div>
-      <div className="glass-dark dots-dark px-6 sm:px-7 py-5 flex items-center gap-4 !rounded-none">
-        <div className="dot-font text-[44px] leading-none text-tangerine">{t.confidence}</div>
-        <div className="text-[12px] leading-tight text-white/60">score<br />out of 100</div>
+      <div className="glass-dark dots-dark px-4 sm:px-5 py-3 flex items-center gap-3 !rounded-none">
+        <div className="dot-font text-[32px] leading-none text-tangerine">{t.confidence}</div>
+        <div className="text-[11.5px] leading-tight text-white/60">score<br />out of 100</div>
         <span className="ml-auto text-[13px] font-medium text-white group-hover:text-tangerine transition flex items-center gap-1">Open<Icon n="chev" s={14} /></span>
       </div>
     </div>
@@ -101,29 +101,22 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
   const fuse = () => { setFusing(true); setTimeout(() => { set({ fused: true }); setFusing(false); audit(set, me, "Merged IDEA-001, 002 and 003 into one idea"); }, 900); };
   const others = ["IDEA-005", "IDEA-006"]; const rescueScore = s.rescued ? RESCUE.to : RESCUE.from;
   const pending = Object.keys(st).filter((k) => st[k] === "Under Review").length;
+  const hide = s.dashHide || {}; const tog = (k) => set((st) => ({ dashHide: { ...st.dashHide, [k]: !st.dashHide?.[k] } }));
+  const SECS = [["merge", s.fused ? "Merged" : "Merge"], ["rank", "Ranking"], ["rescue", "Rescue clinic"], ["submitted", "Submitted"], ["more", "More ideas"]];
+  const stats = [[String(all.length), "submitted"], [s.fused ? "1" : "3", s.fused ? "merged into 1" : "to merge"], [s.fused ? String(TOP["IDEA-FUSION-01"].confidence) : "—", "top score"], [String(rescueScore), s.rescued ? "rescued" : "needs rescue"]];
   return (
     <Page wide>
-      <header className="mb-10 rise">
-        <h1 className="text-[36px] sm:text-[52px] font-semibold tracking-[-0.04em] leading-[1.02] mb-4">Your ideas.</h1>
-        <p className="text-slate2 text-[17px] max-w-[54ch]">Read what was submitted, merge the copies, then see the ranking. Open a top idea to go through it step by step.</p>
+      <header className="mb-5 rise flex flex-wrap items-end justify-between gap-4">
+        <div><h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.035em] leading-[1.04] mb-1.5">Your ideas.</h1>
+          <p className="text-slate2 text-[15px] max-w-[54ch]">Merge the copies, then see the ranking. Open a top idea to go step by step.</p></div>
+        <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">{stats.map(([v, l]) => <div key={l} className="rounded-[18px] tile px-1.5 sm:px-4 py-2.5 text-center sm:text-left min-w-0"><div className="dot-font text-[22px] sm:text-[28px] leading-none">{v}</div><div className="text-[10.5px] sm:text-[12px] leading-tight text-slate2 mt-1">{l}</div></div>)}</div>
       </header>
-
-      <div className="rounded-[28px] glass p-6 sm:p-8 grid grid-cols-2 sm:grid-cols-4 gap-6 mb-16">
-        {[[String(all.length), "ideas submitted"], [s.fused ? "1" : "3", s.fused ? "copies merged into 1" : "copies to merge"], [s.fused ? String(TOP["IDEA-FUSION-01"].confidence) : "—", "top score"], [String(rescueScore), s.rescued ? "rescued idea" : "needs rescue"]].map(([v, l]) => (
-          <div key={l}><div className="dot-font text-[44px] leading-none">{v}</div><div className="text-[13px] text-slate2 mt-2">{l}</div></div>))}
-      </div>
-
-      <section className="mb-16">
-        <div className="flex items-end justify-between gap-4 mb-5"><Eyebrow>1 · Submitted ideas</Eyebrow></div>
-        <div className="rounded-[28px] glass divide-y divide-ink/8 overflow-hidden mb-6">
-          {all.map((i) => <SubmittedRow key={i.id} idea={i} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} merged={s.fused && DUP_IDS.includes(i.id)} />)}
-        </div>
-        <AddIdea me={me} set={set} openMeeting={openMeeting} />
-      </section>
-
-      <section className="mb-16">
-        <Eyebrow>2 · Merge copies</Eyebrow>
-        {!s.fused ? (
+      <div className="flex flex-wrap items-center gap-2 mb-5" role="group" aria-label="Show or hide sections"><span className="text-[12.5px] text-slate2 mr-1">Show:</span>
+        {SECS.map(([k, l]) => <button key={k} onClick={() => tog(k)} aria-pressed={!hide[k]} className={cx("h-8 px-3.5 rounded-full text-[12.5px] font-medium transition", hide[k] ? "bg-ink/[.06] text-silver line-through" : "bg-ink text-white")}>{l}</button>)}
+        {Object.values(hide).some(Boolean) && <button onClick={() => set({ dashHide: {} })} className="h-8 px-3 text-[12.5px] underline text-slate2">Show all</button>}</div>
+      <div className="space-y-4">
+        {!hide.merge && <Acc key={"m" + s.fused} open={!s.fused} onHide={() => tog("merge")} title={s.fused ? "Copies merged" : "Merge copies"} meta={s.fused ? "3 ideas became 1" : "3 copies · 84% overlap"} dark={!s.fused}>
+          {!s.fused ? (
           <div className="rounded-[28px] glass-dark dots-dark p-7 sm:p-8">
             <div className="flex flex-wrap items-start gap-6">
               <div className="flex-1 min-w-[260px]"><div className="flex items-center gap-2 mb-2"><Pill tone="orange">84% overlap</Pill></div><div className="text-[24px] font-semibold tracking-[-0.02em] leading-tight mb-2">Three ideas say the same thing</div>
@@ -132,31 +125,35 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
               <Btn kind="orange" className="!h-12 !px-8" onClick={fuse} disabled={fusing}>{fusing ? "Merging…" : "Merge them"}</Btn>
             </div>
           </div>
-        ) : (
+          ) : (
           <div className="rounded-[28px] glass p-6 sm:p-8 pop flex flex-wrap items-center gap-5"><span className="h-11 w-11 rounded-full bg-ink grid place-items-center"><Icon n="check" s={18} c="#F26522" /></span>
             <div className="flex-1 min-w-[240px]"><div className="text-[12px] text-silver font-mono">IDEA-FUSION-01 · from IDEA-001 + 002 + 003</div><div className="text-[20px] font-semibold tracking-tight">{P("IDEA-FUSION-01").title}</div></div><AvatarStack ids={["rohan", "meera", "karthik"]} size={34} /></div>
-        )}
-      </section>
+          )}
+        </Acc>}
 
-      <section className="mb-16">
-        <Eyebrow>3 · Ranking</Eyebrow>
-        {!s.fused ? (
-          <div className="rounded-[28px] tile border-dashed p-10 text-center dots-light"><div className="dot-font text-[40px] mb-2 text-silver">?</div><p className="text-slate2 text-[15px]">Merge the copies first. Then RABA 7 ranks every idea by score.</p></div>
-        ) : (
-          <div className="rise">
-            <div className="grid md:grid-cols-3 gap-6 mb-8">{topIds.map((id) => <RankCard key={id} id={id} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
-            <div className="rounded-[28px] overflow-hidden border-2 border-tangerine/60 glass mb-8" id="rescue">
+        {!hide.rank && <Acc open onHide={() => tog("rank")} title="Ranking" meta={s.fused ? "Top 3 by score" : "Merge first"}>
+          {!s.fused ? <div className="rounded-[24px] tile border-dashed p-8 text-center dots-light"><div className="dot-font text-[36px] mb-1 text-silver">?</div><p className="text-slate2 text-[14.5px]">Merge the copies first. Then RABA 7 ranks every idea by score.</p></div> : (
+            <div className="grid md:grid-cols-3 gap-4">{topIds.map((id) => <RankCard key={id} id={id} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
+          )}
+        </Acc>}
+
+        {!hide.rescue && s.fused && <div id="rescue" className="rounded-[26px] ring-2 ring-tangerine/50"><Acc onHide={() => tog("rescue")} title="#4 · Rescue clinic" meta={s.rescued ? "Rescued, in the review queue" : "Too vague to rank. RABA 7 can help."}>
               <div className="px-6 sm:px-8 pt-6 flex flex-wrap items-center gap-3"><span className="dot-font text-[26px] text-tangerine">#4</span><Pill tone="ink">Rescue clinic</Pill><span className="text-[13.5px] text-slate2">{s.rescued ? "Rescued and moved into the review queue." : "Too vague to rank — RABA 7 can help the author fix it."}</span></div>
               <div className="p-3 sm:p-4"><Rescue s={s} set={set} me={me} bare /></div>
               <div className="px-6 sm:px-8 pb-6"><div className="text-[11px] font-semibold uppercase tracking-[.1em] text-silver mb-2">Related video</div><Reading id="IDEA-008" compact /></div>
-            </div>
-            <Eyebrow>More ideas</Eyebrow>
-            <div className="rounded-[28px] glass divide-y divide-ink/8 overflow-hidden">
-              {others.map((id) => <div key={id} className="flex flex-wrap items-center gap-4 px-6 sm:px-8 py-6"><Avatar id={id === "IDEA-005" ? "priya" : "arjun"} size={44} /><div className="flex-1 min-w-[220px]"><div className="text-[19px] font-semibold tracking-tight">{P(id).title}</div><div className="text-[14px] text-slate2">{P(id).short}</div></div><Pill>{id === "IDEA-005" ? "Quick win" : "Facilities"}</Pill></div>)}
-            </div>
+        </Acc></div>}
+
+        {!hide.submitted && <Acc onHide={() => tog("submitted")} title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : "")}>
+          <div className="rounded-[24px] tile divide-y divide-ink/8 overflow-hidden mb-4">
+            {all.map((i) => <SubmittedRow key={i.id} idea={i} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} merged={s.fused && DUP_IDS.includes(i.id)} />)}
           </div>
-        )}
-      </section>
+          <AddIdea me={me} set={set} openMeeting={openMeeting} />
+        </Acc>}
+
+        {!hide.more && s.fused && <Acc onHide={() => tog("more")} title="More ideas" meta="2 smaller ideas"><div className="rounded-[24px] tile divide-y divide-ink/8 overflow-hidden">
+              {others.map((id) => <div key={id} className="flex flex-wrap items-center gap-4 px-6 sm:px-8 py-6"><Avatar id={id === "IDEA-005" ? "priya" : "arjun"} size={44} /><div className="flex-1 min-w-[220px]"><div className="text-[19px] font-semibold tracking-tight">{P(id).title}</div><div className="text-[14px] text-slate2">{P(id).short}</div></div><Pill>{id === "IDEA-005" ? "Quick win" : "Facilities"}</Pill></div>)}
+        </div></Acc>}
+      </div>
     </Page>
   );
 }
