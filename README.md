@@ -52,6 +52,6 @@ The chat answers only about the ideas, the workspace, ADTECH policies and needed
 
 ## Executive Dashboard (Page 1)
 
-`executive-dashboard.html` is a standalone single-file page: the Executive Funnel and Ranking Dashboard (collapsible intake rail, topic slicers, ranking modes, four live KPI cards, a lineage / topic / ranking table with Why? popovers, Rescue Clinic, simulated Teams meeting capture, CSV export and a pinned AI Transparency Notice). It uses sample data only. Source: `archive/src-v7/exec/`.
+`executive-dashboard.html` is a standalone single-file page: the Executive Funnel and Ranking Dashboard (collapsible intake rail, topic slicers, ranking modes, four live KPI cards, a lineage / topic / ranking table with Why? popovers, Rescue Clinic, simulated Teams meeting capture, CSV export and a pinned AI Transparency Notice). It uses sample data only. It also has a project selector with a + New Project dialog (generates a demo intake link and intake email with Copy buttons), a Simulate Incoming Email / Link Idea button in the sidebar (duplicate check, then live KPI update) and a source pill on each row (Email Sync, Intake Link, Batch File, RABA 7 Chat). The link and email are demo addresses; no mailbox is created. Source: `archive/src-v7/exec/`.
 
 Note: the slicer counts add up to 8 only because IDEA-008 (AI unit tests) is grouped under Environments & Releases on this page.

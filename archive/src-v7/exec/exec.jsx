@@ -8,7 +8,7 @@ const IC = {
   down: "M6 9l6 6 6-6", chev: "M9 6l6 6-6 6", x: "M6 6l12 12M18 6L6 18", dl: "M12 4v11M7 11l5 5 5-5M5 20h14", send: "M12 19V5M6 11l6-6 6 6",
   up: "M12 16V5M7 9l5-5 5 5M5 20h14", check: "M5 12.5l4.5 4.5L19 7.5", info: "M12 8v.01M11 11h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z", arrow: "M5 12h14M13 6l6 6-6 6",
   spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z", funnel: "M4 5h16l-6 7v6l-4 2v-8z", gauge: "M4 17a8 8 0 1116 0M12 17l4-5", coin: "M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v8M9.5 10h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3H14",
-  flag: "M6 4v17M6 5h11l-2 4 2 4H6", plus: "M12 5v14M5 12h14", shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", doc: "M7 3h7l4 4v14H7zM14 3v4h4",
+  link: "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1", mail: "M3 6h18v12H3zM3 7l9 7 9-7", copy: "M9 9h11v11H9zM5 15V4h11", flag: "M6 4v17M6 5h11l-2 4 2 4H6", plus: "M12 5v14M5 12h14", shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", doc: "M7 3h7l4 4v14H7zM14 3v4h4",
 };
 const Icon = ({ n, s = 18, c = "currentColor", w = 1.8 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={IC[n]} /></svg>;
 
@@ -24,23 +24,23 @@ const SRC = [
   { id: "IDEA-003", who: "Karthik Reddy", city: "Hyderabad", ini: "KR", what: "CI/CD lock and auto-teardown for idle staging servers" },
 ];
 const BASE = [
-  { key: "fusion", id: "IDEA-FUSION-01", title: "One unified booking & auto-lock system for test servers", group: GROUPS[0], topic: "Environments & Releases", sub: "Staging Automation", raw: 3, merged: SRC, score: 86, general: 91, adj: -5, status: "Under Review", next: "Ready for Pod", tag: "Top 3",
+  { key: "fusion", src: "Email Sync", id: "IDEA-FUSION-01", title: "One unified booking & auto-lock system for test servers", group: GROUPS[0], topic: "Environments & Releases", sub: "Staging Automation", raw: 3, merged: SRC, score: 86, general: 91, adj: -5, status: "Under Review", next: "Ready for Pod", tag: "Top 3",
     owners: [["RK", "Rohan Kulkarni, Pune"], ["MK", "Meera Krishnan, Chennai"], ["KR", "Karthik Reddy, Hyderabad"]], brains: { groq: [93, "Found 3 ideas saying nearly the same thing (84% overlap)."], gemini: [88, "Booking test servers stays useful for 2-3 years."], claude: [92, "Build one booking system first; Slack and Teams plug into it."] },
     brief: ["One staging lock QA books in Slack, Dev sees in Teams and CI/CD enforces.", "Fuses three teams' ideas into one shared service; the models agree at 91 before ADTECH policy checks.", "Policy checks take off 5 points: one open gap and two partial matches."], agents: ["Lock-Arbiter Agent", "ChatOps Concierge Agent"], cost: 18, roi: { cloud: 25, hrs: 20 } },
-  { key: "pii", id: "IDEA-007", title: "Hide customer personal data in test copies", group: GROUPS[1], topic: "Data & Security", sub: "PII Compliance", raw: 1, score: 84, general: 88, adj: -4, status: "Under Review", tag: "Top 3",
+  { key: "pii", src: "Intake Link", id: "IDEA-007", title: "Hide customer personal data in test copies", group: GROUPS[1], topic: "Data & Security", sub: "PII Compliance", raw: 1, score: 84, general: 88, adj: -4, status: "Under Review", tag: "Top 3",
     owners: [["DS", "Divya Sundaram, Chennai"]], brains: { groq: [86, "Shares a column scanner with the database-change idea."], gemini: [92, "Privacy rules only get stricter; strong 3-year outlook."], claude: [86, "Find private columns first, then replace their values."] },
     brief: ["Every production snapshot cloned to QA is scrubbed of emails, phones, PAN and Aadhaar.", "Turns a recurring audit risk into an automatic, provable control.", "The data team must confirm the private-column list before the first run."], agents: ["PII Classifier Agent"], cost: 11, roi: { cloud: 0, hrs: 8 } },
-  { key: "mig", id: "IDEA-004", title: "Catch risky database changes before deploy", group: GROUPS[1], topic: "Data & Security", sub: "Schema Governance", raw: 1, score: 76, general: 83, adj: -7, status: "Under Review", tag: "Top 3",
+  { key: "mig", src: "Batch File", id: "IDEA-004", title: "Catch risky database changes before deploy", group: GROUPS[1], topic: "Data & Security", sub: "Schema Governance", raw: 1, score: 76, general: 83, adj: -7, status: "Under Review", tag: "Top 3",
     owners: [["SV", "Siddharth Verma, Bengaluru"]], brains: { groq: [84, "3 of last quarter's 5 hotfixes were migration related."], gemini: [76, "Database change checking is becoming common; keep it lean."], claude: [88, "Fixed rules block; AI explains and writes the undo script."] },
     brief: ["A pull-request check that flags risky SQL migrations before a DBA has to review them.", "Most recent production hotfixes started as an unreviewed migration.", "Keep blocking rules to five; noisy checks get ignored."], agents: ["SQL Risk Reviewer Agent", "Rollback Writer Agent"], cost: 14, roi: { cloud: 0, hrs: 4 } },
-  { key: "ut", id: "IDEA-008", title: "AI unit tests for legacy code", group: GROUPS[0], topic: "AI & Automation", sub: "Test Generation", raw: 1, score: 34, status: "Needs detail", tag: "Rescue Clinic", rescue: true, scoreAfter: 86,
+  { key: "ut", src: "RABA 7 Chat", id: "IDEA-008", title: "AI unit tests for legacy code", group: GROUPS[0], topic: "AI & Automation", sub: "Test Generation", raw: 1, score: 34, status: "Needs detail", tag: "Rescue Clinic", rescue: true, scoreAfter: 86,
     owners: [["NJ", "Nikhil Joshi, Hyderabad"]], brains: { groq: [36, "No user or target, so overlap cannot be judged."], gemini: [30, "Market is crowded; value depends on the target."], claude: [36, "Cannot design an approach without the code and goal."] },
     brainsAfter: { groq: [88, "Clear user and target; no overlap with the other nine."], gemini: [84, "Test generation for legacy code is a growing need."], claude: [86, "Draft tests for two services first; QA reviews each one."] },
     brief: ["Generate unit tests for old code.", "One line with no user, no target and no success measure, so the models cannot rank it.", "Answer three questions in the Rescue Clinic to make it rankable."], briefAfter: ["AI drafts first-version unit tests for legacy billing and release-gate code; QA reviews each one.", "Clear user, clear target: test coverage from about 12% to 60% in a quarter.", "Generated tests can pass while testing nothing; reviewers must spot-check."], agents: ["Test Drafter Agent"], cost: 9, roi: { cloud: 0, hrs: 12 } },
-  { key: "leave", id: "IDEA-005", title: "Sync leave records with client billing", group: GROUPS[2], topic: "People & Finance", sub: "Billing Ops", raw: 1, score: 71, general: 71, adj: 0, status: "Under Review", tag: "Quick Win",
+  { key: "leave", src: "Email Sync", id: "IDEA-005", title: "Sync leave records with client billing", group: GROUPS[2], topic: "People & Finance", sub: "Billing Ops", raw: 1, score: 71, general: 71, adj: 0, status: "Under Review", tag: "Quick Win",
     owners: [["PD", "Priya Deshmukh, Mumbai"]], brains: { groq: [74, "No other idea touches billing calendars."], gemini: [68, "Useful, but limited to client-billed teams."], claude: [71, "One data feed; no new platform needed."] },
     brief: ["Sync approved leave records with client billing calendars.", "Quick win: one data feed and no new platform; about 12 hours a month back for Finance.", "It handles employee leave data, so privacy rules apply."], agents: ["Billing Sync Agent"], cost: 6, roi: { cloud: 0, hrs: 12 } },
-  { key: "coffee", id: "IDEA-006", title: "Coffee machine on 3rd floor", group: GROUPS[3], topic: "Workplace", sub: "Admin Perks", raw: 1, score: 9, general: 9, adj: 0, status: "Routed", tag: "Facilities Only", nonSoftware: true,
+  { key: "coffee", src: "Intake Link", id: "IDEA-006", title: "Coffee machine on 3rd floor", group: GROUPS[3], topic: "Workplace", sub: "Admin Perks", raw: 1, score: 9, general: 9, adj: 0, status: "Routed", tag: "Facilities Only", nonSoftware: true,
     owners: [["AM", "Arjun Menon, Kochi"]], brains: { groq: [10, "No overlap with any engineering idea."], gemini: [8, "Not a software opportunity."], claude: [9, "No system to design."] },
     brief: ["Install a coffee machine on the 3rd floor.", "Not a software idea, so it cannot be ranked against engineering work.", "Route to Workplace and Facilities."], agents: [], cost: 0, roi: { cloud: 0, hrs: 0 } },
 ];
@@ -50,9 +50,19 @@ const MEETING_SCRIPT = [
   ["Karthik Reddy", "Group failures by owner, link the failing test and flag repeat failures."],
   ["Priya Deshmukh", "Agreed. Can RABA 7 log that as an idea?"],
 ];
-const MEETING_IDEA = { key: "digest", id: "IDEA-009", title: "Morning Teams digest of failed nightly regression runs", group: GROUPS[0], topic: "Environments & Releases", sub: "Release Reporting", raw: 1, score: 68, general: 68, adj: 0, status: "Under Review", tag: "From meeting", fresh: true,
+const MEETING_IDEA = { key: "digest", src: "RABA 7 Chat", id: "IDEA-009", title: "Morning Teams digest of failed nightly regression runs", group: GROUPS[0], topic: "Environments & Releases", sub: "Release Reporting", raw: 1, score: 68, general: 68, adj: 0, status: "Under Review", tag: "From meeting", fresh: true,
   owners: [["KR", "Karthik Reddy, Hyderabad"]], brains: { groq: [70, "No overlap with the booking or lock ideas."], gemini: [66, "Useful, and quick to build on existing Teams workflows."], claude: [68, "Reads the CI results API; posts one card per owner."] },
   brief: ["A single Teams card each morning that lists failed nightly regression runs by owner.", "Saves the first hour of the day and makes repeat failures visible.", "Quick estimate from a meeting transcript; the leader should confirm the owner list."], agents: ["Digest Agent"], cost: 5, roi: { cloud: 0, hrs: 10 } };
+
+const DEFAULT_PROJECT = { id: "p1", name: "InnovateX 2026 — Engineering & Ops Sprint", slug: "innovatex-26", mail: "innovatex26" };
+const slugOf = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "project";
+const INCOMING = [
+  { via: "Email Sync", who: "Sanjay Iyer", city: "Coimbatore", ini: "SI", subject: "Idea: book a test server from Slack", text: "A booking system for test servers with an auto-lock in Slack, so QA can book a staging server and nobody else deploys over it" },
+  { via: "Intake Link", who: "Lakshmi Pillai", city: "Chennai", ini: "LP", subject: "Submitted through the intake link", text: "Weekly security patch status report for all staging servers, sent to the platform team to reduce audit risk" },
+  { via: "Email Sync", who: "Imran Sheikh", city: "Pune", ini: "IS", subject: "Idea: release notes", text: "Auto-generate release notes from merged pull requests to save hours for the release team every sprint" },
+];
+const SRC_TONE = { "Email Sync": "mail", "Intake Link": "link", "Batch File": "doc", "RABA 7 Chat": "chat" };
+const srcOf = (via) => (/^Email/.test(via) ? "Email Sync" : /^Intake/.test(via) ? "Intake Link" : /^File/.test(via) ? "Batch File" : "RABA 7 Chat");
 
 /* ================= Helpers ================= */
 const STOP = new Set("a an the and or of to in on for with by from at as is are be it its this that we you our can will should would could do not so if then than into per via also have has had was were been being".split(" "));
@@ -81,6 +91,31 @@ const Pill = ({ tone = "slate", children, className = "" }) => <span className={
 const Avatar = ({ ini, size = 30, dark }) => <span className={cx("inline-grid place-items-center rounded-full font-semibold shrink-0 border-2 border-white", dark ? "bg-ink text-white" : "bg-gradient-to-br from-[#FFD9C4] to-[#FFB48C] text-ink")} style={{ width: size, height: size, fontSize: size * 0.36 }}>{ini}</span>;
 function Tip({ label, children }) { return <span className="relative group inline-flex">{children}<span role="tooltip" className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-ink text-white text-[12px] font-medium px-2.5 py-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition z-50 shadow-lg">{label}</span></span>; }
 function Toast({ t }) { return t ? <div className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[80] pop" role="status"><div className="rounded-full bg-ink text-white text-[13px] font-medium px-5 py-3 shadow-2xl flex items-center gap-2.5"><Icon n="check" s={16} c="#F26522" />{t}</div></div> : null; }
+
+function CopyRow({ label, value, icon }) {
+  const [ok, setOk] = useState(false);
+  const copy = async () => { try { await navigator.clipboard.writeText(value); } catch (e) { const a = document.createElement("textarea"); a.value = value; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e2) {} a.remove(); } setOk(true); setTimeout(() => setOk(false), 1600); };
+  return <div><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver mb-1.5">{label}</div>
+    <div className="flex items-center gap-2 rounded-[16px] tile pl-3.5 pr-2 py-2"><span className="text-slate2 shrink-0"><Icon n={icon} s={16} /></span><span className="flex-1 min-w-0 font-mono text-[12.5px] sm:text-[13px] truncate" title={value}>{value}</span>
+      <button onClick={copy} aria-label={"Copy " + label} className={cx("h-9 px-3.5 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition", ok ? "bg-ink text-white" : "bg-tangerine text-white hover:bg-tangerine-hover")}><Icon n={ok ? "check" : "copy"} s={14} c="#fff" />{ok ? "Copied" : "Copy"}</button></div></div>;
+}
+function ProjectModal({ proj, onCreate, onClose }) {
+  const [name, setName] = useState(""); const view = !!proj;
+  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  const slug = view ? proj.slug : slugOf(name || "new project"); const mail = view ? proj.mail : slug.replace(/-/g, "");
+  const link = "raba7.adtechcorp.io/in/" + slug, email = mail + "@ideas.adtechcorp.io";
+  return (
+    <div className="fixed inset-0 z-[75] bg-ink/30 grid place-items-end sm:place-items-center p-0 sm:p-4" onClick={onClose}>
+      <div className="w-full sm:max-w-[520px] bg-[#FBFBFA] rounded-t-[28px] sm:rounded-[28px] shadow-2xl p-5 sm:p-6 pop max-h-[92vh] overflow-y-auto" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={view ? "Project intake details" : "New project"}>
+        <div className="flex items-start gap-3"><div className="flex-1"><h2 className="text-[18px] font-semibold tracking-tight">{view ? "Intake for this project" : "New project"}</h2><p className="text-[12.5px] text-slate2 mt-0.5 leading-snug">{view ? proj.name : "Name the project and RABA 7 creates a shareable intake link and a dedicated email address."}</p></div><button onClick={onClose} aria-label="Close" className="h-8 w-8 rounded-full hover:bg-ink/[.06] grid place-items-center"><Icon n="x" s={16} /></button></div>
+        {!view && <div className="mt-4"><label className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver" htmlFor="pn">Project title</label><input id="pn" autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && name.trim()) onCreate(name.trim()); }} placeholder="For example: Q1 Platform Reliability Sprint" className="mt-1.5 w-full h-12 rounded-[16px] border border-ink/15 bg-white px-4 text-[14.5px] outline-none focus:border-tangerine" /></div>}
+        <div className="mt-4 space-y-3.5"><CopyRow label="Shareable intake link" value={link} icon="link" /><CopyRow label="Dedicated intake email" value={email} icon="mail" /></div>
+        <p className="mt-3 text-[11.5px] text-silver leading-snug">Anyone you share these with can send ideas. Each one is checked for duplicates and ranked here. Demo addresses; no real mailbox is created.</p>
+        {!view && <button onClick={() => name.trim() && onCreate(name.trim())} disabled={!name.trim()} className="mt-4 w-full h-12 rounded-full bg-tangerine text-white text-[14px] font-semibold hover:bg-tangerine-hover disabled:opacity-40">Create project</button>}
+      </div>
+    </div>
+  );
+}
 
 /* ================= Why popover ================= */
 function WhyPop({ c, anchor, onClose }) {
@@ -174,7 +209,7 @@ function Sidebar({ open, setOpen, tab, setTab, state }) {
     </aside>}
   </>);
 }
-function ChatIntake({ addIdea, last }) {
+function ChatIntake({ addIdea, last, simulateIncoming, arrive, proj }) {
   const [v, setV] = useState(""); const [drag, setDrag] = useState(false); const fr = useRef(null);
   const send = () => { const t = v.trim(); if (!t) return; addIdea(t, "Chat intake"); setV(""); };
   const onFile = (f) => { if (!f) return; const rd = new FileReader(); rd.onload = () => { const raw = String(rd.result || ""); const line = raw.split("\n").map((x) => x.trim()).find((x) => x.length > 12 && !/^PK|^%PDF/.test(x)); addIdea(line || ("Ideas from " + f.name), "File drop: " + f.name); }; rd.onerror = () => addIdea("Ideas from " + f.name, "File drop: " + f.name); rd.readAsText(f.slice(0, 20000)); };
@@ -186,6 +221,12 @@ function ChatIntake({ addIdea, last }) {
       </div>
       <input ref={fr} type="file" className="hidden" onChange={(e) => { onFile(e.target.files[0]); e.target.value = ""; }} />
       <button onClick={() => fr.current.click()} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files[0]); }} className={cx("w-full rounded-[20px] border-2 border-dashed px-3 py-5 text-center transition", drag ? "border-tangerine bg-tangerine/[.06]" : "border-ink/15 hover:border-ink/30")}><span className="mx-auto mb-1.5 block w-fit text-slate2"><Icon n="up" s={20} /></span><span className="block text-[13px] font-semibold">Drop a file</span><span className="block text-[11.5px] text-slate2">Text, Markdown or CSV with one idea per line</span></button>
+      <div className="rounded-[20px] bg-ink text-white p-3.5">
+        <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-tangerine">External intake</div>
+        <p className="text-[12px] text-white/70 leading-snug mt-1">Ideas sent to <span className="font-mono text-white/90 break-all">{proj.mail}@ideas.adtechcorp.io</span> or the intake link arrive here.</p>
+        <button onClick={simulateIncoming} disabled={!!arrive} className="mt-2.5 w-full h-10 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover disabled:opacity-60 inline-flex items-center justify-center gap-2"><Icon n="mail" s={15} c="#fff" />{arrive ? "Receiving..." : "Simulate Incoming Email / Link Idea"}</button>
+        {arrive && <div className="mt-2.5 rounded-[14px] bg-white/10 p-3 text-[12px] leading-snug pop" aria-live="polite"><div className="flex items-center gap-1.5 text-white/60"><Icon n={arrive.via === "Email Sync" ? "mail" : "link"} s={13} c="#F26522" />{arrive.via === "Email Sync" ? "New email from " : "Intake link submission from "}<b className="text-white">{arrive.who}</b></div><div className="mt-1 font-semibold">{arrive.subject}</div><div className="mt-1.5 flex items-center gap-2 text-white/80">{arrive.step === 0 ? <><span className="h-3 w-3 rounded-full border-2 border-tangerine border-t-transparent animate-spin" />Checking for duplicates...</> : <><Icon n="check" s={13} c="#F26522" />Check done. Updating the dashboard.</>}</div></div>}
+      </div>
       <div><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver mb-1.5">Try one</div><div className="flex flex-wrap gap-1.5">{["Auto-close stale staging bookings after 10 quiet minutes to save cloud cost", "Slack alert when a database migration locks a large table", "Monthly timesheet export for client billing"].map((q) => <button key={q} onClick={() => setV(q)} className="text-left rounded-full bg-ink/[.05] hover:bg-ink/[.09] px-3 py-1.5 text-[11.5px] text-slate2 leading-snug">{q}</button>)}</div></div>
       {last && <div className="rounded-[18px] bg-ink text-white px-3.5 py-3 pop"><div className="text-[11px] text-tangerine font-semibold uppercase tracking-[.08em]">Last intake</div><div className="text-[12.5px] mt-0.5 leading-snug">{last}</div></div>}
     </div>
@@ -227,11 +268,15 @@ function Kpi({ icon, label, value, unit, sub, onClick, active, hint, changed }) 
 function App() {
   const [role, setRole] = useState(() => localStorage.getItem("raba7.exec.role") || "admin"); const [roleOpen, setRoleOpen] = useState(false);
   const [open, setOpen] = useState(false); const [tab, setTab] = useState("chat");
-  const [concepts, setConcepts] = useState(BASE);
+  const [projects, setProjects] = useState([DEFAULT_PROJECT]); const [pid, setPid] = useState("p1"); const [bank, setBank] = useState({ p1: BASE }); const [pm, setPm] = useState(null); const [pdd, setPdd] = useState(false);
+  const proj = projects.find((p) => p.id === pid); const concepts = bank[pid] || [];
+  const setConcepts = (f) => setBank((b) => ({ ...b, [pid]: typeof f === "function" ? f(b[pid] || []) : f }));
+  const makeProject = (name) => { const id = "p" + Date.now(); const slug = slugOf(name); setProjects((p) => [...p, { id, name, slug, mail: slug.replace(/-/g, "") }]); setBank((b) => ({ ...b, [id]: [] })); setPid(id); setPm({ view: id }); setGroup("all"); setLin(null); setResc(false); setBatchesBy((x) => ({ ...x, [id]: [] })); say("Project created. Share the link or email to collect ideas."); };
   const [group, setGroup] = useState("all"); const [mode, setMode] = useState("overall"); const [view, setView] = useState("all"); const [kf, setKf] = useState(null);
   const [lin, setLin] = useState(null); const [resc, setResc] = useState(false); const [why, setWhy] = useState(null); const [toast, setToast] = useState(null); const [fresh, setFresh] = useState(null);
   const [last, setLast] = useState(null); const [meetingDone, setMeetingDone] = useState(false); const idc = useRef(9); const nextId = () => "IDEA-" + String(idc.current++).padStart(3, "0");
-  const [batches, setBatches] = useState([{ id: "b1", name: "InnovateX sample set", n: 8, note: "8 submissions read; 3 booking ideas fused into 1; 6 unique concepts ranked.", when: "Batch 1 · processed" }]);
+  const [batchesBy, setBatchesBy] = useState({ p1: [{ id: "b1", name: "InnovateX sample set", n: 8, note: "8 submissions read; 3 booking ideas fused into 1; 6 unique concepts ranked.", when: "Batch 1 · processed" }] });
+  const batches = batchesBy[pid] || []; const setBatches = (f) => setBatchesBy((x) => ({ ...x, [pid]: typeof f === "function" ? f(x[pid] || []) : f }));
   const admin = role === "admin"; const me = PERSONAS.find((p) => p.id === role);
   useEffect(() => localStorage.setItem("raba7.exec.role", role), [role]);
   const say = (t) => { setToast(t); clearTimeout(say.t); say.t = setTimeout(() => setToast(null), 2600); };
@@ -255,20 +300,23 @@ function App() {
   const ch = { f: useChanged(sRaw + "/" + sUniq), c: useChanged(avg + "/" + peak), r: useChanged(cloud + "/" + hrs), a: useChanged(vague.length) };
   const nFunnel = useCount(sRaw), nUniq = useCount(sUniq), nAvg = useCount(avg == null ? 0 : avg);
 
-  const addIdea = (text, via) => {
+  const addIdea = (text, via, person) => {
+    const who = person || { ini: me.ini, label: me.name + ", " + me.city };
     const clean = redact(text); const hidden = clean !== text; const est = quickEstimate(clean);
     const dup = concepts.map((c) => ({ c, j: jac(clean, c.title + " " + (c.brief ? c.brief[0] : "")) })).sort((a, b) => b.j.pct - a.j.pct)[0];
     if (dup && dup.j.pct >= 0.3 && dup.j.shared.length >= 2) {
-      setConcepts((cs) => cs.map((c) => (c.id === dup.c.id ? { ...c, raw: c.raw + 1 } : c)));
+      setConcepts((cs) => cs.map((c) => (c.id === dup.c.id ? { ...c, raw: c.raw + 1, owners: [...c.owners, [who.ini, who.label]] } : c)));
       const rk = overall.find((c) => c.id === dup.c.id).rank; setLast("Fused into Rank #" + rk + " (" + dup.c.title + "). Shared words: " + dup.j.shared.slice(0, 4).join(", ") + "."); setFresh(dup.c.id); say("Fused into Rank #" + rk);
     } else {
       const id = nextId(); const title = clean.replace(/\s+/g, " ").trim().replace(/^./, (m) => m.toUpperCase()).slice(0, 70);
-      const n = { key: "n" + Date.now(), id, title: title.length < clean.trim().length ? title + "..." : title, group: est.group, topic: est.group, sub: "New submission", raw: 1, score: est.score, general: est.score, adj: 0, status: est.vague ? "Needs detail" : "Submitted", tag: est.vague ? "Rescue Clinic" : "Quick estimate", rescue: est.vague, scoreAfter: Math.min(78, est.score + 36), fresh: true, owners: [[me.ini, me.name + ", " + me.city]],
+      const n = { key: "n" + Date.now(), id, title: title.length < clean.trim().length ? title + "..." : title, group: est.group, topic: est.group, sub: "New submission", raw: 1, score: est.score, general: est.score, adj: 0, status: est.vague ? "Needs detail" : "Submitted", tag: est.vague ? "Rescue Clinic" : "Quick estimate", rescue: est.vague, scoreAfter: Math.min(78, est.score + 36), fresh: true, src: srcOf(via), owners: [[who.ini, who.label]],
         brains: { groq: [Math.max(5, est.score - 2), "Keyword check against the other submissions."], gemini: [Math.max(5, est.score - 4), "Quick estimate from the wording."], claude: [est.score, "Needs a fuller description for a deep review."] }, brainsAfter: { groq: [Math.min(78, est.score + 36), "After the rescue answers."], gemini: [Math.min(78, est.score + 34), "After the rescue answers."], claude: [Math.min(78, est.score + 36), "After the rescue answers."] }, brief: ["Raw submission: " + clean.slice(0, 120), est.vague ? "Too short or too vague to rank; held at the Rescue Clinic." : "Quick keyword estimate, not a model review.", "A leader should check the topic and the score."], agents: [], cost: 0, roi: { cloud: 0, hrs: est.vague ? 0 : 6 } };
       setConcepts((cs) => [...cs, n]); setFresh(n.key); setLast((est.vague ? "Held at the Rescue Clinic (quick estimate " : "Added as a new concept (quick estimate ") + est.score + ")." + (hidden ? " Sensitive values were hidden." : "")); say(est.vague ? "Added to the Rescue Clinic" : "Added to the ranking");
     }
     setBatches((b) => [{ id: "b" + Date.now(), name: via, n: 1, note: clean.slice(0, 90), when: "Just now" }, ...b]); setTimeout(() => setFresh(null), 4000);
   };
+  const simN = useRef(0); const [arrive, setArrive] = useState(null);
+  const simulateIncoming = async () => { if (arrive) return; const s = INCOMING[simN.current++ % INCOMING.length]; setArrive({ ...s, to: proj.mail + "@ideas.adtechcorp.io", link: "raba7.adtechcorp.io/in/" + proj.slug, step: 0 }); await new Promise((r) => setTimeout(r, 1300)); setArrive((a) => a && { ...a, step: 1 }); await new Promise((r) => setTimeout(r, 1200)); addIdea(s.text, s.via, { ini: s.ini, label: s.who + ", " + s.city }); setArrive(null); setOpen(false); };
   const addMeeting = () => { setConcepts((cs) => [...cs, { ...MEETING_IDEA, id: nextId(), key: "digest" }]); setMeetingDone(true); setFresh("digest"); setBatches((b) => [{ id: "bm", name: "Meeting transcript (Teams)", n: 1, note: "1 idea extracted: " + MEETING_IDEA.title, when: "Just now" }, ...b]); setOpen(false); setLast("Meeting idea added: quick estimate 68."); say("Meeting idea added. KPIs updated."); setTimeout(() => setFresh(null), 5000); };
   const doRescue = (c, answers) => { setConcepts((cs) => cs.map((x) => (x.id === c.id ? { ...x, rescued: true, score: x.scoreAfter, status: "Under Review", tag: "Rescued", roi: x.roi } : x))); setResc(false); setFresh(c.key); say("Rescued: " + c.title + " now scores " + c.scoreAfter); setBatches((b) => [{ id: "br" + Date.now(), name: "Rescue Clinic", n: 1, note: c.id + " answered 3 questions: " + answers.join(", "), when: "Just now" }, ...b]); setTimeout(() => setFresh(null), 5000); };
   const exportCsv = () => { const esc = (v) => '"' + String(v).replace(/"/g, '""') + '"'; const head = ["Rank", "ID", "Concept", "Topic", "Sub-topic", "Lineage", "Score", "Status"]; const body = rows.map((c) => [c.rank, c.id, c.title, c.topic, c.sub, c.raw > 1 ? c.raw + " merged" : c.rescue && !c.rescued ? "Needs Rescue" : c.nonSoftware ? "Non-Software" : "Standalone", c.score, c.status]); const blob = new Blob([[head, ...body].map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "raba7-ranking.csv"; a.click(); say("Exported " + rows.length + " rows"); };
@@ -297,13 +345,22 @@ function App() {
         <button onClick={exportCsv} aria-label="Export CSV" className="h-10 w-10 sm:w-auto sm:px-4 shrink-0 justify-center rounded-full bg-ink text-white text-[13px] font-semibold flex items-center gap-2 hover:bg-ink/90"><Icon n="dl" s={16} c="#fff" /><span className="hidden sm:inline">Export CSV</span></button>
       </header>
       <div className="flex-1 min-h-0 flex">
-        <Sidebar open={open} setOpen={setOpen} tab={tab} setTab={setTab} state={{ addIdea, addMeeting, meetingDone, last, batches }} />
+        <Sidebar open={open} setOpen={setOpen} tab={tab} setTab={setTab} state={{ addIdea, addMeeting, meetingDone, last, batches, simulateIncoming, arrive, proj }} />
         <main className="flex-1 min-w-0 overflow-y-auto scroll-smooth relative">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-8 pt-6 pb-28">
+            <section className="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-4" aria-label="Project">
+              <span className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver">Project</span>
+              <div className="relative min-w-0 flex-1 sm:flex-none sm:w-[420px]">
+                <button onClick={() => setPdd(!pdd)} aria-haspopup="listbox" aria-expanded={pdd} className="w-full h-11 rounded-full glass pl-4 pr-3 flex items-center gap-2 text-left"><span className="flex-1 min-w-0 truncate text-[14px] font-semibold">{proj.name}</span><Icon n="down" s={15} c="#8E8E8A" /></button>
+                {pdd && <><div className="fixed inset-0 z-40" onClick={() => setPdd(false)} /><div className="absolute left-0 right-0 top-12 z-50 rounded-[20px] glass-strong p-1.5 shadow-2xl pop" role="listbox">{projects.map((x) => <button key={x.id} role="option" aria-selected={x.id === pid} onClick={() => { setPid(x.id); setPdd(false); setGroup("all"); setLin(null); setResc(false); setKf(null); setView("all"); }} className={cx("w-full flex items-center gap-2 px-3 py-2.5 rounded-2xl text-left text-[13.5px] hover:bg-ink/[.05]", x.id === pid && "bg-ink/[.05] font-semibold")}><span className="flex-1 min-w-0 truncate">{x.name}</span><span className="text-[11px] text-silver shrink-0">{(bank[x.id] || []).reduce((a, c) => a + c.raw, 0)} ideas</span>{x.id === pid && <Icon n="check" s={15} c="#F26522" />}</button>)}</div></>}
+              </div>
+              <button onClick={() => setPm({ view: pid })} className="h-11 px-4 rounded-full border border-ink/15 bg-white/70 text-[13px] font-semibold hover:bg-white inline-flex items-center gap-2"><Icon n="link" s={15} />Intake link</button>
+              <button onClick={() => setPm({ create: true })} className="h-11 px-4 rounded-full bg-tangerine text-white text-[13px] font-semibold hover:bg-tangerine-hover inline-flex items-center gap-2"><Icon n="plus" s={15} c="#fff" />New Project</button>
+            </section>
             {/* Briefing */}
             <section className="rounded-[24px] glass px-5 sm:px-6 py-4 flex items-start gap-3.5 rise" aria-live="polite">
               <span className="h-9 w-9 rounded-xl bg-ink grid place-items-center shrink-0"><Icon n="spark" s={17} c="#F26522" /></span>
-              <p className="text-[14.5px] sm:text-[15.5px] leading-snug pt-1"><b className="font-semibold">RABA 7 processed {rawAll} raw submissions,</b> fused {fusedSrc} overlapping staging ideas into <b className="text-tangerine-hover">Rank #{fusionRank}</b>, and prioritized {uniq} unique concepts across {topicCount} business topics.</p>
+              <p className="text-[14.5px] sm:text-[15.5px] leading-snug pt-1">{rawAll === 0 ? <><b className="font-semibold">No ideas in this project yet.</b> Share the intake link or email, drop a file, or use the Chat Intake in the sidebar to add the first one.</> : <><b className="font-semibold">RABA 7 processed {rawAll} raw submissions,</b> fused {fusedSrc} overlapping staging ideas into <b className="text-tangerine-hover">Rank #{fusionRank}</b>, and prioritized {uniq} unique concepts across {topicCount} business topics.</>}</p>
             </section>
 
             {/* Controls */}
@@ -335,7 +392,7 @@ function App() {
                     <div role="row" className={cx("px-4 sm:px-5 py-4 grid gap-y-3", GRID)}>
                       <div role="cell" className="flex items-center gap-3 lg:block"><span className="dot-font text-[28px] leading-none text-tangerine">#{c.rank}</span><Pill tone={topIds.has(c.id) ? "ink" : tagTone(c.tag)} className="lg:hidden">{rowTag(c)}</Pill></div>
                       <div role="cell" className="min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="text-[14.5px] font-semibold leading-snug">{c.title}</span></div>
-                        <div className="mt-1.5 flex items-center gap-2 text-[12px] text-slate2 flex-wrap"><span className="flex -space-x-2">{c.owners.map(([i], k) => <Avatar key={k} ini={i} size={22} />)}</span><span className="font-mono text-[11px] text-silver">{c.id}</span><span className="truncate">{c.owners.length > 1 ? c.owners.length + " owners" : c.owners[0][1]}</span><Pill tone={topIds.has(c.id) ? "ink" : tagTone(c.tag)} className="hidden lg:inline-flex !h-[20px] !text-[10.5px]">{rowTag(c)}</Pill></div></div>
+                        <div className="mt-1.5 flex items-center gap-2 text-[12px] text-slate2 flex-wrap"><span className="flex -space-x-2">{c.owners.map(([i], k) => <Avatar key={k} ini={i} size={22} />)}</span><span className="font-mono text-[11px] text-silver">{c.id}</span><span className="truncate">{c.owners.length > 1 ? c.owners.length + " owners" : c.owners[0][1]}</span><Pill tone={topIds.has(c.id) ? "ink" : tagTone(c.tag)} className="hidden lg:inline-flex !h-[20px] !text-[10.5px]">{rowTag(c)}</Pill><span className="inline-flex items-center gap-1 h-[20px] rounded-full border border-ink/10 bg-white/60 px-2 text-[10.5px] font-medium text-slate2" title="Where this idea came from"><Icon n={SRC_TONE[c.src || "RABA 7 Chat"]} s={11} />{c.src || "RABA 7 Chat"}</span></div></div>
                       <div role="cell" className="text-[13px] leading-snug"><span className="lg:hidden text-[10.5px] uppercase tracking-[.08em] font-semibold text-silver block">Topic</span><span className="font-medium">{c.topic}</span><span className="text-silver"> → </span><span className="text-slate2">{c.sub}</span></div>
                       <div role="cell"><span className="lg:hidden text-[10.5px] uppercase tracking-[.08em] font-semibold text-silver block mb-1">Lineage</span>{lineageCell(c)}</div>
                       <div role="cell"><span className="lg:hidden text-[10.5px] uppercase tracking-[.08em] font-semibold text-silver block mb-1">Score</span><div className="flex items-center gap-3"><span className={cx("dot-font text-[30px] leading-none", c.id === fresh || c.key === fresh ? "text-tangerine" : "")}>{c.score}</span><div className="flex-1 min-w-[56px] max-w-[110px]"><div className="h-1.5 rounded-full bg-ink/[.08] overflow-hidden"><div className="h-full rounded-full bg-tangerine transition-all duration-700" style={{ width: c.score + "%" }} /></div><button onClick={(e) => setWhy({ c, el: e.currentTarget })} className="mt-1.5 text-[12px] font-semibold text-tangerine-hover underline underline-offset-2 decoration-tangerine/40 hover:decoration-tangerine">Why?</button></div></div></div>
@@ -357,6 +414,7 @@ function App() {
           </div>
         </main>
       </div>
+      {pm && <ProjectModal proj={pm.view ? projects.find((x) => x.id === pm.view) : null} onCreate={(n) => makeProject(n)} onClose={() => setPm(null)} />}
       {why && <WhyPop c={why.c} anchor={why.el} onClose={() => setWhy(null)} />}
       <Toast t={toast} />
     </div>
