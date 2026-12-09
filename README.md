@@ -25,4 +25,9 @@ Older versions live in `archive/`. Editable sources are in `archive/src-v7/`: co
 ## Four-criteria scoring, live checks and the product documents
 - Every idea is scored on **business impact, strategic alignment, feasibility and cost/effort**, each with a reason (score popup and idea rows).
 - A newly added idea gets an **AI check** straight away: criteria, overlap with other ideas (shared words), and MVP / edge-case / metric suggestions. It starts as **Submitted**; the admin moves it through Under Review → Approved / Needs Revision / Parked.
-- **`docs/PRD-BRD.md`**: business requirements, product requirements, how it works, traceability to the InnovateX brief, limits and roadmap.
+- **`docs/RABA7-Product-Document.docx`** (and `.md`): BRD, PRD, information architecture, strategy, laws and principles, how every feature works, the full scoring model, traceability to the InnovateX brief, limits and roadmap.
+
+## Process trail, what-if and backup
+- Every top idea has a **process trail** (Overview and the score popup): seven steps showing what started each, what went in and what came out, with a Replay button.
+- The score popup has **what-if sliders** for the four criteria.
+- **Backup and restore** (user menu or command palette) downloads or restores everything saved in the browser.

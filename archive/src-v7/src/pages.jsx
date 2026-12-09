@@ -52,7 +52,7 @@ function RankCard({ id, onOpen, status, s }) {
       <div className="p-4 sm:p-5 flex-1">
         <div className="flex items-center justify-between mb-2.5"><span className="dot-font text-[22px] text-tangerine">#{rankOf(id, s)}</span><StatusPill s={status} /></div>
         <h3 className="text-[17px] sm:text-[18px] font-semibold tracking-[-0.02em] leading-snug mb-1.5">{p.title}</h3>
-        <p className="text-[13.5px] text-slate2">{p.short}</p>
+        <p className="text-[13.5px] text-slate2 line-clamp-3">{p.short}</p>
         <button onClick={(e) => { e.stopPropagation(); setRd(!rd); }} aria-expanded={rd} className="mt-3 text-[12.5px] font-medium text-slate2 hover:text-ink underline underline-offset-2">{rd ? "Hide reading" : "Related reading"}</button>
         {rd && <div className="mt-2 rise"><Reading id={id} compact /></div>}
       </div>
@@ -129,7 +129,7 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           <p className="text-slate2 text-[15px] max-w-[54ch]">Merge the copies, then see the ranking. Open a top idea to go step by step.</p></div>
         <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">{stats.map(([v, l, a]) => <div key={l} role={a ? "button" : undefined} tabIndex={a ? 0 : undefined} onClick={a ? () => window.__basis("score", "IDEA-FUSION-01") : undefined} onKeyDown={a ? (e) => e.key === "Enter" && window.__basis("score", "IDEA-FUSION-01") : undefined} title={a ? "Why this score?" : undefined} className={cx("rounded-[18px] tile px-1.5 sm:px-4 py-2.5 text-center sm:text-left min-w-0", a && "cursor-pointer lift hover:border-tangerine/50")}><div className="dot-font text-[22px] sm:text-[28px] leading-none">{v}</div><div className="text-[10.5px] sm:text-[12px] leading-tight text-slate2 mt-1">{l}</div></div>)}</div>
       </header>
-      <div className="grid xl:grid-cols-2 gap-4 items-start">
+      <div className="grid 2xl:grid-cols-2 gap-4 items-start">
       <div className="space-y-4 min-w-0">
         {<Acc open title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : " · 3 to merge")}>
           <div className="rounded-[22px] tile overflow-hidden mb-4">{all.map((i) => <IdeaLine key={i.id} idea={i} s={s} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} />)}</div>
@@ -156,7 +156,7 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
       <div className="space-y-4 min-w-0">
         {<Acc open title="Ranking" meta={s.fused ? "Top 3 by score" : "Merge first"}>
           {!s.fused ? <div className="rounded-[24px] tile border-dashed p-8 text-center dots-light"><div className="dot-font text-[36px] mb-1 text-silver">?</div><p className="text-slate2 text-[14.5px]">Merge the copies first. Then RABA 7 ranks every idea by score.</p></div> : (<>
-            <div className="grid md:grid-cols-3 gap-4">{rankedTop(s).map((id) => <RankCard key={id} id={id} s={s} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
+            <div className="grid md:grid-cols-3 2xl:grid-cols-1 gap-3 sm:gap-4">{rankedTop(s).map((id) => <RankCard key={id} id={id} s={s} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
             <div className="mt-5"><div className="flex items-center justify-between mb-2"><Label>Full ranking · all {fullRanking(s).length} ideas</Label><span className="text-[11.5px] text-silver">{s.incognito ? "general scores" : "company scores"}</span></div>
               <div className="rounded-[22px] tile overflow-hidden">{fullRanking(s).map((r) => <div key={r.id} className={cx("flex items-center gap-3 px-4 py-2.5 border-b border-ink/8 last:border-0", r.kind === "rescue" && "bg-tangerine/[.06]")}>
                 <span className="dot-font text-[20px] w-9 shrink-0 text-tangerine">#{r.rank}</span>
@@ -226,12 +226,11 @@ function Overview({ s, set, user, me, prefs, setPrefs, go }) {
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">{stats.map(([a, b, k], i) => <div key={b} role={k ? "button" : undefined} tabIndex={k ? 0 : undefined} onClick={k ? () => window.__basis(k, id) : undefined} onKeyDown={k ? (e) => e.key === "Enter" && window.__basis(k, id) : undefined} className={cx("rounded-[20px] px-4 py-3.5", i === 0 ? "glass-dark dots-dark text-white" : "tile", k && "cursor-pointer lift")}><div className={cx("dot-font text-[28px] leading-none", i === 0 && "text-tangerine")}>{a}</div><div className={cx("text-[12px] mt-1.5", i === 0 ? "text-white/60" : "text-slate2")}>{b}</div></div>)}</div>
       </section>
 
-      <section className="grid sm:grid-cols-3 gap-3">
-        {[["The problem", p.problem], ["The idea", p.fix], ["What you get", p.win]].map(([h, b], i) => <div key={h} className={cx("rounded-[24px] p-5", i === 1 ? "glass-dark dots-dark text-white" : "glass")}><Label className={cx("mb-2", i === 1 && "!text-white/50")}>{h}</Label><p className="text-[14px] leading-relaxed">{b}</p></div>)}
-      </section>
+      <Story p={p} />
 
-      <div className="grid xl:grid-cols-2 gap-5 items-start">
-      <Acc open title="Why it scored this" meta={`3 AI models · ${avg} on average`}>
+      <div className="grid 2xl:grid-cols-2 gap-5 items-start">
+      <Acc open title="Process trail" meta="How this answer was made · replay"><Trail id={id} s={s} /></Acc>
+      <Acc title="Why it scored this" meta={`3 AI models · ${avg} on average`}>
         <div className="space-y-4">{Object.entries(t.brains).map(([m, b]) => <div key={m}><div className="flex justify-between text-[13.5px] mb-1"><span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: MODELS[m].color }} />{BRAINS[m].name}<span className="text-silver font-normal text-[12px]">{BRAINS[m].lens}</span></span><b>{b.score}</b></div><div className="h-1.5 rounded bg-ink/[.07]"><div className="h-1.5 rounded" style={{ width: b.score + "%", background: MODELS[m].color }} /></div><p className="text-[13px] text-slate2 mt-1">{b.note}</p></div>)}</div>
         <div className="mt-5 rounded-xl bg-ink/[.04] px-4 py-3 text-[13.5px]"><b>In one line: </b>{t.brief.what}</div>
       </Acc>

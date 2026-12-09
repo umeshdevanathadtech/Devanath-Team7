@@ -45,21 +45,21 @@ const CHECKS = {
 const FUTURE = {
   "IDEA-FUSION-01": [
     { f: "Industry direction", got: 3, of: 3, note: "Teams are moving to short-lived or booked test environments (see the Plane, Upsun and New Stack articles)." },
-    { f: "Fit with ADTECH’s plans", got: 2, of: 2, note: "Release 4.13 hardening and the 2027 cost-down both need it." },
+    { f: "Fit with ADTECH’s plans", got: 3, of: 3, note: "Release 4.13 hardening and the 2027 cost-down both need it." },
     { f: "Technology shelf life", got: 2, of: 3, note: "Booking on shared servers is a bridge. Fresh copies per change may replace it in a few years." },
-    { f: "Regulation and risk", got: 2, of: 2, note: "No new rules affect it. Audit logging already fits." },
+    { f: "Regulation and risk", got: 3, of: 3, note: "No new rules affect it. Audit logging already fits." },
   ],
   "IDEA-007": [
-    { f: "Industry direction", got: 2, of: 2, note: "Masking test data is now standard practice." },
-    { f: "Fit with ADTECH’s plans", got: 2, of: 2, note: "It closes SEC-AUDIT-109 and helps Q4 audit readiness." },
+    { f: "Industry direction", got: 3, of: 3, note: "Masking test data is now standard practice." },
+    { f: "Fit with ADTECH’s plans", got: 3, of: 3, note: "It closes SEC-AUDIT-109 and helps Q4 audit readiness." },
     { f: "Technology shelf life", got: 2, of: 3, note: "Masking tools are getting cheaper, so ADTECH’s own version needs to stay small." },
     { f: "Regulation and risk", got: 3, of: 3, note: "India’s data protection rules get stricter and give companies until May 2027." },
   ],
   "IDEA-004": [
     { f: "Industry direction", got: 2, of: 3, note: "Gemini notes database change checking is becoming common. Keep it lean." },
-    { f: "Fit with ADTECH’s plans", got: 2, of: 2, note: "The campaign reporting rebuild changes many big tables." },
+    { f: "Fit with ADTECH’s plans", got: 3, of: 3, note: "The campaign reporting rebuild changes many big tables." },
     { f: "Technology shelf life", got: 2, of: 3, note: "Rule checks age well. The AI undo-script writer will need updates as models change." },
-    { f: "Regulation and risk", got: 1, of: 2, note: "No direct rule, but production incidents carry audit questions." },
+    { f: "Regulation and risk", got: 1, of: 3, note: "No direct rule, but production incidents carry audit questions." },
   ],
 };
 const EFFECT = { meets: 1, partial: -2, gap: -4, verify: -1 };
@@ -83,8 +83,8 @@ const rankedTop = (s) => [...topIds].sort((a, b) => scoreFor(b, s).shown - score
 const rankOf = (id, s) => rankedTop(s).indexOf(id) + 1;
 function fullRanking(s) {
   const top = rankedTop(s).map((id, i) => ({ id, rank: i + 1, score: scoreFor(id, s).shown, title: P(id).title, kind: "top", tag: "Top 3" }));
-  const rest = [{ id: "IDEA-008", rank: 4, score: s.rescued ? RESCUE.to : RESCUE.from, title: s.rescued ? RESCUE.newTitle : "App Idea (too vague)", kind: "rescue", tag: s.rescued ? "Rescued" : "Rescue clinic" },
-    { id: "IDEA-005", rank: 5, score: REST_SCORES["IDEA-005"], title: P("IDEA-005").title, kind: "rest", tag: "Quick win" }, { id: "IDEA-006", rank: 6, score: REST_SCORES["IDEA-006"], title: P("IDEA-006").title, kind: "rest", tag: "Not software" }];
+  const rest = [{ id: "IDEA-008", rank: 4, score: critFor("IDEA-008", s).total, title: s.rescued ? RESCUE.newTitle : "App Idea (too vague)", kind: "rescue", tag: s.rescued ? "Rescued" : "Rescue clinic" },
+    { id: "IDEA-005", rank: 5, score: critFor("IDEA-005", s).total, title: P("IDEA-005").title, kind: "rest", tag: "Quick win" }, { id: "IDEA-006", rank: 6, score: critFor("IDEA-006", s).total, title: P("IDEA-006").title, kind: "rest", tag: "Not software" }];
   return [...top, ...rest];
 }
 const SIcon = ({ k }) => <span className={cx("inline-grid place-items-center h-5 w-5 rounded-full text-[11px] font-bold shrink-0", k === "meets" ? "bg-ink text-white" : k === "gap" ? "bg-tangerine text-white" : "bg-ink/10 text-ink")}>{k === "meets" ? "✓" : k === "gap" ? "✕" : k === "verify" ? "?" : "◐"}</span>;
@@ -96,7 +96,7 @@ function BasisModal({ basis, s, set, me, isAdmin, onClose, goPolicies }) {
   const mism = sc.cs.filter((c) => c.status !== "meets");
   const setStatus = (c, v) => { set((st) => ({ polFix: { ...st.polFix, [c.key]: v } })); audit(set, me, `Policy check set to ${STATUS_LABEL[v]}: ${polName(s, c.pol)}`); };
   const used = [...new Set(sc.cs.map((c) => c.pol))];
-  const fut = FUTURE[id]; const futSum = fut.reduce((a, x) => a + x.got, 0);
+  const fut = FUTURE[id]; const futSum = fut.reduce((a, x) => a + x.got, 0); const futScore = Math.round((futSum / 12) * 10);
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-6" role="dialog" aria-modal="true" aria-label={k === "score" ? "How the score is made" : "How the future-proof rating is made"}>
       <div className="absolute inset-0 bg-ink/45 backdrop-blur-sm" onClick={onClose} />
@@ -115,7 +115,8 @@ function BasisModal({ basis, s, set, me, isAdmin, onClose, goPolicies }) {
           <section><Label className="mb-3">1 · The general score: three AI models</Label>
             <div className="space-y-3">{Object.entries(t.brains).map(([m, b]) => <div key={m}><div className="flex justify-between text-[13.5px] mb-1"><span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: MODELS[m].color }} />{BRAINS[m].name}<span className="text-silver font-normal text-[12px]">{BRAINS[m].lens}</span></span><b>{b.score}</b></div><div className="h-1.5 rounded bg-ink/[.07]"><div className="h-1.5 rounded" style={{ width: b.score + "%", background: MODELS[m].color }} /></div><p className="text-[13px] text-slate2 mt-1 leading-relaxed">{b.note}</p></div>)}</div>
             <p className="text-[13px] text-slate2 mt-3 leading-relaxed">RABA 7 compares the three, looks at where they agree, and settles on <b className="text-ink">{sc.general}</b>. It does not know ADTECH’s rules at this point.</p></section>
-          {CRIT[id] && <section><Label className="mb-3">Checked on four criteria</Label><CritBars id={id} s={s} /></section>}
+          {CRIT[id] && <section><Label className="mb-3">Checked on four criteria</Label><CritBars id={id} s={s} /><div className="mt-4"><WhatIf id={id} s={s} /></div></section>}
+          {TOP[id] && <section><Label className="mb-3">How this answer was made</Label><Trail id={id} s={s} /></section>}
           {!inc && <section><Label className="mb-3">2 · The company score: your policies</Label>
             <div className="grid grid-cols-4 gap-2 mb-4">{[["meets", "Meets", "+1 each"], ["partial", "Partly", "−2 each"], ["gap", "Gap", "−4 each"], ["verify", "To verify", "−1 each"]].map(([x, l, e]) => <div key={x} className="rounded-[18px] tile px-3 py-3"><div className="flex items-center gap-1.5"><SIcon k={x} /><span className="dot-font text-[22px] leading-none">{sc.counts[x]}</span></div><div className="text-[12px] mt-1.5 font-medium">{l}</div><div className="text-[11px] text-silver">{e}</div></div>)}</div>
             <div className="rounded-[20px] tile divide-y divide-ink/8">{sc.cs.map((c) => <div key={c.key} className="flex items-start gap-3 px-4 py-3"><SIcon k={c.status} /><div className="min-w-0 flex-1"><div className="text-[13.5px] leading-snug">{c.rule}</div><div className="text-[12px] text-silver mt-0.5">{polName(s, c.pol)}{c.src === "uploaded" ? " · added by you" : ""}</div></div>
@@ -132,9 +133,9 @@ function BasisModal({ basis, s, set, me, isAdmin, onClose, goPolicies }) {
           <section className="rounded-[22px] glass p-4 sm:p-5 flex flex-wrap items-center gap-3"><div className="flex-1 min-w-[220px]"><Label className="mb-1">Policies used</Label><div className="flex flex-wrap gap-1.5">{used.map((u) => <Pill key={u}>{polName(s, u)}</Pill>)}</div></div>
             <Btn kind="ghost" className="!h-9 !text-[13px]" onClick={() => { onClose(); goPolicies(); }}>{isAdmin ? "See and add policies" : "See all policies"}</Btn></section>
         </> : <>
-          <div className="grid sm:grid-cols-[auto_1fr] gap-5 items-center"><div className="rounded-[24px] tile px-7 py-5 text-center"><div className="dot-font text-[64px] leading-none text-tangerine">{futSum}<span className="text-[28px] text-silver">/10</span></div><div className="text-[12px] text-slate2 mt-1">still useful in 3 years</div></div>
+          <div className="grid sm:grid-cols-[auto_1fr] gap-5 items-center"><div className="rounded-[24px] tile px-7 py-5 text-center"><div className="dot-font text-[64px] leading-none text-tangerine">{futScore}<span className="text-[28px] text-silver">/10</span></div><div className="text-[12px] text-slate2 mt-1">still useful in 3 years</div></div>
             <p className="text-[14px] leading-relaxed text-slate2">Gemini looks at the market and how long the idea will stay useful. RABA 7 splits that into four questions and adds them up. The market view is Gemini’s: <i>“{t.brains.gemini.note}”</i></p></div>
-          <section><Label className="mb-3">How the {futSum} points add up</Label><div className="space-y-3">{fut.map((x) => <div key={x.f} className="rounded-[20px] tile p-4"><div className="flex justify-between text-[14px] font-semibold mb-1.5"><span>{x.f}</span><span>{x.got} / {x.of}</span></div><div className="flex gap-1 mb-2">{Array.from({ length: x.of }, (_, i) => <span key={i} className={cx("h-2 flex-1 rounded-full", i < x.got ? "bg-tangerine" : "bg-ink/[.08]")} />)}</div><p className="text-[13px] text-slate2 leading-relaxed">{x.note}</p></div>)}</div></section>
+          <section><Label className="mb-3">How {futSum} of 12 points become {futScore} out of 10</Label><div className="space-y-3">{fut.map((x) => <div key={x.f} className="rounded-[20px] tile p-4"><div className="flex justify-between text-[14px] font-semibold mb-1.5"><span>{x.f}</span><span>{x.got} / {x.of}</span></div><div className="flex gap-1 mb-2">{Array.from({ length: x.of }, (_, i) => <span key={i} className={cx("h-2 flex-1 rounded-full", i < x.got ? "bg-tangerine" : "bg-ink/[.08]")} />)}</div><p className="text-[13px] text-slate2 leading-relaxed">{x.note}</p></div>)}</div></section>
           <section><Label className="mb-3">Evidence to read</Label><Reading id={id} /></section>
         </>}
         </div>

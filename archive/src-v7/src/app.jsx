@@ -50,9 +50,9 @@ function Stepper({ done, cur, go }) {
           const d = done[i], c = cur === i + 1;
           return (
             <button key={j.id} id={"step-tab-" + (i + 1)} role="tab" aria-selected={c} tabIndex={c ? 0 : -1} onClick={() => go(i + 1)} title={j.help}
-              className={cx("flex-1 min-w-0 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 rounded-[16px] px-0 sm:px-3 py-2 sm:py-2.5 transition", c ? "bg-ink text-white shadow-[0_6px_16px_-6px_rgba(17,24,39,.5)]" : "text-slate2 hover:bg-white/70 hover:text-ink")}>
+              className={cx("flex-1 min-w-0 flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2.5 rounded-[16px] px-0 lg:px-3 py-2 lg:py-2.5 transition", c ? "bg-ink text-white shadow-[0_6px_16px_-6px_rgba(17,24,39,.5)]" : "text-slate2 hover:bg-white/70 hover:text-ink")}>
               <span className={cx("h-6 w-6 shrink-0 rounded-full grid place-items-center text-[11px] font-bold dot-font", d ? "bg-tangerine text-white" : c ? "bg-white text-ink" : "bg-white/80 text-slate2")}>{d ? <Icon n="check" s={12} c="#fff" /> : i + 1}</span>
-              <span className={cx("text-[10.5px] sm:text-[13.5px] leading-tight tracking-tight sm:tracking-normal truncate max-w-full", c ? "font-semibold" : "font-medium")}>{j.short}</span>
+              <span className={cx("text-[10.5px] sm:text-[12.5px] lg:text-[13.5px] leading-tight tracking-tight lg:tracking-normal truncate max-w-full", c ? "font-semibold" : "font-medium")}>{j.short}</span>
             </button>
           );
         })}
@@ -88,6 +88,7 @@ function App() {
   const [s, setS] = useState(() => ({ ...INITIAL, ...LS.get(KEY + "state", {}) }));
   const set = (p) => setS((st) => ({ ...st, ...(typeof p === "function" ? p(st) : p) }));
   const [view, setView] = useState("dashboard");
+  const [backup, setBackup] = useState(false);
   const [threads, setThreads] = useState(() => LS.get(KEY + "threads", [])); const [tid, setTid] = useState(null); const [pending, setPending] = useState(null);
   const [prefs, setPrefs] = useState({ models: ["auto"], extended: false, search: false });
   const [nav, setNav] = useState(false); const [menu, setMenu] = useState(false); const main = useRef(null);
@@ -115,7 +116,7 @@ function App() {
   const stepDone = [s.wstep > 1, !!s.improved[idea], s.vaultSeen, s.podConfirmed, !!s.built[idea], s.status[idea] === "Approved"];
   const topOpen = (id, n) => () => { set({ selected: id }); openIdea(id); if (n) go(n); };
   const cmds = [
-    { label: "Open Dashboard", hint: "Go", ic: "home", run: () => navTo("dashboard") }, { label: "Open Chat", hint: "Go", ic: "chat", run: () => navTo("chat") }, { label: "Open Meeting", hint: "Go", ic: "users", run: () => navTo("meeting") }, { label: "Open Library", hint: "Go", ic: "news", run: () => navTo("library") }, { label: "Open Policies", hint: "Go", ic: "check", run: () => navTo("policies") }, { label: s.incognito ? "Turn Incognito off" : "Turn Incognito on", hint: "Mode", ic: "x", run: () => set({ incognito: !s.incognito }) }, { label: "Open the reasoning document", hint: "Go", ic: "news", run: () => { setView("report"); } }, { label: "New chat", hint: "Chat", ic: "plus", run: () => newChat() },
+    { label: "Backup and restore", hint: "Save", ic: "check", run: () => setBackup(true) }, { label: "Open Dashboard", hint: "Go", ic: "home", run: () => navTo("dashboard") }, { label: "Open Chat", hint: "Go", ic: "chat", run: () => navTo("chat") }, { label: "Open Meeting", hint: "Go", ic: "users", run: () => navTo("meeting") }, { label: "Open Library", hint: "Go", ic: "news", run: () => navTo("library") }, { label: "Open Policies", hint: "Go", ic: "check", run: () => navTo("policies") }, { label: s.incognito ? "Turn Incognito off" : "Turn Incognito on", hint: "Mode", ic: "x", run: () => set({ incognito: !s.incognito }) }, { label: "Open the reasoning document", hint: "Go", ic: "news", run: () => { setView("report"); } }, { label: "New chat", hint: "Chat", ic: "plus", run: () => newChat() },
     ...(s.fused ? topIds.map((i) => ({ label: P(i).title, hint: `Idea #${rankOf(i, s)}`, ic: "bulb", run: () => openIdea(i) })) : []),
     ...(view === "idea" ? STEPS6.map((x, i) => ({ label: `Step ${i + 1} · ${x.short}`, hint: "This idea", ic: "spark", run: () => go(i + 1) })) : []),
     ...PERSONAS.filter((p) => p.id !== me).map((p) => ({ label: `Switch to ${p.label} (${PEOPLE[p.id].name})`, hint: "Person", ic: "users", run: () => { const x = { id: p.id, role: p.role, first: PEOPLE[p.id].name.split(" ")[0] }; LS.set(KEY + "user", x); setUser(x); } })),
@@ -149,6 +150,7 @@ function App() {
           <div className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-silver">Switch to</div>
           {PERSONAS.filter((p) => p.id !== me).map((p) => <button key={p.id} onClick={() => { const x = { id: p.id, role: p.role, first: PEOPLE[p.id].name.split(" ")[0] }; LS.set(KEY + "user", x); setUser(x); setMenu(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl hover:bg-white/70 text-left"><Avatar id={p.id} size={26} /><span className="text-[13px]"><b className="font-medium">{p.label}</b><span className="text-silver"> · {PEOPLE[p.id].name.split(" ")[0]}</span></span></button>)}
           <div className="h-px bg-ink/8 my-1" />
+          <button onClick={() => { setBackup(true); setMenu(false); }} className="w-full text-left px-3 py-2 rounded-2xl hover:bg-white/70 text-[13px]">Backup and restore</button>
           <button onClick={restart} className="w-full text-left px-3 py-2 rounded-2xl hover:bg-white/70 text-[13px]">Restart the demo</button>
           <button onClick={() => { LS.set(KEY + "user", null); setUser(null); setMenu(false); }} className="w-full text-left px-3 py-2 rounded-2xl hover:bg-white/70 text-[13px] text-slate2">Sign out</button></div>}
         <button onClick={() => setMenu(!menu)} className="w-full flex items-center gap-3 rounded-2xl p-1.5 hover:bg-ink/[.05] text-left"><Avatar id={me} size={36} /><div className="flex-1 min-w-0 leading-tight"><div className="text-[13.5px] font-semibold truncate">{PEOPLE[me].name}</div><div className="text-[12px] text-slate2">{isAdmin ? "Admin" : "Demo user"}</div></div><Icon n="down" s={14} c="#8E8E8A" /></button>
@@ -161,7 +163,7 @@ function App() {
   return (
     <div className="h-screen flex overflow-hidden">
       {!s.hideLeft && <aside className="hidden lg:block shrink-0">{side}</aside>}
-      {basis && <BasisModal basis={basis} s={s} set={set} me={me} isAdmin={isAdmin} onClose={() => setBasis(null)} goPolicies={() => { setView("policies"); setNav(false); }} />}<Toasts /><Palette open={pal} onClose={() => setPal(false)} cmds={cmds} ask={(q) => newChat(q)} /><Guide tasks={tasks} />
+      {basis && <BasisModal basis={basis} s={s} set={set} me={me} isAdmin={isAdmin} onClose={() => setBasis(null)} goPolicies={() => { setView("policies"); setNav(false); }} />}{backup && <BackupModal onClose={() => setBackup(false)} />}<Toasts /><Palette open={pal} onClose={() => setPal(false)} cmds={cmds} ask={(q) => newChat(q)} /><Guide tasks={tasks} />
       {nav && <div className="lg:hidden fixed inset-0 z-40 flex"><div className="shadow-2xl">{side}</div><div className="flex-1 bg-ink/30" onClick={() => setNav(false)} /></div>}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-16 shrink-0 flex items-center gap-3 px-4 border-b border-white/60 glass">

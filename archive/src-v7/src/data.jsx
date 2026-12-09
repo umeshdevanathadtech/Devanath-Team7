@@ -111,7 +111,7 @@ const TOP = {
     brains: {
       groq: { score: 86, note: "Shares a column scanner with the database-change idea." },
       gemini: { score: 92, note: "Privacy rules only get stricter; strong 3-year outlook." },
-      claude: { score: 89, note: "Find private columns first, then replace their values." },
+      claude: { score: 86, note: "Find private columns first, then replace their values." },
     },
     spec: [
       { base: "Hide emails, phones, PAN and Aadhaar", up: "RABA 7 spots private columns; the data team confirms the list" },

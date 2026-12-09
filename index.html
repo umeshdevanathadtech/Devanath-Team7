@@ -956,7 +956,7 @@ const TOP = {
     brains: {
       groq: { score: 86, note: "Shares a column scanner with the database-change idea." },
       gemini: { score: 92, note: "Privacy rules only get stricter; strong 3-year outlook." },
-      claude: { score: 89, note: "Find private columns first, then replace their values." },
+      claude: { score: 86, note: "Find private columns first, then replace their values." },
     },
     spec: [
       { base: "Hide emails, phones, PAN and Aadhaar", up: "RABA 7 spots private columns; the data team confirms the list" },
@@ -1826,7 +1826,7 @@ function RankCard({ id, onOpen, status, s }) {
       <div className="p-4 sm:p-5 flex-1">
         <div className="flex items-center justify-between mb-2.5"><span className="dot-font text-[22px] text-tangerine">#{rankOf(id, s)}</span><StatusPill s={status} /></div>
         <h3 className="text-[17px] sm:text-[18px] font-semibold tracking-[-0.02em] leading-snug mb-1.5">{p.title}</h3>
-        <p className="text-[13.5px] text-slate2">{p.short}</p>
+        <p className="text-[13.5px] text-slate2 line-clamp-3">{p.short}</p>
         <button onClick={(e) => { e.stopPropagation(); setRd(!rd); }} aria-expanded={rd} className="mt-3 text-[12.5px] font-medium text-slate2 hover:text-ink underline underline-offset-2">{rd ? "Hide reading" : "Related reading"}</button>
         {rd && <div className="mt-2 rise"><Reading id={id} compact /></div>}
       </div>
@@ -1903,7 +1903,7 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           <p className="text-slate2 text-[15px] max-w-[54ch]">Merge the copies, then see the ranking. Open a top idea to go step by step.</p></div>
         <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">{stats.map(([v, l, a]) => <div key={l} role={a ? "button" : undefined} tabIndex={a ? 0 : undefined} onClick={a ? () => window.__basis("score", "IDEA-FUSION-01") : undefined} onKeyDown={a ? (e) => e.key === "Enter" && window.__basis("score", "IDEA-FUSION-01") : undefined} title={a ? "Why this score?" : undefined} className={cx("rounded-[18px] tile px-1.5 sm:px-4 py-2.5 text-center sm:text-left min-w-0", a && "cursor-pointer lift hover:border-tangerine/50")}><div className="dot-font text-[22px] sm:text-[28px] leading-none">{v}</div><div className="text-[10.5px] sm:text-[12px] leading-tight text-slate2 mt-1">{l}</div></div>)}</div>
       </header>
-      <div className="grid xl:grid-cols-2 gap-4 items-start">
+      <div className="grid 2xl:grid-cols-2 gap-4 items-start">
       <div className="space-y-4 min-w-0">
         {<Acc open title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : " · 3 to merge")}>
           <div className="rounded-[22px] tile overflow-hidden mb-4">{all.map((i) => <IdeaLine key={i.id} idea={i} s={s} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} />)}</div>
@@ -1930,7 +1930,7 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
       <div className="space-y-4 min-w-0">
         {<Acc open title="Ranking" meta={s.fused ? "Top 3 by score" : "Merge first"}>
           {!s.fused ? <div className="rounded-[24px] tile border-dashed p-8 text-center dots-light"><div className="dot-font text-[36px] mb-1 text-silver">?</div><p className="text-slate2 text-[14.5px]">Merge the copies first. Then RABA 7 ranks every idea by score.</p></div> : (<>
-            <div className="grid md:grid-cols-3 gap-4">{rankedTop(s).map((id) => <RankCard key={id} id={id} s={s} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
+            <div className="grid md:grid-cols-3 2xl:grid-cols-1 gap-3 sm:gap-4">{rankedTop(s).map((id) => <RankCard key={id} id={id} s={s} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
             <div className="mt-5"><div className="flex items-center justify-between mb-2"><Label>Full ranking · all {fullRanking(s).length} ideas</Label><span className="text-[11.5px] text-silver">{s.incognito ? "general scores" : "company scores"}</span></div>
               <div className="rounded-[22px] tile overflow-hidden">{fullRanking(s).map((r) => <div key={r.id} className={cx("flex items-center gap-3 px-4 py-2.5 border-b border-ink/8 last:border-0", r.kind === "rescue" && "bg-tangerine/[.06]")}>
                 <span className="dot-font text-[20px] w-9 shrink-0 text-tangerine">#{r.rank}</span>
@@ -2000,12 +2000,11 @@ function Overview({ s, set, user, me, prefs, setPrefs, go }) {
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">{stats.map(([a, b, k], i) => <div key={b} role={k ? "button" : undefined} tabIndex={k ? 0 : undefined} onClick={k ? () => window.__basis(k, id) : undefined} onKeyDown={k ? (e) => e.key === "Enter" && window.__basis(k, id) : undefined} className={cx("rounded-[20px] px-4 py-3.5", i === 0 ? "glass-dark dots-dark text-white" : "tile", k && "cursor-pointer lift")}><div className={cx("dot-font text-[28px] leading-none", i === 0 && "text-tangerine")}>{a}</div><div className={cx("text-[12px] mt-1.5", i === 0 ? "text-white/60" : "text-slate2")}>{b}</div></div>)}</div>
       </section>
 
-      <section className="grid sm:grid-cols-3 gap-3">
-        {[["The problem", p.problem], ["The idea", p.fix], ["What you get", p.win]].map(([h, b], i) => <div key={h} className={cx("rounded-[24px] p-5", i === 1 ? "glass-dark dots-dark text-white" : "glass")}><Label className={cx("mb-2", i === 1 && "!text-white/50")}>{h}</Label><p className="text-[14px] leading-relaxed">{b}</p></div>)}
-      </section>
+      <Story p={p} />
 
-      <div className="grid xl:grid-cols-2 gap-5 items-start">
-      <Acc open title="Why it scored this" meta={`3 AI models · ${avg} on average`}>
+      <div className="grid 2xl:grid-cols-2 gap-5 items-start">
+      <Acc open title="Process trail" meta="How this answer was made · replay"><Trail id={id} s={s} /></Acc>
+      <Acc title="Why it scored this" meta={`3 AI models · ${avg} on average`}>
         <div className="space-y-4">{Object.entries(t.brains).map(([m, b]) => <div key={m}><div className="flex justify-between text-[13.5px] mb-1"><span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: MODELS[m].color }} />{BRAINS[m].name}<span className="text-silver font-normal text-[12px]">{BRAINS[m].lens}</span></span><b>{b.score}</b></div><div className="h-1.5 rounded bg-ink/[.07]"><div className="h-1.5 rounded" style={{ width: b.score + "%", background: MODELS[m].color }} /></div><p className="text-[13px] text-slate2 mt-1">{b.note}</p></div>)}</div>
         <div className="mt-5 rounded-xl bg-ink/[.04] px-4 py-3 text-[13.5px]"><b>In one line: </b>{t.brief.what}</div>
       </Acc>
@@ -2165,11 +2164,10 @@ function Pipeline({ s, set, isAdmin, go, me }) {
       <StepHead n={4} title="Plan the build and staff it" sub="Compare building from scratch with reusing company code, then see the best-matched team." />
       
       <ReusePanel s={s} set={set} me={me} isAdmin={isAdmin} idea={idea} />
-      <Card className="p-6 sm:p-8 mb-6"><div className="flex flex-wrap items-center justify-between gap-4 mb-6"><div><Label>Four-phase roadmap</Label><div data-sec className="text-[18px] font-semibold">From scratch vs. reusing company code</div></div><Seg value={view} onChange={setView} options={[{ value: "scratch", label: `From scratch · ${scratch} wks` }, { value: "vault", label: `Reusing code · ${vault} wks` }]} /></div>
-        <div className="grid md:grid-cols-[1fr_190px] gap-6 items-center"><div className="space-y-4">{[["scratch", "From scratch"], ["vault", "Reusing company code"]].map(([k, l]) => <div key={k} className={cx("transition-opacity", view === k ? "opacity-100" : "opacity-40")}><div className="flex justify-between text-[12.5px] font-semibold mb-1.5"><span>{l}</span><span>{k === "scratch" ? scratch : vault} weeks</span></div><div className="flex gap-1 h-10">{idea.phases.map((p, i) => <div key={p.name} className={cx(colors[i], "rounded-xl text-white text-[11px] font-semibold flex items-center px-2.5 overflow-hidden whitespace-nowrap")} style={{ width: (p[k] / scratch) * 100 + "%", transition: "width .6s" }} title={`${p.name}: ${p[k]} weeks`}>{p.name} · {p[k]}w</div>)}</div></div>)}</div>
-          <div className="rounded-[28px] glass-dark dots-dark p-5 text-center"><div className="dot-font text-[64px] leading-none text-tangerine">{saved}</div><div className="font-semibold mt-1">weeks saved</div><div className="text-[12px] text-white/60 mt-1">by reusing ADTECH code</div></div></div></Card>
+      <Card className="p-5 sm:p-8 mb-6"><div className="flex flex-wrap items-center justify-between gap-4 mb-6"><div className="min-w-0"><Label>Four-phase roadmap</Label><div data-sec className="text-[18px] font-semibold leading-snug">From scratch vs. reusing company code</div></div><div className="w-full sm:w-auto"><Seg value={view} onChange={setView} options={[{ value: "scratch", label: `Scratch · ${scratch} wks` }, { value: "vault", label: `Reuse · ${vault} wks` }]} /></div></div>
+        <Roadmap idea={idea} view={view} setView={setView} scratch={scratch} vault={vault} saved={saved} /></Card>
       <Card className="p-6 sm:p-8"><div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><Label>Auto-assembled</Label><div data-sec className="text-[18px] font-semibold">Matched team</div></div>{s.podConfirmed ? <Pill tone="green">✓ Team confirmed · invites sent</Pill> : isAdmin ? <Btn kind="orange" onClick={() => { set({ podConfirmed: true }); audit(set, me, "Confirmed the delivery team and sent invites"); }}>Confirm team & notify</Btn> : <Pill>Waiting for the leader</Pill>}</div>
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">{POD.map((m, i) => <div key={m.who} className="rounded-[20px] tile p-5 flex flex-col gap-3 rise" style={{ animationDelay: i * 80 + "ms" }}><div className="flex items-center gap-3"><Avatar id={m.who} size={50} /><div className="min-w-0"><div className="font-semibold truncate">{PEOPLE[m.who].name}</div><div className="text-[12px] text-tangerine-hover font-medium">{m.role}</div></div></div><div><div className="flex justify-between text-[12px] mb-1"><span className="text-slate2">Skill match</span><b>{m.match}%</b></div><Bar pct={m.match} /></div><div className="flex flex-wrap gap-1.5">{m.tags.map((t) => <Pill key={t}>{t}</Pill>)}</div><div className={cx("flex items-center gap-2 text-[12.5px] font-medium", m.bandwidth === "Available" ? "text-[#0B0B0C]" : "text-tangerine-hover")}><span className={cx("h-2 w-2 rounded-full", m.bandwidth === "Available" ? "bg-ok" : "bg-tangerine")} />{m.bandwidth}</div></div>)}</div></Card>
+        <div className="grid sm:grid-cols-2 2xl:grid-cols-4 gap-4">{POD.map((m, i) => <div key={m.who} className="rounded-[20px] tile p-5 flex flex-col gap-3 rise" style={{ animationDelay: i * 80 + "ms" }}><div className="flex items-center gap-3"><Avatar id={m.who} size={50} /><div className="min-w-0"><div className="font-semibold truncate">{PEOPLE[m.who].name}</div><div className="text-[12px] text-tangerine-hover font-medium">{m.role}</div></div></div><div><div className="flex justify-between text-[12px] mb-1"><span className="text-slate2">Skill match</span><b>{m.match}%</b></div><Bar pct={m.match} /></div><div className="flex flex-wrap gap-1.5">{m.tags.map((t) => <Pill key={t}>{t}</Pill>)}</div><div className={cx("flex items-center gap-2 text-[12.5px] font-medium", m.bandwidth === "Available" ? "text-[#0B0B0C]" : "text-tangerine-hover")}><span className={cx("h-2 w-2 rounded-full", m.bandwidth === "Available" ? "bg-ok" : "bg-tangerine")} />{m.bandwidth}</div></div>)}</div></Card>
       <StageNav n={4} go={go} />
     </div>
   );
@@ -2275,7 +2273,7 @@ function Impact({ s, set, me, isAdmin, go }) {
       <StepHead n={6} title="Decide, then track the results" sub="The leader approves, the idea moves into delivery, and you follow milestones, real results and savings." />
       
       <div className="mb-8"><Committee s={s} set={set} idea={idea} me={me} isAdmin={isAdmin} /></div>
-      <Card className="p-6 sm:p-8 mb-6"><div className="flex flex-wrap items-center gap-2 mb-5">{EXEC_STAGES.map((e, i) => <React.Fragment key={e}><div className={cx("flex items-center gap-2 text-[13px] font-medium", i <= stage ? "text-ink" : "text-silver")}><span className={cx("h-6 w-6 rounded-full grid place-items-center text-[11px]", i < stage ? "bg-ok text-white" : i === stage ? "bg-tangerine text-white" : "bg-ink/[.07]")}>{i < stage ? "✓" : i + 1}</span>{e}</div>{i < 3 && <div className={cx("h-[3px] w-8 sm:w-16 rounded-full", i < stage ? "bg-ok" : "bg-ink/[.08]")} />}</React.Fragment>)}</div>
+      <Card className="p-6 sm:p-8 mb-6"><ol className="grid grid-cols-4 gap-1 mb-5">{EXEC_STAGES.map((e, i) => <li key={e} className="relative flex flex-col items-center text-center px-0.5">{i < 3 && <span className={cx("absolute top-3 left-1/2 w-full h-[3px] rounded-full", i < stage ? "bg-ok" : "bg-ink/[.08]")} aria-hidden />}<span className={cx("relative z-10 h-7 w-7 rounded-full grid place-items-center text-[12px] font-semibold", i < stage ? "bg-ok text-white" : i === stage ? "bg-tangerine text-white" : "bg-ink/[.07] text-slate2")}>{i < stage ? "✓" : i + 1}</span><span className={cx("mt-1.5 text-[11.5px] sm:text-[13px] font-medium leading-tight", i <= stage ? "text-ink" : "text-silver")}>{e}</span></li>)}</ol>
         <div className="flex flex-wrap items-center gap-3"><StatusPill s={status} />{isAdmin ? <Btn kind="orange" disabled={stage >= 3} onClick={advance}>{stage >= 3 ? "In execution" : `Move to ${EXEC_STAGES[stage + 1]} →`}</Btn> : <span className="text-[13.5px] text-slate2">Only the leader moves ideas forward.</span>}<span className="text-[13px] text-slate2 ml-auto">Owner: <b>{im.owner}</b></span></div></Card>
       <div className="mb-5"><Seg value={tab} onChange={setTab} options={[{ value: "kpi", label: "Planned vs real" }, { value: "ms", label: "Milestones" }, { value: "calc", label: "Savings calculator" }, { value: "audit", label: `Activity log · ${s.audit.length}` }]} /></div>
       {tab === "kpi" && <div className="grid md:grid-cols-3 gap-6">{im.kpis.map((k) => { const started = stage >= 3 ? k.pct : 0; return <Card key={k.name} className="p-5 rise"><Label>{k.name}</Label><div className="flex justify-between mt-3"><div><div className="text-[11.5px] text-silver">Planned</div><b className="text-[18px]">{k.planned}</b></div><div className="text-right"><div className="text-[11.5px] text-silver">Real</div><b className={cx("text-[18px]", started ? "text-[#0B0B0C]" : "text-silver")}>{stage >= 3 ? k.realized : "After launch"}</b></div></div><div className="mt-4"><Bar pct={started} color="#0B0B0C" /></div><div className="text-[12px] text-slate2 mt-2">{started ? `${started}% of target reached` : "Starts once the idea is in execution"}</div></Card>; })}</div>}
@@ -2640,21 +2638,21 @@ const CHECKS = {
 const FUTURE = {
   "IDEA-FUSION-01": [
     { f: "Industry direction", got: 3, of: 3, note: "Teams are moving to short-lived or booked test environments (see the Plane, Upsun and New Stack articles)." },
-    { f: "Fit with ADTECH’s plans", got: 2, of: 2, note: "Release 4.13 hardening and the 2027 cost-down both need it." },
+    { f: "Fit with ADTECH’s plans", got: 3, of: 3, note: "Release 4.13 hardening and the 2027 cost-down both need it." },
     { f: "Technology shelf life", got: 2, of: 3, note: "Booking on shared servers is a bridge. Fresh copies per change may replace it in a few years." },
-    { f: "Regulation and risk", got: 2, of: 2, note: "No new rules affect it. Audit logging already fits." },
+    { f: "Regulation and risk", got: 3, of: 3, note: "No new rules affect it. Audit logging already fits." },
   ],
   "IDEA-007": [
-    { f: "Industry direction", got: 2, of: 2, note: "Masking test data is now standard practice." },
-    { f: "Fit with ADTECH’s plans", got: 2, of: 2, note: "It closes SEC-AUDIT-109 and helps Q4 audit readiness." },
+    { f: "Industry direction", got: 3, of: 3, note: "Masking test data is now standard practice." },
+    { f: "Fit with ADTECH’s plans", got: 3, of: 3, note: "It closes SEC-AUDIT-109 and helps Q4 audit readiness." },
     { f: "Technology shelf life", got: 2, of: 3, note: "Masking tools are getting cheaper, so ADTECH’s own version needs to stay small." },
     { f: "Regulation and risk", got: 3, of: 3, note: "India’s data protection rules get stricter and give companies until May 2027." },
   ],
   "IDEA-004": [
     { f: "Industry direction", got: 2, of: 3, note: "Gemini notes database change checking is becoming common. Keep it lean." },
-    { f: "Fit with ADTECH’s plans", got: 2, of: 2, note: "The campaign reporting rebuild changes many big tables." },
+    { f: "Fit with ADTECH’s plans", got: 3, of: 3, note: "The campaign reporting rebuild changes many big tables." },
     { f: "Technology shelf life", got: 2, of: 3, note: "Rule checks age well. The AI undo-script writer will need updates as models change." },
-    { f: "Regulation and risk", got: 1, of: 2, note: "No direct rule, but production incidents carry audit questions." },
+    { f: "Regulation and risk", got: 1, of: 3, note: "No direct rule, but production incidents carry audit questions." },
   ],
 };
 const EFFECT = { meets: 1, partial: -2, gap: -4, verify: -1 };
@@ -2678,8 +2676,8 @@ const rankedTop = (s) => [...topIds].sort((a, b) => scoreFor(b, s).shown - score
 const rankOf = (id, s) => rankedTop(s).indexOf(id) + 1;
 function fullRanking(s) {
   const top = rankedTop(s).map((id, i) => ({ id, rank: i + 1, score: scoreFor(id, s).shown, title: P(id).title, kind: "top", tag: "Top 3" }));
-  const rest = [{ id: "IDEA-008", rank: 4, score: s.rescued ? RESCUE.to : RESCUE.from, title: s.rescued ? RESCUE.newTitle : "App Idea (too vague)", kind: "rescue", tag: s.rescued ? "Rescued" : "Rescue clinic" },
-    { id: "IDEA-005", rank: 5, score: REST_SCORES["IDEA-005"], title: P("IDEA-005").title, kind: "rest", tag: "Quick win" }, { id: "IDEA-006", rank: 6, score: REST_SCORES["IDEA-006"], title: P("IDEA-006").title, kind: "rest", tag: "Not software" }];
+  const rest = [{ id: "IDEA-008", rank: 4, score: critFor("IDEA-008", s).total, title: s.rescued ? RESCUE.newTitle : "App Idea (too vague)", kind: "rescue", tag: s.rescued ? "Rescued" : "Rescue clinic" },
+    { id: "IDEA-005", rank: 5, score: critFor("IDEA-005", s).total, title: P("IDEA-005").title, kind: "rest", tag: "Quick win" }, { id: "IDEA-006", rank: 6, score: critFor("IDEA-006", s).total, title: P("IDEA-006").title, kind: "rest", tag: "Not software" }];
   return [...top, ...rest];
 }
 const SIcon = ({ k }) => <span className={cx("inline-grid place-items-center h-5 w-5 rounded-full text-[11px] font-bold shrink-0", k === "meets" ? "bg-ink text-white" : k === "gap" ? "bg-tangerine text-white" : "bg-ink/10 text-ink")}>{k === "meets" ? "✓" : k === "gap" ? "✕" : k === "verify" ? "?" : "◐"}</span>;
@@ -2691,7 +2689,7 @@ function BasisModal({ basis, s, set, me, isAdmin, onClose, goPolicies }) {
   const mism = sc.cs.filter((c) => c.status !== "meets");
   const setStatus = (c, v) => { set((st) => ({ polFix: { ...st.polFix, [c.key]: v } })); audit(set, me, `Policy check set to ${STATUS_LABEL[v]}: ${polName(s, c.pol)}`); };
   const used = [...new Set(sc.cs.map((c) => c.pol))];
-  const fut = FUTURE[id]; const futSum = fut.reduce((a, x) => a + x.got, 0);
+  const fut = FUTURE[id]; const futSum = fut.reduce((a, x) => a + x.got, 0); const futScore = Math.round((futSum / 12) * 10);
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-6" role="dialog" aria-modal="true" aria-label={k === "score" ? "How the score is made" : "How the future-proof rating is made"}>
       <div className="absolute inset-0 bg-ink/45 backdrop-blur-sm" onClick={onClose} />
@@ -2710,7 +2708,8 @@ function BasisModal({ basis, s, set, me, isAdmin, onClose, goPolicies }) {
           <section><Label className="mb-3">1 · The general score: three AI models</Label>
             <div className="space-y-3">{Object.entries(t.brains).map(([m, b]) => <div key={m}><div className="flex justify-between text-[13.5px] mb-1"><span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: MODELS[m].color }} />{BRAINS[m].name}<span className="text-silver font-normal text-[12px]">{BRAINS[m].lens}</span></span><b>{b.score}</b></div><div className="h-1.5 rounded bg-ink/[.07]"><div className="h-1.5 rounded" style={{ width: b.score + "%", background: MODELS[m].color }} /></div><p className="text-[13px] text-slate2 mt-1 leading-relaxed">{b.note}</p></div>)}</div>
             <p className="text-[13px] text-slate2 mt-3 leading-relaxed">RABA 7 compares the three, looks at where they agree, and settles on <b className="text-ink">{sc.general}</b>. It does not know ADTECH’s rules at this point.</p></section>
-          {CRIT[id] && <section><Label className="mb-3">Checked on four criteria</Label><CritBars id={id} s={s} /></section>}
+          {CRIT[id] && <section><Label className="mb-3">Checked on four criteria</Label><CritBars id={id} s={s} /><div className="mt-4"><WhatIf id={id} s={s} /></div></section>}
+          {TOP[id] && <section><Label className="mb-3">How this answer was made</Label><Trail id={id} s={s} /></section>}
           {!inc && <section><Label className="mb-3">2 · The company score: your policies</Label>
             <div className="grid grid-cols-4 gap-2 mb-4">{[["meets", "Meets", "+1 each"], ["partial", "Partly", "−2 each"], ["gap", "Gap", "−4 each"], ["verify", "To verify", "−1 each"]].map(([x, l, e]) => <div key={x} className="rounded-[18px] tile px-3 py-3"><div className="flex items-center gap-1.5"><SIcon k={x} /><span className="dot-font text-[22px] leading-none">{sc.counts[x]}</span></div><div className="text-[12px] mt-1.5 font-medium">{l}</div><div className="text-[11px] text-silver">{e}</div></div>)}</div>
             <div className="rounded-[20px] tile divide-y divide-ink/8">{sc.cs.map((c) => <div key={c.key} className="flex items-start gap-3 px-4 py-3"><SIcon k={c.status} /><div className="min-w-0 flex-1"><div className="text-[13.5px] leading-snug">{c.rule}</div><div className="text-[12px] text-silver mt-0.5">{polName(s, c.pol)}{c.src === "uploaded" ? " · added by you" : ""}</div></div>
@@ -2727,9 +2726,9 @@ function BasisModal({ basis, s, set, me, isAdmin, onClose, goPolicies }) {
           <section className="rounded-[22px] glass p-4 sm:p-5 flex flex-wrap items-center gap-3"><div className="flex-1 min-w-[220px]"><Label className="mb-1">Policies used</Label><div className="flex flex-wrap gap-1.5">{used.map((u) => <Pill key={u}>{polName(s, u)}</Pill>)}</div></div>
             <Btn kind="ghost" className="!h-9 !text-[13px]" onClick={() => { onClose(); goPolicies(); }}>{isAdmin ? "See and add policies" : "See all policies"}</Btn></section>
         </> : <>
-          <div className="grid sm:grid-cols-[auto_1fr] gap-5 items-center"><div className="rounded-[24px] tile px-7 py-5 text-center"><div className="dot-font text-[64px] leading-none text-tangerine">{futSum}<span className="text-[28px] text-silver">/10</span></div><div className="text-[12px] text-slate2 mt-1">still useful in 3 years</div></div>
+          <div className="grid sm:grid-cols-[auto_1fr] gap-5 items-center"><div className="rounded-[24px] tile px-7 py-5 text-center"><div className="dot-font text-[64px] leading-none text-tangerine">{futScore}<span className="text-[28px] text-silver">/10</span></div><div className="text-[12px] text-slate2 mt-1">still useful in 3 years</div></div>
             <p className="text-[14px] leading-relaxed text-slate2">Gemini looks at the market and how long the idea will stay useful. RABA 7 splits that into four questions and adds them up. The market view is Gemini’s: <i>“{t.brains.gemini.note}”</i></p></div>
-          <section><Label className="mb-3">How the {futSum} points add up</Label><div className="space-y-3">{fut.map((x) => <div key={x.f} className="rounded-[20px] tile p-4"><div className="flex justify-between text-[14px] font-semibold mb-1.5"><span>{x.f}</span><span>{x.got} / {x.of}</span></div><div className="flex gap-1 mb-2">{Array.from({ length: x.of }, (_, i) => <span key={i} className={cx("h-2 flex-1 rounded-full", i < x.got ? "bg-tangerine" : "bg-ink/[.08]")} />)}</div><p className="text-[13px] text-slate2 leading-relaxed">{x.note}</p></div>)}</div></section>
+          <section><Label className="mb-3">How {futSum} of 12 points become {futScore} out of 10</Label><div className="space-y-3">{fut.map((x) => <div key={x.f} className="rounded-[20px] tile p-4"><div className="flex justify-between text-[14px] font-semibold mb-1.5"><span>{x.f}</span><span>{x.got} / {x.of}</span></div><div className="flex gap-1 mb-2">{Array.from({ length: x.of }, (_, i) => <span key={i} className={cx("h-2 flex-1 rounded-full", i < x.got ? "bg-tangerine" : "bg-ink/[.08]")} />)}</div><p className="text-[13px] text-slate2 leading-relaxed">{x.note}</p></div>)}</div></section>
           <section><Label className="mb-3">Evidence to read</Label><Reading id={id} /></section>
         </>}
         </div>
@@ -2802,11 +2801,11 @@ const CRITERIA = [
 const CRIT = {
   "IDEA-FUSION-01": { impact: [90, "Three teams asked for it; saves about 5 hours a week per squad and 25% of staging cost."], align: [94, "Release speed and cloud cost are both company goals this year."], feas: [92, "A lock manager plus Slack and Teams plug-ins. ADTECH already has a CI/CD hook to reuse."], cost: [88, "Low effort. Most of the work is reusing the existing lock service."] },
   "IDEA-007": { impact: [93, "Removes the audit finding and cuts QA data refresh time."], align: [90, "Privacy compliance is a hard requirement for every client contract."], feas: [84, "Masking rules are well known; PAN and Aadhaar patterns need careful testing."], cost: [80, "Medium effort. The data catalog already tags sensitive columns."] },
-  "IDEA-004": { impact: [86, "Fewer production hotfixes and 40% faster pull-request review."], align: [84, "Supports the release-quality goal; touches the DBA team's own backlog."], feas: [84, "SQL parsing is mature. Rollback checks need real migration samples."], cost: [76, "Medium effort. Needs integration into the pull-request flow."] },
+  "IDEA-004": { impact: [86, "Fewer production hotfixes and 40% faster pull-request review."], align: [84, "Supports the release-quality goal; touches the DBA team's own backlog."], feas: [84, "SQL parsing is mature. Rollback checks need real migration samples."], cost: [75, "Medium effort. Needs integration into the pull-request flow."] },
   "IDEA-005": { impact: [72, "Prevents invoice disputes and saves Finance about 12 hours a month."], align: [58, "Useful, but it sits outside engineering priorities."], feas: [82, "Reading emails and calendars is easy; matching to HR records needs access."], cost: [80, "Low to medium effort, a few weeks for one person."] },
   "IDEA-006": { impact: [3, "A nice perk, but no business metric moves."], align: [2, "Not a software or delivery goal. A facilities request."], feas: [30, "Needs a purchase and wiring, not software."], cost: [10, "A purchase and installation cost with no payback."] },
-  "IDEA-008": { impact: [30, "“Faster coding” has no number behind it."], align: [35, "Could fit developer productivity, but the scope is unclear."], feas: [55, "Depends on the language and codebase, which are not stated."], cost: [25, "Effort cannot be judged without a target."] },
-  "IDEA-008R": { impact: [88, "Raises coverage from 12% to 60% on the billing module in one quarter."], align: [90, "Billing is the riskiest legacy code and quality is a company goal."], feas: [84, "Java 8 service of about 140k lines; the tech lead reviews every test."], cost: [80, "One squad for one quarter, with generated tests reviewed in the pull request."] },
+  "IDEA-008": { impact: [28, "“Faster coding” has no number behind it."], align: [33, "Could fit developer productivity, but the scope is unclear."], feas: [55, "Depends on the language and codebase, which are not stated."], cost: [25, "Effort cannot be judged without a target."] },
+  "IDEA-008R": { impact: [87, "Raises coverage from 12% to 60% on the billing module in one quarter."], align: [90, "Billing is the riskiest legacy code and quality is a company goal."], feas: [84, "Java 8 service of about 140k lines; the tech lead reviews every test."], cost: [80, "One squad for one quarter, with generated tests reviewed in the pull request."] },
 };
 const STOPW = new Set("a an the and or of to in on for with by from at as is are be it its this that we you our us can will should would could do does not no so if then than into onto up out over under per via also have has had was were been being their there they them i my me your".split(" "));
 const stem = (w) => (/(ing|ed)$/.test(w) && w.replace(/(ing|ed)$/, "").length >= 5 ? w.replace(/(ing|ed)$/, "") : /[^s]s$/.test(w) ? w.slice(0, -1) : w);
@@ -2853,15 +2852,17 @@ function suggestFor(text, ev) {
   return out;
 }
 function CritBars({ id, s, idea, compact }) {
-  const c = critFor(id, s, idea);
+  const c = critFor(id, s, idea); const [open, setOpen] = useState(null);
   return (
     <div>
-      <div className="space-y-2.5">{c.rows.map((r) => <div key={r.k}>
-        <div className="flex justify-between text-[13px] mb-1"><span className="font-medium">{r.label}<span className="text-silver font-normal text-[11.5px]"> · {Math.round(r.w * 100)}% of the total</span></span><b>{r.score}</b></div>
-        <div className="h-1.5 rounded bg-ink/[.07] overflow-hidden"><div className="h-1.5 rounded bg-tangerine" style={{ width: r.score + "%" }} /></div>
-        {!compact && <p className="text-[12.5px] text-slate2 mt-1 leading-snug">{r.why}</p>}
+      <div className="space-y-2">{c.rows.map((r) => <div key={r.k}>
+        <button type="button" disabled={compact} onClick={() => setOpen(open === r.k ? null : r.k)} aria-expanded={open === r.k} className={cx("w-full text-left rounded-xl", !compact && "hover:bg-ink/[.04] -mx-2 px-2 py-1 transition")}>
+          <span className="flex justify-between text-[13px] mb-1"><span className="font-medium">{r.label}<span className="text-silver font-normal text-[11.5px]"> · {Math.round(r.w * 100)}%</span>{!compact && <span className="text-silver text-[11.5px] ml-1.5">{open === r.k ? "▾" : "tap for why"}</span>}</span><b>{r.score}</b></span>
+          <span className="block h-1.5 rounded bg-ink/[.07] overflow-hidden"><span className="block h-1.5 rounded bg-tangerine transition-all duration-500" style={{ width: r.score + "%" }} /></span>
+        </button>
+        {open === r.k && <p className="text-[12.5px] text-slate2 mt-1.5 leading-snug rise rounded-xl bg-ink/[.035] px-3 py-2">{r.why}</p>}
       </div>)}</div>
-      <p className="text-[12px] text-silver mt-2.5">Weighted criteria score: <b className="text-ink">{c.total}</b>{c.hand ? " · written by the model reviewers" : " · worked out on the spot from the words in the idea"}</p>
+      <p className="text-[12px] text-silver mt-2.5">Weighted score: <b className="text-ink">{c.total}</b>{c.hand ? " · reviewed by the models" : " · worked out from the words in the idea"}</p>
     </div>
   );
 }
@@ -2883,7 +2884,105 @@ function MergeProof() {
   const pairs = [[0, 1], [0, 2], [1, 2]].map(([a, b]) => similarity(texts[a], texts[b]).pct);
   return <p className="text-[12.5px] text-slate2 mt-2 leading-snug"><b className="text-ink">How we know:</b> all three mention {common.length ? <b className="text-ink">{common.slice(0, 5).join(", ")}</b> : "staging servers"}. Counting only exact words they share {Math.min(...pairs)}–{Math.max(...pairs)}%, because each uses different wording (bot, calendar, lock). The AI models read the meaning, not just the words, and agree on 84%.</p>;
 }
-Object.assign(window, { CRITERIA, CRIT, critFor, evaluateText, findOverlaps, similarity, ideaText, CritBars, AiCheck, MergeProof });
+/* ---------- Future-proof for every idea: four factors, each 0 to 3, total 12 shown as /10 ---------- */
+const FUT_REST = { "IDEA-005": [1, 2, 1, 2], "IDEA-006": [0, 0, 1, 0], "IDEA-008": [1, 1, 1, 1], "IDEA-008R": [2, 2, 2, 2] };
+const FUT_NAMES = ["Industry direction", "Fit with ADTECH's plans", "Technology shelf life", "Regulation and risk"];
+function futureFor(id, s, idea) {
+  let got, note;
+  if (FUTURE[id]) { got = FUTURE[id].map((x) => x.got); note = FUTURE[id].map((x) => x.note); }
+  else { const key = id === "IDEA-008" && s && s.rescued ? "IDEA-008R" : id; if (FUT_REST[key]) got = FUT_REST[key]; else { const c = critFor(id, s, idea).rows; const g = (k) => Math.max(0, Math.min(3, Math.round((c.find((r) => r.k === k).score / 100) * 3))); got = [g("impact"), g("align"), g("feas"), g("cost")]; } note = got.map(() => ""); }
+  const sum = got.reduce((a, b) => a + b, 0);
+  return { rows: FUT_NAMES.map((f, i) => ({ f, got: got[i], of: 3, note: note[i] })), sum, score: Math.round((sum / 12) * 10) };
+}
+function trailFor(id, s) {
+  const t = TOP[id]; const sc = scoreFor(id, s); const cr = critFor(id, s); const fu = futureFor(id, s); const b = t.brains; const fused = id === "IDEA-FUSION-01";
+  const avg = Math.round(Object.values(b).reduce((a, x) => a + x.score, 0) / 3); const rk = rankOf(id, s);
+  return [
+    { k: "in", t: "Idea comes in", trig: "Someone submits a one-line idea, or the meeting agent spots one.", used: fused ? "IDEA-001, IDEA-002, IDEA-003" : id, out: fused ? "3 submissions" : "1 submission" },
+    { k: "dup", t: "Overlap check", trig: "Every new idea is compared with all the others.", used: "Word match, then the AI reads the meaning", out: fused ? "84% overlap: merged into one idea" : "No close match: stays on its own" },
+    { k: "mod", t: "Three AI models score it", trig: "Starts once the idea is clear and merged.", used: `Groq ${b.groq.score} · Gemini ${b.gemini.score} · Claude ${b.claude.score}`, out: `Average ${avg}` },
+    { k: "crit", t: "Four criteria cross-check", trig: "Runs next to the models.", used: cr.rows.map((r) => `${r.label.split(" ")[0]} ${r.score}`).join(" · "), out: `Weighted ${cr.total} · within ${Math.abs(cr.total - avg)} of the models` },
+    { k: "pol", t: "Company policies adjust it", trig: "Re-runs when a policy is added or a check changes.", used: `${sc.cs.length} rule checks`, out: `${sc.adj >= 0 ? "+" : ""}${sc.adj} points: company score ${sc.company}` },
+    { k: "fut", t: "Future-proof rating", trig: "Four factors, each 0 to 3.", used: fu.rows.map((r) => r.got).join(" + ") + " = " + fu.sum + " of 12", out: `${fu.score} out of 10` },
+    { k: "rank", t: "Ranked", trig: "Re-sorts whenever any score changes.", used: s && s.incognito ? "General scores of all ideas" : "Company scores of all ideas", out: `#${rk} of 6` },
+  ];
+}
+function Trail({ id, s }) {
+  const nodes = trailFor(id, s); const [at, setAt] = useState(nodes.length); const [play, setPlay] = useState(false);
+  useEffect(() => { if (!play) return; setAt(0); let n = 0; const iv = setInterval(() => { n++; setAt(n); if (n >= nodes.length) { clearInterval(iv); setPlay(false); } }, 650); return () => clearInterval(iv); }, [play]);
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3 mb-3"><span className="text-[12.5px] text-slate2">Each box says what started it, what went in and what came out.</span><button type="button" onClick={() => setPlay(true)} disabled={play} className="shrink-0 h-8 px-4 rounded-full bg-ink text-white text-[12.5px] font-medium disabled:opacity-50">{play ? "Playing…" : "▶ Replay"}</button></div>
+      <ol className="relative">{nodes.map((n, i) => { const on = i < at; return (
+        <li key={n.k} className={cx("relative pl-11 pb-4 last:pb-0 transition-opacity duration-500", on ? "opacity-100" : "opacity-25")}>
+          {i < nodes.length - 1 && <span className={cx("absolute left-[15px] top-8 bottom-0 w-[2px] rounded", on && i < at - 1 ? "bg-tangerine" : "bg-ink/10")} />}
+          <span className={cx("absolute left-0 top-0 h-8 w-8 rounded-full grid place-items-center text-[12px] font-bold dot-font transition", on ? "bg-tangerine text-white" : "bg-ink/10 text-slate2")}>{i + 1}</span>
+          <div className="rounded-[18px] tile px-4 py-3"><div className="text-[14px] font-semibold leading-snug">{n.t}</div>
+            <dl className="mt-1.5 grid sm:grid-cols-[84px_1fr] gap-x-3 gap-y-0.5 text-[12.5px] leading-snug"><dt className="text-silver">Started by</dt><dd className="text-slate2">{n.trig}</dd><dt className="text-silver">Went in</dt><dd>{n.used}</dd><dt className="text-silver">Came out</dt><dd className="font-semibold text-tangerine-hover">{n.out}</dd></dl></div>
+        </li>); })}</ol>
+    </div>
+  );
+}
+function WhatIf({ id, s }) {
+  const c = critFor(id, s); const [w, setW] = useState(() => c.rows.map((r) => Math.round(r.w * 100)));
+  const tot = w.reduce((a, b) => a + b, 0) || 1; const val = Math.round(c.rows.reduce((a, r, i) => a + r.score * (w[i] / tot), 0));
+  return (
+    <div className="rounded-[20px] tile p-4">
+      <div className="flex items-center justify-between gap-3 mb-3"><div><div className="text-[14px] font-semibold">What if priorities change?</div><div className="text-[12px] text-slate2">Drag a slider. The score updates at once.</div></div>
+        <div className="text-right"><div className="dot-font text-[30px] leading-none text-tangerine">{val}</div><div className={cx("text-[11.5px]", val === c.total ? "text-silver" : val > c.total ? "text-[#0B0B0C]" : "text-[#D95314]")}>{val === c.total ? "as scored" : (val > c.total ? "+" : "") + (val - c.total) + " vs scored"}</div></div></div>
+      <div className="space-y-2.5">{c.rows.map((r, i) => <label key={r.k} className="block"><span className="flex justify-between text-[12.5px]"><span>{r.label}</span><b>{Math.round((w[i] / tot) * 100)}%</b></span><input type="range" min="0" max="100" value={w[i]} onChange={(e) => setW(w.map((x, j) => (j === i ? +e.target.value : x)))} className="w-full min-w-0 accent-[#F26522]" aria-label={"Weight for " + r.label} /></label>)}</div>
+      <button type="button" onClick={() => setW(c.rows.map((r) => Math.round(r.w * 100)))} className="mt-2 text-[12px] text-slate2 underline underline-offset-2">Reset</button>
+    </div>
+  );
+}
+function Story({ p }) {
+  const [i, setI] = useState(0); const items = [["The problem", p.problem], ["The idea", p.fix], ["What you get", p.win]];
+  return (
+    <section className="rounded-[24px] glass p-5 sm:p-6">
+      <div role="tablist" aria-label="Idea story" className="flex gap-1 rounded-full bg-ink/[.06] p-1 mb-4 w-full sm:max-w-[520px]">{items.map(([h], k) => <button key={h} role="tab" aria-selected={i === k} onClick={() => setI(k)} className={cx("flex-1 min-w-0 h-9 rounded-full text-[12.5px] sm:text-[13.5px] font-medium truncate px-2 transition", i === k ? "bg-ink text-white" : "text-slate2 hover:bg-white/70")}>{h}</button>)}</div>
+      <p key={i} className="text-[17px] sm:text-[20px] leading-snug tracking-[-0.01em] rise max-w-[62ch] min-h-[3.6em]">{items[i][1]}</p>
+      <div className="flex items-center gap-2 mt-3">{items.map((_, k) => <span key={k} className={cx("h-1.5 rounded-full transition-all", k === i ? "w-6 bg-tangerine" : "w-1.5 bg-ink/15")} />)}<button type="button" onClick={() => setI((i + 1) % 3)} className="ml-auto text-[12.5px] font-medium text-slate2 hover:text-ink">{i < 2 ? "Next ›" : "Start again ↺"}</button></div>
+    </section>
+  );
+}
+const PHASE_WHY = [["Find who needs it and what already exists.", "Tickets and code already answer most questions."], ["Build the first working version.", "Start from ADTECH code that already works."], ["Try it on real cases and fix what breaks.", "Reuse the existing test suites."], ["Release to teams and show them how.", "Use the same rollout path as other ADTECH tools."]];
+function Roadmap({ idea, view, setView, scratch, vault, saved }) {
+  const [sel, setSel] = useState(1); const col = ["bg-slate2", "bg-tangerine", "bg-tangerine-soft", "bg-silver"]; const tot = view === "scratch" ? scratch : vault;
+  const Strip = ({ k, label, total }) => <div><div className="flex justify-between text-[12.5px] font-semibold mb-1.5"><span className={view === k ? "text-ink" : "text-silver"}>{label}</span><span className={view === k ? "text-ink" : "text-silver"}>{total} weeks</span></div><div className={cx("flex gap-[3px] h-3.5 w-full transition-opacity", view === k ? "opacity-100" : "opacity-40")}>{idea.phases.map((p, i) => <button type="button" key={p.name} onClick={() => setSel(i)} aria-label={`${p.name}: ${p[k]} weeks`} className={cx(col[i], "h-full rounded-full transition-all duration-500", sel === i && "ring-2 ring-offset-2 ring-ink/30")} style={{ width: (p[k] / scratch) * 100 + "%", minWidth: 6 }} />)}</div></div>;
+  const ph = idea.phases[sel];
+  return (
+    <div className="grid lg:grid-cols-[1fr_200px] gap-5 items-stretch">
+      <div className="min-w-0 space-y-5">
+        <div className="space-y-4"><Strip k="scratch" label="From scratch" total={scratch} /><Strip k="vault" label="Reusing company code" total={vault} /></div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">{idea.phases.map((p, i) => <button type="button" key={p.name} onClick={() => setSel(i)} aria-pressed={sel === i} className={cx("text-left rounded-[18px] px-3.5 py-3 border transition", sel === i ? "bg-white border-tangerine/60 shadow-sm" : "tile border-transparent hover:bg-white/70")}>
+          <span className="flex items-center gap-2 text-[12.5px] font-semibold"><span className={cx("h-2.5 w-2.5 rounded-full", col[i])} />{p.name}</span>
+          <span className="flex items-baseline gap-1.5 mt-1.5"><span className="dot-font text-[26px] leading-none">{p[view]}</span><span className="text-[12px] text-slate2">wks</span>{p.scratch !== p.vault && <span className="ml-auto text-[11.5px] font-semibold text-tangerine-hover">−{p.scratch - p.vault}</span>}</span></button>)}</div>
+        <p key={sel + view} className="rounded-[16px] bg-ink/[.035] px-4 py-3 text-[13.5px] leading-snug rise"><b>{ph.name}.</b> {PHASE_WHY[sel] ? PHASE_WHY[sel][view === "vault" ? 1 : 0] : ""} <span className="text-slate2">{ph.scratch} weeks from scratch, {ph.vault} reusing code.</span></p>
+      </div>
+      <div className="rounded-[28px] glass-dark dots-dark p-5 text-center flex flex-col justify-center"><div className="dot-font text-[56px] leading-none text-tangerine">{saved}</div><div className="font-semibold mt-1">weeks saved</div><div className="text-[12px] text-white/60 mt-1">by reusing ADTECH code</div></div>
+    </div>
+  );
+}
+function BackupModal({ onClose }) {
+  const fileRef = useRef(null); const [msg, setMsg] = useState("");
+  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  const st = (() => { try { return JSON.parse(localStorage.getItem(KEY + "state")) || {}; } catch (e) { return {}; } })();
+  const facts = [[(st.extra || []).length, "ideas you added"], [(st.policies || []).length, "policies you added"], [Object.values(st.comments || {}).reduce((a, x) => a + x.length, 0), "review notes"], [(st.audit || []).length, "logged actions"]];
+  const download = () => { const data = {}; Object.keys(localStorage).filter((k) => k.startsWith("raba7.")).forEach((k) => (data[k] = localStorage.getItem(k))); const blob = new Blob([JSON.stringify({ app: "RABA7", version: 1, saved: new Date().toISOString(), data }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "raba7-backup-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); setMsg("Backup downloaded."); };
+  const restore = (f) => { const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); if (j.app !== "RABA7" || !j.data) throw new Error("x"); Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith("raba7.")) localStorage.setItem(k, v); }); setMsg("Restored. Reloading…"); setTimeout(() => location.reload(), 700); } catch (e) { setMsg("That file is not a RABA 7 backup."); } }; r.readAsText(f); };
+  return (
+    <div className="fixed inset-0 z-[90] grid place-items-center p-4 bg-ink/40 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true" aria-label="Backup and restore">
+      <div className="w-full max-w-[460px] rounded-[28px] bg-[#FBFBFA] p-6 sm:p-7 pop shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3 mb-1"><h2 className="text-[22px] font-semibold tracking-tight">Backup and restore</h2><button onClick={onClose} aria-label="Close" className="h-9 w-9 rounded-full hover:bg-ink/[.06] grid place-items-center text-[18px]">×</button></div>
+        <p className="text-[13.5px] text-slate2 mb-4">Your work saves in this browser after every change. A backup file lets you keep a copy or move it to another computer.</p>
+        <div className="grid grid-cols-2 gap-2.5 mb-5">{facts.map(([n, l]) => <div key={l} className="rounded-[18px] tile px-4 py-3"><div className="dot-font text-[24px] leading-none">{n}</div><div className="text-[12px] text-slate2 mt-1">{l}</div></div>)}</div>
+        <div className="flex flex-wrap gap-2.5"><button onClick={download} className="h-11 px-6 rounded-full bg-tangerine text-white text-[14px] font-semibold hover:bg-tangerine-hover">Download backup</button><button onClick={() => fileRef.current.click()} className="h-11 px-6 rounded-full border border-ink/15 text-[14px] font-medium hover:bg-ink/[.04]">Restore from a file</button><input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files[0]; if (f) restore(f); e.target.value = ""; }} /></div>
+        {msg && <p className="mt-3 text-[13px] font-medium" role="status">{msg}</p>}
+      </div>
+    </div>
+  );
+}
+Object.assign(window, { futureFor, trailFor, Trail, WhatIf, Story, Roadmap, BackupModal, FUT_REST, PHASE_WHY, CRITERIA, CRIT, critFor, evaluateText, findOverlaps, similarity, ideaText, CritBars, AiCheck, MergeProof });
 
 /* ---------- Reason for every step, and the reasoning document ---------- */
 const STEP_WHY = [
@@ -2908,8 +3007,9 @@ function buildReport(id, s, user) {
   Object.entries(t.brains).forEach(([k, b]) => li(`${BRAINS[k].name} (${BRAINS[k].lens}) scored ${b.score}: ${b.note}`));
   li(`General score ${sc.general}. Company policy checks changed it by ${sc.adj >= 0 ? "+" : ""}${sc.adj} to ${sc.company}.`);
   { const cr = critFor(id, s, null); h("**Four-criteria check.**"); cr.rows.forEach((r) => li(`${r.label}: ${r.score}/100 (${Math.round(r.w * 100)}% of the total). ${r.why}`)); li(`Weighted criteria score: ${cr.total}.`); }
+  h("**Process trail.**"); if (TOP[id]) trailFor(id, s).forEach((n, i) => li(`${i + 1}. ${n.t}. Started by: ${n.trig} Went in: ${n.used}. Came out: ${n.out}.`));
   h("**Company policy checks.**"); sc.cs.forEach((c) => li(`${STATUS_LABEL[c.status]}: ${c.rule} (${polName(s, c.pol)})${c.status !== "meets" && c.fix ? ` · To fix: ${c.fix}` : ""}`));
-  h("**Future-proof basis.**"); FUTURE[id].forEach((x) => li(`${x.f}: ${x.got}/${x.of}. ${x.note}`));
+  h("**Future-proof basis.**"); FUTURE[id].forEach((x) => li(`${x.f}: ${x.got}/3. ${x.note}`));
   h("## Step 2 · Score and improve"); why(2);
   h("**What happened for this idea.**"); imp.forEach(({ x, e }, i) => { const mode = e && e.mode; li(`Slot ${i + 1}: ${mode === "human" ? `corrected by ${PEOPLE[e.by].name} to “${e.text}” (AI had suggested “${x.up}”)` : mode === "ai" ? `AI suggestion applied: “${x.up}” (original: “${x.base}”)` : `still the original: “${x.base}”. AI suggests “${x.up}”`}`); });
   li(`Estimated AI helper cost about $${t.compute.baseCost} a day for ${t.compute.agents.join(" and ")}.`);
@@ -3055,9 +3155,9 @@ function Stepper({ done, cur, go }) {
           const d = done[i], c = cur === i + 1;
           return (
             <button key={j.id} id={"step-tab-" + (i + 1)} role="tab" aria-selected={c} tabIndex={c ? 0 : -1} onClick={() => go(i + 1)} title={j.help}
-              className={cx("flex-1 min-w-0 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 rounded-[16px] px-0 sm:px-3 py-2 sm:py-2.5 transition", c ? "bg-ink text-white shadow-[0_6px_16px_-6px_rgba(17,24,39,.5)]" : "text-slate2 hover:bg-white/70 hover:text-ink")}>
+              className={cx("flex-1 min-w-0 flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2.5 rounded-[16px] px-0 lg:px-3 py-2 lg:py-2.5 transition", c ? "bg-ink text-white shadow-[0_6px_16px_-6px_rgba(17,24,39,.5)]" : "text-slate2 hover:bg-white/70 hover:text-ink")}>
               <span className={cx("h-6 w-6 shrink-0 rounded-full grid place-items-center text-[11px] font-bold dot-font", d ? "bg-tangerine text-white" : c ? "bg-white text-ink" : "bg-white/80 text-slate2")}>{d ? <Icon n="check" s={12} c="#fff" /> : i + 1}</span>
-              <span className={cx("text-[10.5px] sm:text-[13.5px] leading-tight tracking-tight sm:tracking-normal truncate max-w-full", c ? "font-semibold" : "font-medium")}>{j.short}</span>
+              <span className={cx("text-[10.5px] sm:text-[12.5px] lg:text-[13.5px] leading-tight tracking-tight lg:tracking-normal truncate max-w-full", c ? "font-semibold" : "font-medium")}>{j.short}</span>
             </button>
           );
         })}
@@ -3093,6 +3193,7 @@ function App() {
   const [s, setS] = useState(() => ({ ...INITIAL, ...LS.get(KEY + "state", {}) }));
   const set = (p) => setS((st) => ({ ...st, ...(typeof p === "function" ? p(st) : p) }));
   const [view, setView] = useState("dashboard");
+  const [backup, setBackup] = useState(false);
   const [threads, setThreads] = useState(() => LS.get(KEY + "threads", [])); const [tid, setTid] = useState(null); const [pending, setPending] = useState(null);
   const [prefs, setPrefs] = useState({ models: ["auto"], extended: false, search: false });
   const [nav, setNav] = useState(false); const [menu, setMenu] = useState(false); const main = useRef(null);
@@ -3120,7 +3221,7 @@ function App() {
   const stepDone = [s.wstep > 1, !!s.improved[idea], s.vaultSeen, s.podConfirmed, !!s.built[idea], s.status[idea] === "Approved"];
   const topOpen = (id, n) => () => { set({ selected: id }); openIdea(id); if (n) go(n); };
   const cmds = [
-    { label: "Open Dashboard", hint: "Go", ic: "home", run: () => navTo("dashboard") }, { label: "Open Chat", hint: "Go", ic: "chat", run: () => navTo("chat") }, { label: "Open Meeting", hint: "Go", ic: "users", run: () => navTo("meeting") }, { label: "Open Library", hint: "Go", ic: "news", run: () => navTo("library") }, { label: "Open Policies", hint: "Go", ic: "check", run: () => navTo("policies") }, { label: s.incognito ? "Turn Incognito off" : "Turn Incognito on", hint: "Mode", ic: "x", run: () => set({ incognito: !s.incognito }) }, { label: "Open the reasoning document", hint: "Go", ic: "news", run: () => { setView("report"); } }, { label: "New chat", hint: "Chat", ic: "plus", run: () => newChat() },
+    { label: "Backup and restore", hint: "Save", ic: "check", run: () => setBackup(true) }, { label: "Open Dashboard", hint: "Go", ic: "home", run: () => navTo("dashboard") }, { label: "Open Chat", hint: "Go", ic: "chat", run: () => navTo("chat") }, { label: "Open Meeting", hint: "Go", ic: "users", run: () => navTo("meeting") }, { label: "Open Library", hint: "Go", ic: "news", run: () => navTo("library") }, { label: "Open Policies", hint: "Go", ic: "check", run: () => navTo("policies") }, { label: s.incognito ? "Turn Incognito off" : "Turn Incognito on", hint: "Mode", ic: "x", run: () => set({ incognito: !s.incognito }) }, { label: "Open the reasoning document", hint: "Go", ic: "news", run: () => { setView("report"); } }, { label: "New chat", hint: "Chat", ic: "plus", run: () => newChat() },
     ...(s.fused ? topIds.map((i) => ({ label: P(i).title, hint: `Idea #${rankOf(i, s)}`, ic: "bulb", run: () => openIdea(i) })) : []),
     ...(view === "idea" ? STEPS6.map((x, i) => ({ label: `Step ${i + 1} · ${x.short}`, hint: "This idea", ic: "spark", run: () => go(i + 1) })) : []),
     ...PERSONAS.filter((p) => p.id !== me).map((p) => ({ label: `Switch to ${p.label} (${PEOPLE[p.id].name})`, hint: "Person", ic: "users", run: () => { const x = { id: p.id, role: p.role, first: PEOPLE[p.id].name.split(" ")[0] }; LS.set(KEY + "user", x); setUser(x); } })),
@@ -3154,6 +3255,7 @@ function App() {
           <div className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-silver">Switch to</div>
           {PERSONAS.filter((p) => p.id !== me).map((p) => <button key={p.id} onClick={() => { const x = { id: p.id, role: p.role, first: PEOPLE[p.id].name.split(" ")[0] }; LS.set(KEY + "user", x); setUser(x); setMenu(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl hover:bg-white/70 text-left"><Avatar id={p.id} size={26} /><span className="text-[13px]"><b className="font-medium">{p.label}</b><span className="text-silver"> · {PEOPLE[p.id].name.split(" ")[0]}</span></span></button>)}
           <div className="h-px bg-ink/8 my-1" />
+          <button onClick={() => { setBackup(true); setMenu(false); }} className="w-full text-left px-3 py-2 rounded-2xl hover:bg-white/70 text-[13px]">Backup and restore</button>
           <button onClick={restart} className="w-full text-left px-3 py-2 rounded-2xl hover:bg-white/70 text-[13px]">Restart the demo</button>
           <button onClick={() => { LS.set(KEY + "user", null); setUser(null); setMenu(false); }} className="w-full text-left px-3 py-2 rounded-2xl hover:bg-white/70 text-[13px] text-slate2">Sign out</button></div>}
         <button onClick={() => setMenu(!menu)} className="w-full flex items-center gap-3 rounded-2xl p-1.5 hover:bg-ink/[.05] text-left"><Avatar id={me} size={36} /><div className="flex-1 min-w-0 leading-tight"><div className="text-[13.5px] font-semibold truncate">{PEOPLE[me].name}</div><div className="text-[12px] text-slate2">{isAdmin ? "Admin" : "Demo user"}</div></div><Icon n="down" s={14} c="#8E8E8A" /></button>
@@ -3166,7 +3268,7 @@ function App() {
   return (
     <div className="h-screen flex overflow-hidden">
       {!s.hideLeft && <aside className="hidden lg:block shrink-0">{side}</aside>}
-      {basis && <BasisModal basis={basis} s={s} set={set} me={me} isAdmin={isAdmin} onClose={() => setBasis(null)} goPolicies={() => { setView("policies"); setNav(false); }} />}<Toasts /><Palette open={pal} onClose={() => setPal(false)} cmds={cmds} ask={(q) => newChat(q)} /><Guide tasks={tasks} />
+      {basis && <BasisModal basis={basis} s={s} set={set} me={me} isAdmin={isAdmin} onClose={() => setBasis(null)} goPolicies={() => { setView("policies"); setNav(false); }} />}{backup && <BackupModal onClose={() => setBackup(false)} />}<Toasts /><Palette open={pal} onClose={() => setPal(false)} cmds={cmds} ask={(q) => newChat(q)} /><Guide tasks={tasks} />
       {nav && <div className="lg:hidden fixed inset-0 z-40 flex"><div className="shadow-2xl">{side}</div><div className="flex-1 bg-ink/30" onClick={() => setNav(false)} /></div>}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-16 shrink-0 flex items-center gap-3 px-4 border-b border-white/60 glass">

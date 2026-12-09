@@ -21,8 +21,9 @@ function buildReport(id, s, user) {
   Object.entries(t.brains).forEach(([k, b]) => li(`${BRAINS[k].name} (${BRAINS[k].lens}) scored ${b.score}: ${b.note}`));
   li(`General score ${sc.general}. Company policy checks changed it by ${sc.adj >= 0 ? "+" : ""}${sc.adj} to ${sc.company}.`);
   { const cr = critFor(id, s, null); h("**Four-criteria check.**"); cr.rows.forEach((r) => li(`${r.label}: ${r.score}/100 (${Math.round(r.w * 100)}% of the total). ${r.why}`)); li(`Weighted criteria score: ${cr.total}.`); }
+  h("**Process trail.**"); if (TOP[id]) trailFor(id, s).forEach((n, i) => li(`${i + 1}. ${n.t}. Started by: ${n.trig} Went in: ${n.used}. Came out: ${n.out}.`));
   h("**Company policy checks.**"); sc.cs.forEach((c) => li(`${STATUS_LABEL[c.status]}: ${c.rule} (${polName(s, c.pol)})${c.status !== "meets" && c.fix ? ` · To fix: ${c.fix}` : ""}`));
-  h("**Future-proof basis.**"); FUTURE[id].forEach((x) => li(`${x.f}: ${x.got}/${x.of}. ${x.note}`));
+  h("**Future-proof basis.**"); FUTURE[id].forEach((x) => li(`${x.f}: ${x.got}/3. ${x.note}`));
   h("## Step 2 · Score and improve"); why(2);
   h("**What happened for this idea.**"); imp.forEach(({ x, e }, i) => { const mode = e && e.mode; li(`Slot ${i + 1}: ${mode === "human" ? `corrected by ${PEOPLE[e.by].name} to “${e.text}” (AI had suggested “${x.up}”)` : mode === "ai" ? `AI suggestion applied: “${x.up}” (original: “${x.base}”)` : `still the original: “${x.base}”. AI suggests “${x.up}”`}`); });
   li(`Estimated AI helper cost about $${t.compute.baseCost} a day for ${t.compute.agents.join(" and ")}.`);
