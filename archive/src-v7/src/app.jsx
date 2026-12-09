@@ -41,24 +41,24 @@ function OutlineMenu({ o }) {
 
 /* ---------- Stepper: shown only inside an idea ---------- */
 function Stepper({ done, cur, go }) {
-  const n = STEPS6.length;
+  const n = STEPS6.length; const doneN = done.filter(Boolean).length;
+  const onKey = (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const nx = Math.min(n, Math.max(1, cur + (e.key === "ArrowRight" ? 1 : -1))); go(nx); setTimeout(() => document.getElementById("step-tab-" + nx)?.focus(), 0); } };
   return (
-    <nav aria-label="Idea steps" className="w-full">
-      <ol className="flex w-full">
+    <div className="w-full">
+      <div role="tablist" aria-label="Idea steps" onKeyDown={onKey} className="flex w-full gap-1 rounded-[20px] bg-ink/[.06] p-1">
         {STEPS6.map((j, i) => {
           const d = done[i], c = cur === i + 1;
           return (
-            <li key={j.id} className="relative flex-1 min-w-0">
-              {i < n - 1 && <span aria-hidden className={cx("absolute top-[17px] left-1/2 w-full h-[3px] rounded-full", d ? "bg-tangerine" : "bg-ink/12")} />}
-              <button onClick={() => go(i + 1)} title={j.help} aria-current={c ? "step" : undefined} className="relative z-10 w-full flex flex-col items-center gap-1.5 group">
-                <span className={cx("h-[36px] w-[36px] rounded-full grid place-items-center text-[13px] font-bold dot-font transition ring-4 ring-white/70", c ? "bg-ink text-white scale-110" : d ? "bg-tangerine text-white" : "bg-[#E7E7E5] text-slate2 group-hover:bg-ink/20")}>{d && !c ? <Icon n="check" s={14} c="#fff" /> : i + 1}</span>
-                <span className={cx("text-[11px] sm:text-[13px] leading-tight text-center truncate max-w-full px-0.5", c ? "font-semibold text-ink" : "font-medium text-slate2 group-hover:text-ink")}>{j.short}</span>
-              </button>
-            </li>
+            <button key={j.id} id={"step-tab-" + (i + 1)} role="tab" aria-selected={c} tabIndex={c ? 0 : -1} onClick={() => go(i + 1)} title={j.help}
+              className={cx("flex-1 min-w-0 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 rounded-[16px] px-0 sm:px-3 py-2 sm:py-2.5 transition", c ? "bg-ink text-white shadow-[0_6px_16px_-6px_rgba(17,24,39,.5)]" : "text-slate2 hover:bg-white/70 hover:text-ink")}>
+              <span className={cx("h-6 w-6 shrink-0 rounded-full grid place-items-center text-[11px] font-bold dot-font", d ? "bg-tangerine text-white" : c ? "bg-white text-ink" : "bg-white/80 text-slate2")}>{d ? <Icon n="check" s={12} c="#fff" /> : i + 1}</span>
+              <span className={cx("text-[10.5px] sm:text-[13.5px] leading-tight tracking-tight sm:tracking-normal truncate max-w-full", c ? "font-semibold" : "font-medium")}>{j.short}</span>
+            </button>
           );
         })}
-      </ol>
-    </nav>
+      </div>
+      <div className="mt-2 flex items-center gap-3"><div className="flex-1 h-1 rounded-full bg-ink/[.08] overflow-hidden" aria-hidden><div className="h-1 rounded-full bg-tangerine transition-all duration-500" style={{ width: (doneN / n) * 100 + "%" }} /></div><span className="text-[11.5px] text-slate2 tabular-nums whitespace-nowrap">{doneN} of {n} done</span><button onClick={() => window.__goReport && window.__goReport()} className="text-[11.5px] font-medium text-slate2 hover:text-ink underline underline-offset-2 whitespace-nowrap">Reasoning doc ↗</button></div>
+    </div>
   );
 }
 
@@ -168,7 +168,7 @@ function App() {
           <button className="lg:hidden h-9 w-9 grid place-items-center rounded-lg hover:bg-ink/[.05]" onClick={() => setNav(true)} aria-label="Open menu"><Icon n="menu" s={20} /></button>
           {s.hideLeft && <button className="hidden lg:grid h-9 w-9 place-items-center rounded-lg hover:bg-ink/[.06] text-slate2" onClick={() => set({ hideLeft: false })} title="Show the menu" aria-label="Show the menu"><Icon n="side" s={18} /></button>}
           <div className="flex-1 min-w-0 text-[15px] font-semibold truncate">{view === "idea" ? <button onClick={() => go(0)} className="flex items-center gap-1 text-slate2 hover:text-ink font-medium"><Icon n="back" s={16} />Dashboard</button> : title}</div>
-          <button onClick={() => set({ incognito: !s.incognito })} aria-pressed={!!s.incognito} title="Incognito shows the general score and where an idea does not match company policy" className={cx("flex items-center gap-2 h-9 px-3 rounded-full text-[12.5px] font-medium transition", s.incognito ? "bg-ink text-white" : "bg-ink/[.06] text-slate2 hover:bg-ink/10")}><span className={cx("h-2 w-2 rounded-full", s.incognito ? "bg-tangerine live-dot" : "bg-silver")} /><span>Incognito</span>{s.incognito ? <span className="hidden sm:inline"> on</span> : null}</button>
+          <button onClick={() => set({ incognito: !s.incognito })} aria-pressed={!!s.incognito} title="Incognito shows the general score and where an idea does not match company policy" className={cx("flex items-center gap-2 h-9 px-3 rounded-full text-[12.5px] font-medium transition", s.incognito ? "bg-ink text-white" : "bg-ink/[.06] text-slate2 hover:bg-ink/10")}><span className={cx("h-2 w-2 rounded-full", s.incognito ? "bg-tangerine live-dot" : "bg-silver")} /><span className="hidden sm:inline">Incognito</span><span className="sm:hidden">{s.incognito ? "On" : "Incog."}</span>{s.incognito ? <span className="hidden sm:inline"> on</span> : null}</button>
           <button onClick={() => setPal(true)} className="hidden sm:flex items-center gap-2 h-10 px-4 rounded-full glass text-[13px] text-slate2 hover:text-ink" aria-label="Open command palette"><Icon n="search" s={14} />Search<kbd className="text-[10.5px] text-silver border border-ink/15 rounded px-1">⌘K</kbd></button>
           {s.hideRight && <button className="hidden xl:grid h-9 w-9 place-items-center rounded-lg hover:bg-ink/[.06] text-slate2" onClick={() => set({ hideRight: false })} title="Show the page outline" aria-label="Show the page outline"><span className="inline-block -scale-x-100"><Icon n="side" s={18} /></span></button>}
           <OutlineMenu o={outline} />
@@ -180,7 +180,6 @@ function App() {
               <div className="sticky top-0 z-20 glass-strong border-b border-white/60 px-5 sm:px-10 py-4 space-y-3">
                 <div className="flex gap-2 overflow-x-auto no-scrollbar">{rankedTop(s).map((id) => <button key={id} onClick={() => set({ selected: id })} className={cx("whitespace-nowrap rounded-full px-4 h-9 text-[13px] font-medium border transition", idea === id ? "bg-tangerine text-white border-tangerine" : "border-ink/12 text-slate2 hover:bg-ink/[.04]")}><span className="dot-font mr-1.5">#{rankOf(id, s)}</span>{SHORT[id]}</button>)}</div>
                 <Stepper done={stepDone} cur={s.wstep} go={go} />
-                <div className="flex justify-end -mt-1"><button onClick={() => setView("report")} className="text-[12.5px] font-medium text-slate2 hover:text-ink underline underline-offset-2">Reasoning document ↗</button></div>
               </div>
               <Page wide><div key={idea + s.wstep}>{stepView}</div></Page>
             </>}
