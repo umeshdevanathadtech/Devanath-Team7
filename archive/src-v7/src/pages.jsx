@@ -50,7 +50,7 @@ function RankCard({ id, onOpen, status, s }) {
   return (
     <div className="rounded-[24px] overflow-hidden lift glass flex flex-col cursor-pointer group" onClick={() => onOpen(id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen(id)}>
       <div className="p-4 sm:p-5 flex-1">
-        <div className="flex items-center justify-between mb-2.5"><span className="dot-font text-[22px] text-tangerine">#{t.rank}</span><StatusPill s={status} /></div>
+        <div className="flex items-center justify-between mb-2.5"><span className="dot-font text-[22px] text-tangerine">#{rankOf(id, s)}</span><StatusPill s={status} /></div>
         <h3 className="text-[17px] sm:text-[18px] font-semibold tracking-[-0.02em] leading-snug mb-1.5">{p.title}</h3>
         <p className="text-[13.5px] text-slate2">{p.short}</p>
         <button onClick={(e) => { e.stopPropagation(); setRd(!rd); }} aria-expanded={rd} className="mt-3 text-[12.5px] font-medium text-slate2 hover:text-ink underline underline-offset-2">{rd ? "Hide reading" : "Related reading"}</button>
@@ -153,9 +153,16 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
       </div>
       <div className="space-y-4 min-w-0">
         {<Acc open title="Ranking" meta={s.fused ? "Top 3 by score" : "Merge first"}>
-          {!s.fused ? <div className="rounded-[24px] tile border-dashed p-8 text-center dots-light"><div className="dot-font text-[36px] mb-1 text-silver">?</div><p className="text-slate2 text-[14.5px]">Merge the copies first. Then RABA 7 ranks every idea by score.</p></div> : (
-            <div className="grid md:grid-cols-3 gap-4">{topIds.map((id) => <RankCard key={id} id={id} s={s} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
-          )}
+          {!s.fused ? <div className="rounded-[24px] tile border-dashed p-8 text-center dots-light"><div className="dot-font text-[36px] mb-1 text-silver">?</div><p className="text-slate2 text-[14.5px]">Merge the copies first. Then RABA 7 ranks every idea by score.</p></div> : (<>
+            <div className="grid md:grid-cols-3 gap-4">{rankedTop(s).map((id) => <RankCard key={id} id={id} s={s} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
+            <div className="mt-5"><div className="flex items-center justify-between mb-2"><Label>Full ranking · all {fullRanking(s).length} ideas</Label><span className="text-[11.5px] text-silver">{s.incognito ? "general scores" : "company scores"}</span></div>
+              <div className="rounded-[22px] tile overflow-hidden">{fullRanking(s).map((r) => <div key={r.id} className={cx("flex items-center gap-3 px-4 py-2.5 border-b border-ink/8 last:border-0", r.kind === "rescue" && "bg-tangerine/[.06]")}>
+                <span className="dot-font text-[20px] w-9 shrink-0 text-tangerine">#{r.rank}</span>
+                <span className="flex-1 min-w-0"><span className="block text-[14px] font-semibold leading-snug truncate">{r.title}</span><span className="block h-1.5 mt-1.5 rounded bg-ink/[.07] overflow-hidden"><span className="block h-1.5 rounded bg-tangerine" style={{ width: r.score + "%" }} /></span></span>
+                <span className="hidden sm:block"><Pill tone={r.kind === "rescue" ? "orange" : r.kind === "top" ? "ink" : "slate"}>{r.tag}</Pill></span>
+                <button onClick={() => r.kind === "top" ? window.__basis("score", r.id) : r.kind === "rescue" ? document.getElementById("rescue")?.scrollIntoView({ behavior: "smooth", block: "center" }) : null} disabled={r.kind === "rest"} title={r.kind === "top" ? "Why this score?" : undefined} className="dot-font text-[22px] w-12 text-right shrink-0 disabled:cursor-default">{r.score}</button></div>)}</div>
+              <p className="text-[12px] text-silver mt-2">IDEA-001, 002 and 003 are copies, so they are ranked inside #{rankOf("IDEA-FUSION-01", s)}. Scores for #5 and #6 are quick estimates.</p></div>
+          </>)}
         </Acc>}
 
         {s.fused && <div id="rescue" className="rounded-[26px] ring-2 ring-tangerine/50"><Acc title="#4 · Rescue clinic" meta={s.rescued ? "Rescued, in the review queue" : "Too vague to rank. RABA 7 can help."}>
@@ -164,9 +171,6 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
               <div className="px-6 sm:px-8 pb-6"><div className="text-[11px] font-semibold uppercase tracking-[.1em] text-silver mb-2">Related video</div><Reading id="IDEA-008" compact /></div>
         </Acc></div>}
 
-        {s.fused && <Acc title="More ideas" meta="2 smaller ideas"><div className="rounded-[24px] tile divide-y divide-ink/8 overflow-hidden">
-              {others.map((id) => <div key={id} className="flex flex-wrap items-center gap-4 px-6 sm:px-8 py-6"><Avatar id={id === "IDEA-005" ? "priya" : "arjun"} size={44} /><div className="flex-1 min-w-[220px]"><div className="text-[19px] font-semibold tracking-tight">{P(id).title}</div><div className="text-[14px] text-slate2">{P(id).short}</div></div><Pill>{id === "IDEA-005" ? "Quick win" : "Facilities"}</Pill></div>)}
-        </div></Acc>}
       </div>
       </div>
     </Page>
@@ -213,7 +217,7 @@ function Overview({ s, set, user, me, prefs, setPrefs, go }) {
   return (
     <div className="space-y-5">
       <section className="rounded-[28px] glass p-6 sm:p-8 rise">
-        <div className="flex items-center gap-3 mb-3"><span className="dot-font text-[26px] text-tangerine">#{t.rank}</span><StatusPill s={st} /></div>
+        <div className="flex items-center gap-3 mb-3"><span className="dot-font text-[26px] text-tangerine">#{rankOf(id, s)}</span><span className="text-[13px] text-slate2">of 6 ranked</span><StatusPill s={st} /></div>
         <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.12] mb-2">{p.title}</h1>
         <p className="text-slate2 text-[16px] max-w-[60ch]">{p.short}</p>
         <div className="flex items-center gap-3 text-[13.5px] text-slate2 mt-4"><AvatarStack ids={t.authors} size={28} /><span>{t.authors.map((a) => PEOPLE[a].name).join(", ")}</span></div>

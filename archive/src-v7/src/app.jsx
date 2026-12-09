@@ -116,7 +116,7 @@ function App() {
   const topOpen = (id, n) => () => { set({ selected: id }); openIdea(id); if (n) go(n); };
   const cmds = [
     { label: "Open Dashboard", hint: "Go", ic: "home", run: () => navTo("dashboard") }, { label: "Open Chat", hint: "Go", ic: "chat", run: () => navTo("chat") }, { label: "Open Meeting", hint: "Go", ic: "users", run: () => navTo("meeting") }, { label: "Open Library", hint: "Go", ic: "news", run: () => navTo("library") }, { label: "Open Policies", hint: "Go", ic: "check", run: () => navTo("policies") }, { label: s.incognito ? "Turn Incognito off" : "Turn Incognito on", hint: "Mode", ic: "x", run: () => set({ incognito: !s.incognito }) }, { label: "Open the reasoning document", hint: "Go", ic: "news", run: () => { setView("report"); } }, { label: "New chat", hint: "Chat", ic: "plus", run: () => newChat() },
-    ...(s.fused ? topIds.map((i) => ({ label: P(i).title, hint: `Idea #${TOP[i].rank}`, ic: "bulb", run: () => openIdea(i) })) : []),
+    ...(s.fused ? topIds.map((i) => ({ label: P(i).title, hint: `Idea #${rankOf(i, s)}`, ic: "bulb", run: () => openIdea(i) })) : []),
     ...(view === "idea" ? STEPS6.map((x, i) => ({ label: `Step ${i + 1} · ${x.short}`, hint: "This idea", ic: "spark", run: () => go(i + 1) })) : []),
     ...PERSONAS.filter((p) => p.id !== me).map((p) => ({ label: `Switch to ${p.label} (${PEOPLE[p.id].name})`, hint: "Person", ic: "users", run: () => { const x = { id: p.id, role: p.role, first: PEOPLE[p.id].name.split(" ")[0] }; LS.set(KEY + "user", x); setUser(x); } })),
     { label: "Restart the demo", hint: "Reset", ic: "x", run: () => restart() },
@@ -138,7 +138,7 @@ function App() {
         <Item ic="home" label="Dashboard" v="dashboard" active={view === "dashboard" || view === "idea"} /><Item ic="chat" label="Chat" v="chat" active={view === "chat"} /><Item ic="users" label="Meeting" v="meeting" active={view === "meeting"} /><Item ic="news" label="Library" v="library" active={view === "library"} /><Item ic="check" label="Policies" v="policies" active={view === "policies"} />
       </div>
       <div className="px-6 pt-6 pb-2 text-[11px] font-semibold uppercase tracking-[.1em] text-silver">Top ideas</div>
-      <div className="px-3 space-y-0.5">{s.fused ? topIds.map((i) => <button key={i} onClick={() => openIdea(i)} className={cx("w-full text-left px-3 py-2 rounded-xl text-[13.5px] truncate hover:bg-ink/[.05]", view === "idea" && idea === i ? "bg-ink/[.07] font-medium" : "text-slate2")}><span className="dot-font text-tangerine mr-2">#{TOP[i].rank}</span>{titleOf(i)}</button>) : <div className="px-3 text-[13px] text-silver leading-snug">Merge the copy ideas on the dashboard to see the ranking.</div>}</div>
+      <div className="px-3 space-y-0.5">{s.fused ? rankedTop(s).map((i) => <button key={i} onClick={() => openIdea(i)} className={cx("w-full text-left px-3 py-2 rounded-xl text-[13.5px] truncate hover:bg-ink/[.05]", view === "idea" && idea === i ? "bg-ink/[.07] font-medium" : "text-slate2")}><span className="dot-font text-tangerine mr-2">#{rankOf(i, s)}</span>{titleOf(i)}</button>) : <div className="px-3 text-[13px] text-silver leading-snug">Merge the copy ideas on the dashboard to see the ranking.</div>}</div>
       <div className="px-6 pt-6 pb-2 text-[11px] font-semibold uppercase tracking-[.1em] text-silver">Recent chats</div>
       <div className="px-3 flex-1 overflow-y-auto space-y-0.5">
         {threads.length === 0 && <div className="px-3 text-[13px] text-silver">No chats yet</div>}
@@ -178,7 +178,7 @@ function App() {
             {view === "dashboard" && <Dashboard user={user} s={s} set={set} me={me} openIdea={openIdea} openMeeting={() => setView("meeting")} />}
             {view === "idea" && <>
               <div className="sticky top-0 z-20 glass-strong border-b border-white/60 px-5 sm:px-10 py-4 space-y-3">
-                <div className="flex gap-2 overflow-x-auto no-scrollbar">{topIds.map((id) => <button key={id} onClick={() => set({ selected: id })} className={cx("whitespace-nowrap rounded-full px-4 h-9 text-[13px] font-medium border transition", idea === id ? "bg-tangerine text-white border-tangerine" : "border-ink/12 text-slate2 hover:bg-ink/[.04]")}><span className="dot-font mr-1.5">#{TOP[id].rank}</span>{SHORT[id]}</button>)}</div>
+                <div className="flex gap-2 overflow-x-auto no-scrollbar">{rankedTop(s).map((id) => <button key={id} onClick={() => set({ selected: id })} className={cx("whitespace-nowrap rounded-full px-4 h-9 text-[13px] font-medium border transition", idea === id ? "bg-tangerine text-white border-tangerine" : "border-ink/12 text-slate2 hover:bg-ink/[.04]")}><span className="dot-font mr-1.5">#{rankOf(id, s)}</span>{SHORT[id]}</button>)}</div>
                 <Stepper done={stepDone} cur={s.wstep} go={go} />
                 <div className="flex justify-end -mt-1"><button onClick={() => setView("report")} className="text-[12.5px] font-medium text-slate2 hover:text-ink underline underline-offset-2">Reasoning document ↗</button></div>
               </div>

@@ -78,6 +78,15 @@ function scoreFor(id, s) {
   const n = (k) => cs.filter((c) => c.status === k).length;
   return { general, company, adj, cs, shown: s.incognito ? general : company, counts: { meets: n("meets"), partial: n("partial"), gap: n("gap"), verify: n("verify") } };
 }
+const REST_SCORES = { "IDEA-005": 71, "IDEA-006": 9 };
+const rankedTop = (s) => [...topIds].sort((a, b) => scoreFor(b, s).shown - scoreFor(a, s).shown || TOP[a].rank - TOP[b].rank);
+const rankOf = (id, s) => rankedTop(s).indexOf(id) + 1;
+function fullRanking(s) {
+  const top = rankedTop(s).map((id, i) => ({ id, rank: i + 1, score: scoreFor(id, s).shown, title: P(id).title, kind: "top", tag: "Top 3" }));
+  const rest = [{ id: "IDEA-008", rank: 4, score: s.rescued ? RESCUE.to : RESCUE.from, title: s.rescued ? RESCUE.newTitle : "App Idea (too vague)", kind: "rescue", tag: s.rescued ? "Rescued" : "Rescue clinic" },
+    { id: "IDEA-005", rank: 5, score: REST_SCORES["IDEA-005"], title: P("IDEA-005").title, kind: "rest", tag: "Quick win" }, { id: "IDEA-006", rank: 6, score: REST_SCORES["IDEA-006"], title: P("IDEA-006").title, kind: "rest", tag: "Not software" }];
+  return [...top, ...rest];
+}
 const SIcon = ({ k }) => <span className={cx("inline-grid place-items-center h-5 w-5 rounded-full text-[11px] font-bold shrink-0", k === "meets" ? "bg-ink text-white" : k === "gap" ? "bg-tangerine text-white" : "bg-ink/10 text-ink")}>{k === "meets" ? "✓" : k === "gap" ? "✕" : k === "verify" ? "?" : "◐"}</span>;
 
 /* ---------- The "why this number" popup ---------- */
@@ -182,4 +191,4 @@ function PoliciesPage({ s, set, me, isAdmin }) {
     </Page>
   );
 }
-Object.assign(window, { POLICIES, CHECKS, FUTURE, scoreFor, checksFor, BasisModal, PoliciesPage, polName, STATUS_LABEL });
+Object.assign(window, { rankedTop, rankOf, fullRanking, POLICIES, CHECKS, FUTURE, scoreFor, checksFor, BasisModal, PoliciesPage, polName, STATUS_LABEL });

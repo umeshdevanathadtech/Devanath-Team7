@@ -13,7 +13,7 @@ function buildReport(id, s, user) {
   const hs = HANDLING[id]; const m = MARKET[id]; const add = s.reuseAdd || {}; const picked = Object.keys(add).filter((k) => add[k] && k.startsWith(id));
   const status = s.status[id] || "Under Review"; const cm = (s.comments[id] || []);
   const L = []; const h = (x) => L.push("", x, ""), li = (x) => L.push("- " + x);
-  L.push(`# Reasoning document: ${p.title}`, "", `Idea ${id} · prepared for ${user.first || PEOPLE[user.id].name} on ${new Date().toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}`, "", `**Status:** ${status} · **Rank:** #${t.rank} · **Company score:** ${sc.company}/100 · **General score:** ${sc.general}/100 · **Future-proof:** ${t.futureProof}/10`);
+  L.push(`# Reasoning document: ${p.title}`, "", `Idea ${id} · prepared for ${user.first || PEOPLE[user.id].name} on ${new Date().toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}`, "", `**Status:** ${status} · **Rank:** #${rankOf(id, s)} of 6 · **Company score:** ${sc.company}/100 · **General score:** ${sc.general}/100 · **Future-proof:** ${t.futureProof}/10`);
   h("## At a glance"); L.push(p.short, "", `**Problem.** ${p.problem}`, `**Idea.** ${p.fix}`, `**What you get.** ${p.win}`);
   const why = (n) => { const w = STEP_WHY[n - 1]; h(`**Why this step.** ${w.why}`); L.push("", "**How it works.**", ""); w.how.forEach(li); L.push("", `**What it produces.** ${w.out}`); };
   h("## Step 1 · Overview"); why(1);
