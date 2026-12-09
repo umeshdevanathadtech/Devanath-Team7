@@ -375,22 +375,22 @@ function App() {
   const say = (t) => { setToast(t); clearTimeout(say.t); say.t = setTimeout(() => setToast(null), 2700); };
   const patch = (id, o) => setP((p) => ({ ...p, ideas: p.ideas.map((i) => (i.id === id ? { ...i, ...o } : i)) }));
   const mobile = () => window.innerWidth < 768;
-  const view = topic === "Merged";
+  const view = topic === "Merged"; const attn = topic === "Attention";
 
   const cluster = ideas.filter((i) => i.cluster); const canMerge = cluster.length >= 2; const isMerged = P.merged && canMerge;
   const fusion = isMerged ? { id: FID, title: mName, topic: "Environments", score: FSCORE, fusion: true, members: cluster, t: Math.min(...cluster.map((c) => c.t)), status: "Ready for Review" } : null;
   const concepts = isMerged ? [fusion, ...ideas.filter((i) => !i.cluster)] : ideas;
-  const inTopic = (c) => topic === "All" || view || c.topic === topic;
+  const inTopic = (c) => topic === "All" || view || attn || c.topic === topic;
   const hay = (c) => [c.id, c.title, c.who, c.city, c.topic, c.status, c.problem, c.desc, c.solution, c.src, ...(c.fusion ? c.members.flatMap((m) => [m.id, m.who, m.title]) : [])].join(" ").toLowerCase();
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const scope = concepts.filter(inTopic).sort((a, b) => a.t - b.t);
+  const scopeAll = concepts.filter(inTopic).sort((a, b) => a.t - b.t); const scope = attn ? scopeAll.filter(isHeld) : scopeAll;
   const visible = scope.filter((c) => terms.every((w) => hay(c).includes(w)));
   const eligible = visible.filter((c) => !isHeld(c) && !c.noscore).sort((a, b) => b.score - a.score || a.t - b.t);
   const rankN = eligible.length > 3 ? 3 : eligible.length === 3 ? 2 : 0; const rankLive = rankOn && rankN > 0 && !view;
   const topN = rankLive ? eligible.slice(0, rankN) : []; const rankOf = {}; topN.forEach((c, i) => (rankOf[c.id] = i + 1));
   const order = rankLive ? [...topN, ...visible.filter((c) => !rankOf[c.id])] : visible;
   const rawScope = ideas.filter(inTopic), clScope = cluster.filter(inTopic), attnList = ideas.filter((i) => isHeld(i) && inTopic(i));
-  const total = rawScope.length, dm = isMerged ? clScope.length : 0, ready = !isMerged && canMerge ? clScope.length : 0, active = scope.length;
+  const total = rawScope.length, dm = isMerged ? clScope.length : 0, ready = !isMerged && canMerge ? clScope.length : 0, active = scopeAll.length;
   const k = [useCount(total), useCount(dm), useCount(active), useCount(attnList.length)]; const kf = [useChanged(total), useChanged(dm), useChanged(active), useChanged(attnList.length)];
   const srcCount = new Set(rawScope.map((i) => i.src)).size;
   const allOpen = order.length > 0 && order.every((c) => openIds.has(c.id));
@@ -443,7 +443,7 @@ function App() {
   const switchProject = (id) => { setPid(id); setTopic("All"); setQ(""); setPreview(false); setPanel(null); setShareOpen(false); setCreated(null); say("Opened " + projects.find((p) => p.id === id).name + "."); };
   const saveProjName = () => { const v = pName.trim(); if (v && v !== proj.name) { setProjects((ps) => ps.map((p) => (p.id === pid ? { ...p, name: v } : p))); say("Project renamed to “" + v + "”."); } setRenamingP(false); };
   const copy = async (v, what) => { try { await navigator.clipboard.writeText(v); } catch (e) { const a = document.createElement("textarea"); a.value = v; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e2) {} a.remove(); } say("Copied the " + what + "."); };
-  const goAttn = () => { setTopic("All"); setQ(""); const ids = ideas.filter(isHeld).map((i) => i.id); if (!ids.length) { say("Nothing needs attention right now."); return; } setOpenIds((s) => new Set([...s, ...ids])); setFlash(ids); setTimeout(() => { document.querySelector('[data-cell="' + ids[0] + '"]')?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 160); setTimeout(() => setFlash([]), 2200); };
+  const goAttn = () => { setTopic("Attention"); setQ(""); const ids = ideas.filter(isHeld).map((i) => i.id); if (!ids.length) { say("Nothing needs attention right now."); return; } setOpenIds((s) => new Set([...s, ...ids])); setFlash(ids); setTimeout(() => { document.querySelector('[data-cell="' + ids[0] + '"]')?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 160); setTimeout(() => setFlash([]), 2200); };
   const railClick = (k) => { if (open && tab === k) setOpen(false); else { setTab(k); setOpen(true); } };
   const showIdea = (id) => { setTopic("All"); setQ(id); openRow(id); if (mobile()) setOpen(false); say("Showing " + id + " on the dashboard."); };
   const openIdeaFromFile = (id) => { setTopic("All"); setQ(isMerged ? FID : id); if (isMerged) openRow(FID); else openRow(id); };
@@ -508,7 +508,8 @@ function App() {
                 <Kpi icon="flag" label="Needs Human Attention" value={k[3]} sub={attnList.length ? attnList.map((i) => i.id).join(" · ") : "All clear"} tone={attnList.length ? "amber" : "green"} flash={kf[3]} onClick={goAttn} hint="Show the ideas that need a person" />
               </div>
               <div className="flex items-center gap-2 md:gap-4">
-                <div className="flex gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1" role="group" aria-label="Topic filters">{[["All", "All"], ["Environments", "Environments"], ["Data & Security", "Data & Security"], ["Finance & Ops", "Finance & Ops"], ["Workplace", "Workplace"]].map(([kk, l]) => topicBtn(kk, l))}{topicBtn("Merged", <><Icon n="merge" s={13} />Merged Ideas</>, canMerge ? <span className={cx("h-5 min-w-[20px] px-1.5 rounded-full text-[10.5px] font-bold grid place-items-center", topic === "Merged" ? "bg-tangerine text-white" : "bg-tangerine/15 text-tangerine-hover")}>1</span> : null)}</div>
+                <div className="flex gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1" role="group" aria-label="Topic filters">{[["All", "All"], ["Environments", "Environments"], ["Data & Security", "Data & Security"], ["Finance & Ops", "Finance & Ops"], ["Workplace", "Workplace"]].map(([kk, l]) => topicBtn(kk, l))}</div>
+                <div className="flex gap-1.5 shrink-0 md:pl-4 md:border-l md:border-ink/10" role="group" aria-label="Special views">{topicBtn("Merged", <><Icon n="merge" s={13} /><span className="hidden sm:inline">Merged Ideas</span><span className="sm:hidden">Merged</span></>, canMerge ? <span className={cx("h-5 min-w-[20px] px-1.5 rounded-full text-[10.5px] font-bold grid place-items-center", topic === "Merged" ? "bg-tangerine text-white" : "bg-tangerine/15 text-tangerine-hover")}>1</span> : null)}{topicBtn("Attention", <><Icon n="flag" s={13} /><span className="hidden sm:inline">Needs Human Attention</span><span className="sm:hidden">Attention</span></>, <span className={cx("h-5 min-w-[20px] px-1.5 rounded-full text-[10.5px] font-bold grid place-items-center", attn ? "bg-[#F59E0B] text-white" : "bg-[#F59E0B]/20 text-[#B45309]")}>{ideas.filter(isHeld).length}</span>)}</div>
                 {!view && rankN > 0 && <div className="flex items-center gap-3 shrink-0"><span className="text-[12px] text-slate2 hidden lg:inline">{visible.length} of {scope.length} shown</span>
                   <button role="switch" aria-checked={rankOn} onClick={() => setRankOn(!rankOn)} className={cx("h-10 pl-3.5 sm:pl-4 pr-1.5 rounded-full border text-[13px] font-semibold inline-flex items-center gap-2 sm:gap-3 transition whitespace-nowrap", rankOn ? "bg-ink text-white border-ink" : "bg-white/80 border-ink/15 text-ink hover:border-tangerine")}><span className="sm:hidden">Top {rankN}</span><span className="hidden sm:inline">Rank Top {rankN} Ideas</span><span className={cx("h-7 min-w-[50px] px-2.5 rounded-full grid place-items-center text-[11px] font-bold tracking-wide", rankOn ? "bg-tangerine text-white" : "bg-ink/[.08] text-slate2")}>{rankOn ? "ON" : "OFF"}</span></button></div>}
               </div>
@@ -521,7 +522,7 @@ function App() {
                 <div className="flex flex-wrap gap-2.5 shrink-0"><button onClick={doMerge} disabled={!!fx} className="h-11 px-5 rounded-full bg-tangerine text-white text-[13.5px] font-semibold hover:bg-tangerine-hover disabled:opacity-60 shadow-[0_6px_20px_rgba(242,101,34,.35)]">Merge {cluster.length} Ideas into {FID}</button><button onClick={() => setPreview(!preview)} aria-pressed={preview} className={cx("h-11 px-4 rounded-full border text-[13px] font-semibold", preview ? "bg-ink text-white border-ink" : "border-ink/15 bg-white/70 hover:bg-white")}>Preview Overlap</button></div></div>
               {preview && <Preview cluster={cluster} name={mName} />}
             </div>}
-            {visible.length === 0 ? <div className="rounded-[24px] glass px-6 py-14 text-center"><div className="text-[15px] font-semibold">{ideas.length === 0 ? "No ideas in this project yet" : "No ideas match"}</div><p className="text-[13px] text-slate2 mt-1">{ideas.length === 0 ? "Use Share to send out the intake link or email, or add one from the sidebar." : "Try another search or topic."}</p>{(q || topic !== "All") && <button onClick={() => { setQ(""); setTopic("All"); }} className="mt-3 h-10 px-5 rounded-full bg-ink text-white text-[13px] font-semibold">Clear search and filters</button>}</div> :
+            {visible.length === 0 ? <div className="rounded-[24px] glass px-6 py-14 text-center"><div className="text-[15px] font-semibold">{ideas.length === 0 ? "No ideas in this project yet" : attn && !q ? "All clear" : "No ideas match"}</div><p className="text-[13px] text-slate2 mt-1">{ideas.length === 0 ? "Use Share to send out the intake link or email, or add one from the sidebar." : attn && !q ? "Every idea has a score or a recorded decision. Nothing waits on a person." : "Try another search or topic."}</p>{(q || topic !== "All") && <button onClick={() => { setQ(""); setTopic("All"); }} className="mt-3 h-10 px-5 rounded-full bg-ink text-white text-[13px] font-semibold">Clear search and filters</button>}</div> :
             <div aria-label="Ideas"><ListHead rankOn={rankLive} allOpen={allOpen} toggleAll={() => setOpenIds(allOpen ? new Set() : new Set(order.map((c) => c.id)))} />
               <div className="flex justify-end mb-1.5"><button onClick={() => setOpenIds(allOpen ? new Set() : new Set(order.map((c) => c.id)))} className="text-[12px] text-slate2 underline underline-offset-2">{allOpen ? "Collapse all" : "Expand all"}</button></div>
               <div ref={gridRef} className="space-y-2">
