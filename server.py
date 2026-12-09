@@ -4,11 +4,16 @@ Run:  .venv/bin/python server.py   then open http://localhost:8000
 Credentials: set ANTHROPIC_API_KEY (or sign in with `ant auth login`).
 """
 import glob
+import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
+import zipfile
+from urllib.parse import unquote
+from xml.etree import ElementTree
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import anthropic
@@ -56,6 +61,68 @@ def load_knowledge():
 
 
 SYSTEM_PROMPT += load_knowledge()
+
+MAX_UPLOAD = 15 * 1024 * 1024
+MAX_CHARS = 12000
+W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def extract_docx(data):
+    """Text from a .docx using only the standard library (paragraphs and table cells, in order)."""
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        root = ElementTree.fromstring(z.read("word/document.xml"))
+    lines = []
+    for p in root.iter(W_NS + "p"):
+        text = "".join(
+            (n.text or "") if n.tag == W_NS + "t" else ("\t" if n.tag == W_NS + "tab" else "")
+            for n in p.iter() if n.tag in (W_NS + "t", W_NS + "tab")
+        )
+        if text.strip():
+            lines.append(text.strip())
+    return NL.join(lines)
+
+
+def extract_pdf(data):
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        raise RuntimeError("PDF reading needs pypdf. Run: pip install pypdf  (then restart the server)")
+    reader = PdfReader(io.BytesIO(data))
+    if reader.is_encrypted:
+        try:
+            reader.decrypt("")
+        except Exception:
+            raise RuntimeError("This PDF is password protected.")
+    out = []
+    for page in reader.pages:
+        out.append((page.extract_text() or "").strip())
+        if sum(len(x) for x in out) > MAX_CHARS * 2:
+            break
+    return (NL + NL).join(x for x in out if x)
+
+
+def extract_text(name, data):
+    """Return (text, note). Raises RuntimeError with a plain message when the file cannot be read."""
+    ext = os.path.splitext(name.lower())[1]
+    if ext == ".docx":
+        try:
+            text = extract_docx(data)
+        except (zipfile.BadZipFile, KeyError, ElementTree.ParseError):
+            raise RuntimeError("That Word file could not be opened. Save it as .docx and try again.")
+    elif ext == ".pdf":
+        text = extract_pdf(data)
+        if not text.strip():
+            raise RuntimeError("This PDF has no selectable text (it may be a scan). Paste the text or upload a text version.")
+    elif ext == ".doc":
+        raise RuntimeError("Old .doc files are not supported. Save it as .docx or PDF.")
+    else:
+        text = data.decode("utf-8", errors="replace")
+    text = re.sub(r"[ \t]+", " ", text.replace(chr(0), "")).strip()
+    note = ""
+    if len(text) > MAX_CHARS:
+        text, note = text[:MAX_CHARS], "cut at %d characters" % MAX_CHARS
+    return text, note
+
 
 # Clean working folder for the CLI fallback, so no project CLAUDE.md / .claude settings leak in as extra context.
 CLI_SANDBOX = os.path.join(tempfile.gettempdir(), "raba7-cli")
@@ -136,7 +203,30 @@ class Handler(SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
+    def handle_extract(self):
+        """Read a Word, PDF or text file and return its text as JSON {text, note} or {error}."""
+        def reply(code, obj):
+            body = json.dumps(obj).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if length <= 0 or length > MAX_UPLOAD:
+                return reply(413, {"error": "File is empty or larger than 15 MB."})
+            name = unquote(self.headers.get("X-Filename", "file.txt"))[:200]
+            text, note = extract_text(name, self.rfile.read(length))
+            reply(200, {"text": text, "note": note})
+        except RuntimeError as e:
+            reply(200, {"error": str(e)})
+        except Exception:
+            reply(200, {"error": "That file could not be read."})
+
     def do_POST(self):
+        if self.path == "/api/extract":
+            return self.handle_extract()
         if self.path != "/api/chat":
             self.send_error(404)
             return
