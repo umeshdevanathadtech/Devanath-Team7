@@ -110,20 +110,22 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
         <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">{stats.map(([v, l]) => <div key={l} className="rounded-[18px] tile px-1.5 sm:px-4 py-2.5 text-center sm:text-left min-w-0"><div className="dot-font text-[22px] sm:text-[28px] leading-none">{v}</div><div className="text-[10.5px] sm:text-[12px] leading-tight text-slate2 mt-1">{l}</div></div>)}</div>
       </header>
       <div className="space-y-4">
-        {<Acc key={"m" + s.fused} open={!s.fused} title={s.fused ? "Copies merged" : "Merge copies"} meta={s.fused ? "3 ideas became 1" : "3 copies · 84% overlap"} dark={!s.fused}>
+        {<Acc open title={s.fused ? "Ideas · merged" : "Ideas & merge"} meta={s.fused ? "3 ideas became 1" : "3 copies · 84% overlap"}>
           {!s.fused ? (
-          <div className="rounded-[28px] glass-dark dots-dark p-7 sm:p-8">
-            <div className="flex flex-wrap items-start gap-6">
-              <div className="flex-1 min-w-[260px]"><div className="flex items-center gap-2 mb-2"><Pill tone="orange">84% overlap</Pill></div><div className="text-[24px] font-semibold tracking-[-0.02em] leading-tight mb-2">Three ideas say the same thing</div>
-                <p className="text-white/60 text-[14.5px] mb-4 max-w-[52ch]">All three describe test servers being overwritten. RABA 7 can merge them into one idea so you review it once.</p>
-                <div className="space-y-2">{DUP_IDS.map((d) => <div key={d} className="flex items-center gap-3 text-[13.5px]"><Avatar id={IDEAS.find((x) => x.id === d).by} size={24} /><span className="font-mono text-[11px] text-white/45">{d}</span><span>{P(d).title}</span></div>)}</div></div>
-              <Btn kind="orange" className="!h-12 !px-8" onClick={fuse} disabled={fusing}>{fusing ? "Merging…" : "Merge them"}</Btn>
+          <div className="rounded-[22px] tile border-l-4 !border-l-tangerine p-4 sm:p-5">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex-1 min-w-[240px]"><div className="flex items-center gap-2 mb-1"><Pill tone="orange">84% overlap</Pill><b className="text-[16px] tracking-tight">Three ideas say the same thing</b></div>
+                <p className="text-slate2 text-[13.5px]">All three are about test servers being overwritten. Merge them so you review it once.</p></div>
+              <Btn kind="orange" className="!h-10 !px-6" onClick={fuse} disabled={fusing}>{fusing ? "Merging…" : "Merge them"}</Btn>
             </div>
           </div>
           ) : (
           <div className="rounded-[28px] glass p-6 sm:p-8 pop flex flex-wrap items-center gap-5"><span className="h-11 w-11 rounded-full bg-ink grid place-items-center"><Icon n="check" s={18} c="#F26522" /></span>
             <div className="flex-1 min-w-[240px]"><div className="text-[12px] text-silver font-mono">IDEA-FUSION-01 · from IDEA-001 + 002 + 003</div><div className="text-[20px] font-semibold tracking-tight">{P("IDEA-FUSION-01").title}</div></div><AvatarStack ids={["rohan", "meera", "karthik"]} size={34} /></div>
           )}
+          <div className="mt-4"><div className="flex items-center justify-between mb-1.5"><Label>Everything submitted · {all.length}</Label><span className="text-[11.5px] text-silver">{s.fused ? "3 merged" : "3 to merge"}</span></div>
+            <div className="grid sm:grid-cols-2 gap-x-6">{all.map((i) => { const dup = DUP_IDS.includes(i.id); const tag = dup ? (s.fused ? ["Merged → #1", "slate"] : ["To merge", "orange"]) : TOP[i.id] ? ["Top 3", "ink"] : i.id === "IDEA-008" ? ["Rescue", "orange"] : ["Stands alone", "slate"];
+              return <div key={i.id} className={cx("flex items-center gap-2 py-1.5 border-b border-ink/8 text-[13px] min-w-0", dup && s.fused && "opacity-55")}><span className="font-mono text-[10.5px] text-silver shrink-0">{i.id.replace("IDEA-", "")}</span><span className="flex-1 min-w-0 truncate">{i.title}</span><Pill tone={tag[1]}>{tag[0]}</Pill></div>; })}</div></div>
         </Acc>}
 
         {<Acc open title="Ranking" meta={s.fused ? "Top 3 by score" : "Merge first"}>

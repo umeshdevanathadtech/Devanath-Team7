@@ -16,12 +16,12 @@ function useOutline(rootRef, dep) {
   const jump = (i) => items[i] && items[i].el.scrollIntoView({ behavior: "smooth", block: "start" });
   return { items, active, jump };
 }
-function OutlineRail({ o }) {
+function OutlineRail({ o, onHide }) {
   if (o.items.length < 2) return null;
   return (
     <nav aria-label="On this page" className="hidden xl:block w-[220px] shrink-0 border-l border-ink/8">
       <div className="sticky top-0 p-5 pt-8 max-h-screen overflow-y-auto">
-        <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver mb-3">On this page</div>
+        <div className="flex items-center justify-between mb-3"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver">On this page</div><button onClick={onHide} title="Hide this panel" aria-label="Hide the page outline" className="h-7 w-7 rounded-lg grid place-items-center text-slate2 hover:bg-ink/[.06]"><span className="inline-block -scale-x-100"><Icon n="side" s={16} /></span></button></div>
         <ul className="space-y-0.5">{o.items.map((it, i) => <li key={i}><button onClick={() => o.jump(i)} className={cx("w-full text-left text-[13px] leading-snug py-1.5 pl-3 border-l-2 -ml-px transition", it.lvl === 0 && "font-semibold", i === o.active ? "border-tangerine text-ink" : "border-transparent text-slate2 hover:text-ink")}>{it.text}</button></li>)}</ul>
       </div>
     </nav>
@@ -131,7 +131,7 @@ function App() {
   const Item = ({ ic, label, v, on, active }) => <button onClick={on || (() => navTo(v))} className={cx("w-full flex items-center gap-3 h-10 px-3 rounded-xl text-[14px] text-left transition", active ? "bg-ink text-white font-medium" : "text-slate2 hover:bg-ink/[.05] hover:text-ink")}><Icon n={ic} s={17} />{label}</button>;
   const side = (
     <div className="h-full flex flex-col glass border-r border-white/60 w-[272px]">
-      <div className="flex items-center gap-2.5 px-6 h-16 shrink-0"><Logo h={22} /><span className="dot-font text-[22px] leading-none">RABA 7</span></div>
+      <div className="flex items-center gap-2.5 pl-6 pr-3 h-16 shrink-0"><Logo h={22} /><span className="dot-font text-[22px] leading-none">RABA 7</span><button onClick={() => set({ hideLeft: true })} title="Hide the menu" aria-label="Hide the menu" className="hidden lg:grid ml-auto h-8 w-8 rounded-lg place-items-center text-slate2 hover:bg-ink/[.06]"><Icon n="side" s={17} /></button></div>
       <div className="px-3 space-y-1">
         <button onClick={() => newChat()} className="w-full flex items-center gap-3 h-11 px-4 rounded-full bg-tangerine text-white text-[14px] font-semibold hover:bg-tangerine-hover mb-3"><Icon n="plus" s={17} />New chat</button>
         <Item ic="home" label="Dashboard" v="dashboard" active={view === "dashboard" || view === "idea"} /><Item ic="chat" label="Chat" v="chat" active={view === "chat"} /><Item ic="users" label="Meeting" v="meeting" active={view === "meeting"} /><Item ic="news" label="Library" v="library" active={view === "library"} />
@@ -165,10 +165,10 @@ function App() {
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-16 shrink-0 flex items-center gap-3 px-4 border-b border-white/60 glass">
           <button className="lg:hidden h-9 w-9 grid place-items-center rounded-lg hover:bg-ink/[.05]" onClick={() => setNav(true)} aria-label="Open menu"><Icon n="menu" s={20} /></button>
-          <button className="hidden lg:flex items-center gap-2 h-9 px-3 rounded-lg hover:bg-ink/[.06] text-[13px] text-slate2" onClick={() => set({ hideLeft: !s.hideLeft })} aria-pressed={!s.hideLeft} title={s.hideLeft ? "Show the left sidebar" : "Hide the left sidebar"}><Icon n="side" s={18} />{s.hideLeft ? "Show menu" : "Hide menu"}</button>
+          {s.hideLeft && <button className="hidden lg:grid h-9 w-9 place-items-center rounded-lg hover:bg-ink/[.06] text-slate2" onClick={() => set({ hideLeft: false })} title="Show the menu" aria-label="Show the menu"><Icon n="side" s={18} /></button>}
           <div className="flex-1 min-w-0 text-[15px] font-semibold truncate">{view === "idea" ? <button onClick={() => go(0)} className="flex items-center gap-1 text-slate2 hover:text-ink font-medium"><Icon n="back" s={16} />Dashboard</button> : title}</div>
           <button onClick={() => setPal(true)} className="hidden sm:flex items-center gap-2 h-10 px-4 rounded-full glass text-[13px] text-slate2 hover:text-ink" aria-label="Open command palette"><Icon n="search" s={14} />Search<kbd className="text-[10.5px] text-silver border border-ink/15 rounded px-1">⌘K</kbd></button>
-          <button className="hidden xl:flex items-center gap-2 h-9 px-3 rounded-lg hover:bg-ink/[.06] text-[13px] text-slate2" onClick={() => set({ hideRight: !s.hideRight })} aria-pressed={!s.hideRight} title={s.hideRight ? "Show the page outline" : "Hide the page outline"}><span className="inline-block -scale-x-100"><Icon n="side" s={18} /></span>{s.hideRight ? "Show outline" : "Hide outline"}</button>
+          {s.hideRight && <button className="hidden xl:grid h-9 w-9 place-items-center rounded-lg hover:bg-ink/[.06] text-slate2" onClick={() => set({ hideRight: false })} title="Show the page outline" aria-label="Show the page outline"><span className="inline-block -scale-x-100"><Icon n="side" s={18} /></span></button>}
           <OutlineMenu o={outline} />
         </header>
         <div className="flex-1 min-h-0 flex">
@@ -185,7 +185,7 @@ function App() {
             {view === "library" && <LibraryPage s={s} set={set} me={me} isAdmin={isAdmin} openIdea={openIdea} />}
             {view === "meeting" && <MeetingPage s={s} set={set} me={me} prefs={prefs} setPrefs={setPrefs} go={navTo} />}
           </main>
-          {!s.hideRight && <OutlineRail o={outline} />}
+          {!s.hideRight && <OutlineRail o={outline} onHide={() => set({ hideRight: true })} />}
         </div>
       </div>
     </div>
