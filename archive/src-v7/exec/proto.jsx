@@ -18,10 +18,10 @@ function LockSim({ me }) {
   const deploy = (x) => { if (x.by && x.by !== first) add("bad", "CI/CD guard blocked the deploy: " + x.n + " is locked by " + x.by + " for " + x.left + " more minutes."); else if (!x.by) add("warn", "No booking found for " + x.n + ". Book it first, then deploy."); else add("ok", "Deploy to " + x.n + " allowed. Lock holder is " + first + "."); };
   const lose = (x) => { set(x.n, { by: null, left: 0 }); add("warn", "Heartbeat lost for 30 minutes on " + x.n + ". Lock released automatically so nobody is stuck."); };
   const teardown = () => { const idle = srv.filter((x) => x.idle && !x.by); if (!idle.length) { add("info", "Nothing idle to stop right now."); return; } setSrv((s) => s.map((x) => (x.idle && !x.by ? { ...x, idle: false } : x))); add("ok", "Nightly teardown stopped " + idle.length + " idle container set" + (idle.length > 1 ? "s" : "") + " (" + idle.map((x) => x.n).join(", ") + "). Cloud spend drops."); };
-  const tone = { ok: "text-[#047857]", bad: "text-[#B91C1C]", warn: "text-[#B45309]", info: "text-slate2" };
+  const tone = { ok: "text-[#15803D]", bad: "text-[#B42318]", warn: "text-[#B45309]", info: "text-slate2" };
   return (<div className="space-y-3">
-    <div className="grid sm:grid-cols-3 gap-2.5">{srv.map((x) => <div key={x.n} className={cx("rounded-[18px] border p-3.5 bg-white", x.by ? "border-tangerine/40" : "border-ink/10")}>
-      <div className="flex items-center gap-2"><Icon n="server" s={16} c={x.by ? "#F26522" : "#6B7280"} /><span className="font-mono text-[12.5px] font-semibold flex-1">{x.n}</span><span className={cx("h-2.5 w-2.5 rounded-full", x.by ? "bg-tangerine" : "bg-[#10B981]")} /></div>
+    <div className="grid sm:grid-cols-3 gap-2.5">{srv.map((x) => <div key={x.n} className={cx("rounded-xl border p-3.5 bg-white", x.by ? "border-tangerine/40" : "border-line")}>
+      <div className="flex items-center gap-2"><Icon n="server" s={16} c={x.by ? "#F26522" : "#6B7280"} /><span className="font-mono text-[12.5px] font-semibold flex-1">{x.n}</span><span className={cx("h-2.5 w-2.5 rounded-full", x.by ? "bg-tangerine" : "bg-[#15803D]")} /></div>
       <div className="text-[12px] text-slate2 mt-1.5 min-h-[34px] leading-snug">{x.by ? <><b className="text-ink">Locked by {x.by}</b><br />{x.left} min left</> : x.idle ? "Free, but containers are idle" : "Free"}</div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {!x.by && <button onClick={() => book(x.n)} className="h-8 px-3 rounded-full bg-tangerine text-white text-[12px] font-semibold hover:bg-tangerine-hover">Book 2h</button>}
@@ -29,7 +29,7 @@ function LockSim({ me }) {
         {x.by === first && <button onClick={() => lose(x)} className="h-8 px-3 rounded-full border border-ink/15 text-[12px] font-semibold hover:border-tangerine bg-white">Lose heartbeat</button>}
       </div></div>)}</div>
     <button onClick={teardown} className="h-9 px-4 rounded-full bg-ink text-white text-[12.5px] font-semibold hover:bg-ink/85 inline-flex items-center gap-1.5"><Icon n="clock" s={14} c="#F26522" />Run nightly teardown</button>
-    <div className="rounded-[16px] bg-ink/[.04] p-3 space-y-1.5 min-h-[96px]" aria-live="polite">{log.map(([k, t], i) => <div key={i} className={cx("text-[12.5px] leading-snug", tone[k])}>{t}</div>)}</div>
+    <div className="rounded-xl bg-stone p-3 space-y-1.5 min-h-[96px]" aria-live="polite">{log.map(([k, t], i) => <div key={i} className={cx("text-[12.5px] leading-snug", tone[k])}>{t}</div>)}</div>
   </div>);
 }
 function MaskSim() {
@@ -39,7 +39,7 @@ function MaskSim() {
   const heads = ["Name", "Email", "Phone", "PAN", "Aadhaar"];
   return (<div className="space-y-3">
     <div className="flex items-center gap-3 flex-wrap"><button role="switch" aria-checked={on} onClick={() => setOn(!on)} className={cx("h-10 pl-4 pr-1.5 rounded-full border text-[13px] font-semibold inline-flex items-center gap-3 transition", on ? "bg-ink text-white border-ink" : "bg-white border-ink/15 hover:border-tangerine")}>Mask private data<span className={cx("h-7 min-w-[50px] px-2.5 rounded-full grid place-items-center text-[11px] font-bold", on ? "bg-tangerine text-white" : "bg-ink/[.08] text-slate2")}>{on ? "ON" : "OFF"}</span></button><span className="text-[12.5px] text-slate2">{on ? "15 of 15 private values replaced. Row shapes are kept so tests still run." : "5 private columns found in this copy. Sample data only."}</span></div>
-    <div className="overflow-x-auto rounded-[16px] border border-ink/10 bg-white"><table className="w-full text-[12.5px] min-w-[560px]"><thead><tr className="text-left text-silver text-[10.5px] uppercase tracking-[.08em]">{heads.map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-t border-ink/[.06]">{(on ? fake(i) : r).map((v, j) => <td key={j} className={cx("px-3 py-2 font-mono whitespace-nowrap", on ? "text-[#047857]" : "text-ink")}>{v}</td>)}</tr>)}</tbody></table></div>
+    <div className="overflow-x-auto rounded-xl border border-line bg-white"><table className="w-full text-[12.5px] min-w-[560px]"><thead><tr className="text-left text-silver text-[10.5px] uppercase tracking-[.08em]">{heads.map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-t border-line">{(on ? fake(i) : r).map((v, j) => <td key={j} className={cx("px-3 py-2 font-mono whitespace-nowrap", on ? "text-[#15803D]" : "text-ink")}>{v}</td>)}</tr>)}</tbody></table></div>
   </div>);
 }
 function SqlSim() {
@@ -50,9 +50,9 @@ function SqlSim() {
   ];
   const [i, setI] = useState(1); const [done, setDone] = useState(false); const q = Q[i];
   return (<div className="space-y-3">
-    <div className="space-y-1.5" role="radiogroup" aria-label="Database change">{Q.map((x, k) => <button key={k} role="radio" aria-checked={i === k} onClick={() => { setI(k); setDone(false); }} className={cx("w-full text-left rounded-[14px] border px-3.5 py-2.5 font-mono text-[12px] transition", i === k ? "border-tangerine bg-tangerine/[.06]" : "border-ink/10 bg-white hover:border-ink/30")}>{x.sql}</button>)}</div>
+    <div className="space-y-1.5" role="radiogroup" aria-label="Database change">{Q.map((x, k) => <button key={k} role="radio" aria-checked={i === k} onClick={() => { setI(k); setDone(false); }} className={cx("w-full text-left rounded-xl border px-3.5 py-2.5 font-mono text-[12px] transition", i === k ? "border-tangerine bg-tangerine/[.06]" : "border-line bg-white hover:border-ink/30")}>{x.sql}</button>)}</div>
     <button onClick={() => setDone(true)} className="h-10 px-5 rounded-full bg-tangerine text-white text-[13px] font-semibold hover:bg-tangerine-hover">Scan this change</button>
-    {done && <div className={cx("rounded-[16px] border p-3.5 pop", q.risk === "High" ? "border-[#EF4444]/35 bg-[#FEF2F2]" : "border-[#10B981]/35 bg-[#ECFDF5]")}><div className="text-[13px] font-semibold">Risk: {q.risk}</div><ul className="mt-1.5 space-y-1">{q.f.map((t, k) => <li key={k} className="text-[12.5px] leading-snug text-slate2">• {t}</li>)}</ul></div>}
+    {done && <div className={cx("rounded-xl border p-3.5 pop", q.risk === "High" ? "border-[#D92D20]/35 bg-[#FEF3F2]" : "border-[#15803D]/35 bg-[#F0FDF4]")}><div className="text-[13px] font-semibold">Risk: {q.risk}</div><ul className="mt-1.5 space-y-1">{q.f.map((t, k) => <li key={k} className="text-[12.5px] leading-snug text-slate2">• {t}</li>)}</ul></div>}
   </div>);
 }
 function Prototype({ ideaId, me, onClose }) {
@@ -60,7 +60,7 @@ function Prototype({ ideaId, me, onClose }) {
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   return (<div className="fixed inset-0 z-[90] grid place-items-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={p.title}>
     <div className="absolute inset-0 bg-ink/45 backdrop-blur-sm" onClick={onClose} />
-    <div className="relative w-full max-w-[720px] max-h-[92vh] overflow-y-auto rounded-[28px] glass-strong shadow-2xl pop p-5 sm:p-6">
+    <div className="relative w-full max-w-[720px] max-h-[92vh] overflow-y-auto rounded-2xl glass-strong shadow-2xl pop p-5 sm:p-6">
       <div className="flex items-start gap-3"><span className="h-11 w-11 rounded-xl bg-tangerine grid place-items-center shrink-0"><Icon n="play" s={18} c="#fff" /></span><div className="flex-1 min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="font-mono text-[11px] text-silver">{ideaId}</span><Pill tone="tint">Sample prototype</Pill></div><h2 className="text-[19px] font-semibold leading-snug mt-0.5">{p.title}</h2><p className="text-[13px] text-slate2 mt-0.5">{p.sub}</p></div><button onClick={onClose} aria-label="Close prototype" className="h-9 w-9 rounded-full hover:bg-ink/[.07] grid place-items-center"><Icon n="x" s={16} /></button></div>
       <div className="mt-4">{p.kind === "lock" ? <LockSim me={me} /> : p.kind === "mask" ? <MaskSim /> : <SqlSim />}</div>
       <p className="mt-4 text-[11px] text-silver leading-snug">Demo with sample data. Nothing is deployed or changed. AI-generated by RABA 7; verify before building.</p>

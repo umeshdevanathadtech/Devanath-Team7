@@ -72,3 +72,6 @@ Idea switcher (FUSION-01, 007, 004), lineage pill and status stepper, a sticky 5
 
 ### Page 2 update: 4-step idea flow
 Overview (problem, solution, locked policies, Groq Market Pulse) → Scoring & Future-Proof (clickable 5-step derivation, Apply Improvisations) → Database Pull & Push (AdTech assets, timeline, meeting pain-point and vendor match, Admin-approved push) → Pod & Kickoff (editable pod, decision, planned vs realised, Microsoft Teams invite). Use `Next Step` or click a step. AdTech Library now has a RABA 7 chat bar ("Show vendor issues from past meetings"). `Needs Attention • Human-in-the-Loop` badges mark AI suggestions that touch policy, external pushes and approvals; the RABA 7 AI disclaimer is pinned on every screen.
+
+### Visual system: Claude Warmth x Nothing OS x AdTech
+Alabaster canvas `#F7F6F2` with a dot grid, white cards with `1px #E4E2DD` borders and a grounded shadow, stone `#F1EFEA` wells, obsidian `#111111` pills and CTAs, Tangerine `#F26522` for AI actions and the merged card, amber/red only for attention and gaps, emerald only for aligned/approved. Dot-matrix numerals are used for KPIs, scores and IDs only. Tokens live in `archive/src-v7/*/theme.css` plus the Tailwind config in the build scripts. Checked with no horizontal overflow from 1280px to 2560px.
