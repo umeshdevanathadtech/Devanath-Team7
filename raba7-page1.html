@@ -913,6 +913,13 @@ const LIB = [
   { id: "Project Harbor", kind: "Client project", title: "Project Harbor", desc: "Logistics booking portal. Slot-booking patterns that map to server booking.", tags: ["booking", "calendar"], rel: ["IDEA-002"] },
   { id: "Project Lumen", kind: "Client project", title: "Project Lumen", desc: "Payroll and leave sync for a services client; feeds the billing calendar.", tags: ["payroll", "leave", "billing"], rel: ["IDEA-005"] },
 ];
+LIB.push(
+  { id: "Oct 14 DevOps & Vendor Sync", kind: "Meeting note", title: "Oct 14 DevOps & Vendor Sync", desc: "CloudOps vendor missed its SLA twice. QA also complained about deployment freezes in release week. Action: look at booking and auto-lock.", tags: ["vendor", "sla", "cloudops", "deployment freeze", "staging"], rel: ["IDEA-001", "IDEA-002", "IDEA-003"] },
+  { id: "Q3 DevOps MS Teams Sync", kind: "Meeting note", title: "Q3 DevOps MS Teams Sync", desc: "DevOps agreed booking needs a calendar view and an emergency override. Vendor hand-offs are still manual.", tags: ["devops", "teams", "vendor", "override"], rel: ["IDEA-001", "IDEA-002"] },
+  { id: "Oct 9 Privacy & Compliance Review", kind: "Meeting note", title: "Oct 9 Privacy & Compliance Review", desc: "Legal asked for masking on every non-production copy. Follow-up on SEC-AUDIT-109.", tags: ["pii", "privacy", "audit", "masking"], rel: ["IDEA-007"] },
+  { id: "Oct 21 Release Retro", kind: "Meeting note", title: "Oct 21 Release Retro", desc: "Retro blamed an unreviewed schema change for the billing stall (JIRA-DB-412) and asked for earlier database checks.", tags: ["database", "migration", "release", "retro"], rel: ["IDEA-004"] },
+  { id: "CloudOps Vendor", kind: "Vendor", title: "CloudOps Vendor", desc: "Approved CloudOps partner (POL-VEN-02). SLA review is pending after two missed targets.", tags: ["vendor", "sla", "cloudops", "partner"], rel: ["IDEA-001", "IDEA-003"] },
+);
 const SRC_ICON = { File: "doc", Email: "mail", Link: "link", Chat: "chat", Meeting: "meet" };
 const srcOf = (via) => (/^Email/.test(via) ? "Email" : /^Link/.test(via) ? "Link" : /^File/.test(via) ? "File" : /^Meeting/.test(via) ? "Meeting" : "Chat");
 const isHeld = (c) => !c.fusion && !!c.attention && !c.resolved;
@@ -1040,17 +1047,36 @@ function MeetingTab({ capture, done, onProto, podNames }) {
     </div>
   );
 }
+const LQ_STOP = new Set("show find me all the from past any about of for in on with and a an to my our please can you what which where who give list get search look up related issues issue".split(" "));
+const LQ_KIND = [[/meeting|call|sync|discussion|retro|minutes|notes?/, "Meeting note"], [/ticket|jira|bug|incident/, "Jira ticket"], [/code|module|script|snippet/, "Code module"], [/project/, "Client project"], [/vendors?\b/, "Vendor"]];
+function askLib(q) {
+  const s = q.toLowerCase().trim(); if (!s) return { list: LIB, kinds: [], words: [] };
+  const kinds = []; LQ_KIND.forEach(([re, k]) => { if (re.test(s) && k !== "Vendor") kinds.push(k); });
+  const words = s.replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w && !LQ_STOP.has(w) && !LQ_KIND.some(([re, k]) => k !== "Vendor" && k !== "Client project" && new RegExp("^(" + re.source + ")$").test(w.replace(/s$/, ""))) && w.replace(/s$/, "") !== "project");
+  const stem = (w) => w.replace(/(es|s)$/, "");
+  const scored = LIB.map((l) => { const hay = (l.id + " " + l.kind + " " + l.desc + " " + l.tags.join(" ") + " " + l.rel.join(" ")).toLowerCase(); const hit = words.filter((w) => hay.includes(w) || hay.includes(stem(w))).length; return { l, hit }; })
+    .filter((x) => (!kinds.length || kinds.includes(x.l.kind)) && (!words.length || x.hit > 0)).sort((a, b) => b.hit - a.hit);
+  return { list: scored.map((x) => x.l), kinds, words };
+}
+const LQ_TRY = ["Show vendor issues from past meetings", "Find PII masking code", "Tickets about staging"];
 function LibraryTab({ q, setQ, showIdea }) {
-  const [kind, setKind] = useState("All"); const kinds = ["All", "Client project", "Code module", "Jira ticket"];
-  const term = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const list = LIB.filter((l) => (kind === "All" || l.kind === kind) && term.every((w) => (l.id + " " + l.kind + " " + l.desc + " " + l.tags.join(" ") + " " + l.rel.join(" ")).toLowerCase().includes(w)));
+  const [ask, setAsk] = useState(q || ""); const [kind, setKind] = useState("All"); const kinds = ["All", "Meeting note", "Code module", "Jira ticket", "Client project", "Vendor"];
+  useEffect(() => { setAsk(q || ""); }, [q]);
+  const r = askLib(q); const list = r.list.filter((l) => kind === "All" || l.kind === kind);
+  const submit = (v) => { const x = (v != null ? v : ask).trim(); setAsk(x); setQ(x); setKind("All"); };
+  const reply = q ? (list.length ? "Found " + list.length + " match" + (list.length > 1 ? "es" : "") + (r.kinds.length ? " in " + r.kinds.join(" and ").toLowerCase() + "s" : "") + (r.words.length ? " for “" + r.words.join(" ") + "”" : "") + "." : "I could not find anything for that. Try a ticket ID, a module name or a topic.") : null;
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 h-10 rounded-full tile px-3.5"><span className="text-slate2"><Icon n="search" s={15} /></span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects, modules, tickets..." aria-label="Search the AdTech library" className="flex-1 min-w-0 bg-transparent outline-none text-[13px]" />{q && <button onClick={() => setQ("")} aria-label="Clear library search" className="text-silver hover:text-ink"><Icon n="x" s={14} /></button>}</div>
+      <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="rounded-[20px] bg-gradient-to-br from-tangerine/[.10] to-white/70 border border-tangerine/25 p-2.5 space-y-2">
+        <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-[.08em] text-tangerine-hover"><Icon n="bot" s={13} />RABA 7 Library Search &amp; Chat</div>
+        <div className="flex items-center gap-2 h-11 rounded-full bg-white border border-ink/10 pl-3.5 pr-1.5 focus-within:ring-2 focus-within:ring-tangerine/50"><input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask: Show vendor issues from past meetings" aria-label="Ask RABA 7 about the AdTech library" className="flex-1 min-w-0 bg-transparent outline-none text-[13px]" />{q && <button type="button" onClick={() => { setAsk(""); setQ(""); }} aria-label="Clear" className="text-silver hover:text-ink"><Icon n="x" s={14} /></button>}<button type="submit" aria-label="Send" className="h-8 w-8 rounded-full bg-tangerine text-white grid place-items-center hover:bg-tangerine-hover"><Icon n="send" s={14} c="#fff" /></button></div>
+        {!q && <div className="flex flex-wrap gap-1.5">{LQ_TRY.map((s) => <button type="button" key={s} onClick={() => submit(s)} className="h-7 px-2.5 rounded-full bg-white/80 border border-ink/10 text-[11px] text-slate2 hover:border-tangerine">{s}</button>)}</div>}
+        {reply && <div className="rounded-[14px] bg-white/80 border border-ink/10 px-3 py-2 text-[12.5px] leading-snug rise" aria-live="polite"><b>RABA 7:</b> {reply}</div>}
+      </form>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Library type">{kinds.map((k) => <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} className={cx("h-7 px-3 rounded-full text-[11.5px] font-semibold border", kind === k ? "bg-ink text-white border-ink" : "border-ink/15 text-slate2 hover:bg-ink/[.04]")}>{k}</button>)}</div>
-      <div className="space-y-2">{list.length === 0 && <div className="text-[12.5px] text-slate2 py-6 text-center">Nothing in the library matches. Try a ticket ID or a keyword.</div>}
-        {list.map((l) => <div key={l.id} className="rounded-[16px] bg-white border border-ink/10 px-3.5 py-3"><div className="flex items-center gap-2"><span className="text-[13px] font-semibold font-mono break-all flex-1">{l.title}</span><Pill tone={l.kind === "Jira ticket" ? "slate" : l.kind === "Code module" ? "tint" : "line"}>{l.kind}</Pill></div><p className="text-[12.5px] text-slate2 leading-snug mt-1">{l.desc}</p><div className="flex flex-wrap gap-1.5 mt-2">{l.rel.map((r) => <button key={r} onClick={() => showIdea(r)} className="h-6 px-2.5 rounded-full bg-tangerine/12 text-tangerine-hover text-[11px] font-semibold hover:bg-tangerine/20" title={"Show " + r + " on the dashboard"}>Related: {r}</button>)}</div></div>)}</div>
-      <p className="text-[11px] text-silver leading-snug">Sample library entries for the demo. The live library connects to ADTECH's internal systems.</p>
+      <div className="space-y-2">{list.length === 0 && <div className="text-[12.5px] text-slate2 py-6 text-center">Nothing in the library matches.</div>}
+        {list.map((l) => <div key={l.id} className="rounded-[16px] bg-white border border-ink/10 px-3.5 py-3"><div className="flex items-center gap-2"><span className={cx("text-[13px] font-semibold flex-1 break-words", l.kind !== "Meeting note" && "font-mono")}>{l.title}</span><Pill tone={l.kind === "Jira ticket" ? "slate" : l.kind === "Code module" ? "tint" : l.kind === "Meeting note" ? "ink" : "line"}>{l.kind}</Pill></div><p className="text-[12.5px] text-slate2 leading-snug mt-1">{l.desc}</p><div className="flex flex-wrap gap-1.5 mt-2">{l.rel.map((x) => <button key={x} onClick={() => showIdea(x)} className="h-6 px-2.5 rounded-full bg-tangerine/12 text-tangerine-hover text-[11px] font-semibold hover:bg-tangerine/20" title={"Show " + x + " on the dashboard"}>Related: {x}</button>)}</div></div>)}</div>
+      <p className="text-[11px] text-silver leading-snug">Sample library entries for the demo. Generated by RABA 7 AI: matches may contain inaccuracies and require human verification.</p>
     </div>
   );
 }
@@ -1473,7 +1499,7 @@ function App() {
                 })}
               </div></div>}</>}
           </div>
-          <div className="sticky bottom-0 z-10 px-3 sm:px-6 pb-2 pt-5 pointer-events-none bg-gradient-to-t from-[#FBF8F4] via-[#FBF8F4]/90 to-transparent"><p className="mx-auto max-w-[1440px] text-center text-[11.5px] sm:text-[12px] text-silver leading-snug">AI-generated synthesis by RABA 7 — merges, scores, and solutions may contain hallucinations and require human verification. <span className="font-mono">POL-AI-01</span></p></div>
+          <div className="sticky bottom-0 z-10 px-3 sm:px-6 pb-2 pt-5 pointer-events-none bg-gradient-to-t from-[#FBF8F4] via-[#FBF8F4]/90 to-transparent"><p className="mx-auto max-w-[1440px] text-center text-[11.5px] sm:text-[12px] text-silver leading-snug">Generated by RABA 7 AI — scores, external matches, and suggestions may contain inaccuracies and require human verification. <span className="font-mono">POL-AI-01</span></p></div>
         </main>
       </div>
       {protoId && <Prototype ideaId={protoId} me={me.name} onClose={() => setProtoId(null)} />}
