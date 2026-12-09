@@ -1016,20 +1016,27 @@ function ChatTab({ analyse, addIdea }) {
     </div>
   );
 }
-function MeetingTab({ capture, done }) {
-  const [plat, setPlat] = useState("Teams"); const [joined, setJoined] = useState(false); const [lines, setLines] = useState([]); const [run, setRun] = useState(false); const [card, setCard] = useState(false);
-  const sim = async () => { setRun(true); setLines([]); setCard(false); for (let i = 0; i < MEETING.length; i++) { await new Promise((r) => setTimeout(r, 800)); setLines((l) => [...l, MEETING[i]]); } await new Promise((r) => setTimeout(r, 700)); setCard(true); await new Promise((r) => setTimeout(r, 1200)); setRun(false); capture(); };
+function MeetingTab({ capture, done, onProto, podNames }) {
+  const [joined, setJoined] = useState(null); const [link, setLink] = useState(""); const [err, setErr] = useState(""); const [lines, setLines] = useState([]); const [run, setRun] = useState(false); const [card, setCard] = useState(false); const [sum, setSum] = useState(false);
+  const join = () => { const v = link.trim(); if (!/teams\.(microsoft|live)\.com|^https?:\/\//i.test(v)) { setErr("Paste a Microsoft Teams meeting link, for example https://teams.microsoft.com/l/meetup-join/..."); return; } setErr(""); setJoined("link"); };
+  const sim = async () => { setRun(true); setLines([]); setCard(false); setSum(false); for (let i = 0; i < MEETING.length; i++) { await new Promise((r) => setTimeout(r, 800)); setLines((l) => [...l, MEETING[i]]); } await new Promise((r) => setTimeout(r, 700)); setCard(true); await new Promise((r) => setTimeout(r, 1000)); setSum(true); setRun(false); capture(); };
+  const leave = () => { setJoined(null); setLines([]); setCard(false); setSum(false); };
   return (
     <div className="space-y-3">
       {!joined ? <>
-        <p className="text-[12.5px] text-slate2 leading-snug">RABA 7 joins the call as a silent note-taker, spots ideas as people speak and adds them to the dashboard.</p>
-        <div className="flex gap-1.5" role="group" aria-label="Meeting platform">{["Teams", "Google Meet"].map((p) => <button key={p} onClick={() => setPlat(p)} aria-pressed={plat === p} className={cx("flex-1 h-9 rounded-full text-[12px] font-semibold border transition", plat === p ? "bg-ink text-white border-ink" : "border-ink/15 text-slate2 hover:bg-ink/[.04]")}>{p}</button>)}</div>
-        <button onClick={() => setJoined(true)} className="w-full h-11 rounded-full bg-tangerine text-white text-[13.5px] font-semibold hover:bg-tangerine-hover">Invite RABA 7 to the {plat === "Teams" ? "Teams" : "Meet"} call</button></> : <>
-        <div className="flex items-center gap-2 rounded-full bg-ink text-white px-3.5 h-10 text-[12.5px] font-semibold"><span className="h-2 w-2 rounded-full bg-tangerine live-dot" />RABA 7 joined · {plat}</div>
+        <p className="text-[12.5px] text-slate2 leading-snug">RABA 7 joins your Microsoft Teams call as a silent note-taker, spots ideas as people speak and adds them to the dashboard.</p>
+        <div className="rounded-[18px] bg-white/70 border border-ink/10 p-3 space-y-2"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver">Join a call</div>
+          <input value={link} onChange={(e) => { setLink(e.target.value); setErr(""); }} onKeyDown={(e) => e.key === "Enter" && join()} placeholder="Paste Microsoft Teams meeting link" aria-label="Microsoft Teams meeting link" className="w-full h-10 rounded-[12px] border border-ink/12 bg-white px-3 text-[12.5px] outline-none focus:border-tangerine" />
+          {err && <p className="text-[11.5px] text-[#B91C1C] leading-snug" role="alert">{err}</p>}
+          <button onClick={join} className="w-full h-10 rounded-full bg-[#5B5FC7] text-white text-[13px] font-semibold hover:bg-[#4B4FB5]">Join MS Teams Call</button></div>
+        <div className="rounded-[18px] bg-white/70 border border-ink/10 p-3 space-y-2"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver">Or start one</div><p className="text-[12px] text-slate2 leading-snug">Calls the pod: {podNames.join(", ")}.</p>
+          <button onClick={() => setJoined("pod")} className="w-full h-10 rounded-full bg-tangerine text-white text-[13px] font-semibold hover:bg-tangerine-hover">Start MS Teams Call with Pod</button></div></> : <>
+        <div className="flex items-center gap-2 rounded-full bg-ink text-white px-3.5 h-10 text-[12.5px] font-semibold"><span className="h-2 w-2 rounded-full bg-tangerine live-dot" />RABA 7 joined · Microsoft Teams{joined === "pod" ? " · Pod call" : ""}</div>
         <button onClick={sim} disabled={run || done} className="w-full h-11 rounded-full border border-ink/15 bg-white text-[12.5px] font-semibold hover:border-tangerine disabled:opacity-50 disabled:cursor-default">{done ? "Idea captured and added" : run ? "Listening..." : "Simulate Live Meeting Transcript"}</button>
         {lines.length > 0 && <div className="rounded-[18px] tile p-3 space-y-2 max-h-[230px] overflow-y-auto" aria-live="polite">{lines.map(([w, t], i) => <div key={i} className="text-[12px] leading-snug rise"><b>{w}: </b><span className="text-slate2">{t}</span></div>)}</div>}
         {card && <div className="rounded-[18px] bg-ink text-white p-3.5 pop"><div className="text-[11px] text-tangerine font-semibold uppercase tracking-[.08em] flex items-center gap-1.5"><Icon n="spark" s={13} c="#F26522" />Idea extracted</div><div className="text-[13px] font-semibold mt-1 leading-snug">Morning Teams digest of failed nightly regression runs</div><div className="text-[12px] text-white/70 mt-1">Raised by Karthik Reddy · adding to the dashboard</div></div>}
-        <button onClick={() => { setJoined(false); setLines([]); setCard(false); }} className="text-[12px] text-slate2 underline underline-offset-2">Remove RABA 7 from the call</button></>}
+        {sum && <div className="rounded-[18px] bg-gradient-to-br from-[#EEF0FF] to-white border border-[#5B5FC7]/25 p-3.5 pop"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-[#4B4FB5]">Meeting summary</div><ul className="mt-1.5 space-y-1 text-[12.5px] leading-snug"><li>• Pod agreed booking needs a 30-minute heartbeat timeout.</li><li>• New idea added: morning digest of failed runs.</li><li>• Next step: try the staging lock prototype.</li></ul><div className="mt-2.5 flex flex-col gap-2"><button onClick={() => onProto("IDEA-FUSION-01")} className="h-10 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover inline-flex items-center justify-center gap-2"><Icon n="play" s={13} c="#fff" />Build Sample Prototype</button><a href="executive-dashboard.html#IDEA-FUSION-01" className="h-10 rounded-full border border-ink/15 bg-white text-[12.5px] font-semibold hover:border-tangerine inline-flex items-center justify-center">Open Executive Review</a></div></div>}
+        <button onClick={leave} className="text-[12px] text-slate2 underline underline-offset-2">Remove RABA 7 from the call</button></>}
     </div>
   );
 }
@@ -1086,7 +1093,7 @@ function Related({ c, openLib }) {
 }
 
 /* ================= Sidebar: tabs, drawer, account ================= */
-const TABS = [["files", "folder", "Projects", "Projects"], ["chat", "chat", "Chat", "RABA 7 Chat"], ["meet", "meet", "Meeting", "Meeting Bot"], ["lib", "book", "Library", "AdTech Library"]];
+const TABS = [["files", "folder", "Projects", "Projects"], ["chat", "chat", "Chat", "RABA 7 Chat"], ["meet", "meet", "Teams", "MS Teams Meeting"], ["lib", "book", "Library", "AdTech Database & Library"]];
 function ProjectsTab({ projects, pid, bank, onSwitch, onCreate, created, onCopy }) {
   const [adding, setAdding] = useState(false);
   return (
@@ -1120,7 +1127,7 @@ function ListHead({ rankOn, allOpen, toggleAll }) {
 function statusPill(c, overlap, held) {
   if (held) return <Pill tone="amber"><Icon n="flag" s={12} />Needs Attention • {c.attention === "admin" ? "Human Decision" : "Clarify Spec"}</Pill>;
   if (overlap) return <Pill tone="amber">Overlap · can be merged</Pill>;
-  return <Pill tone={/Quick/.test(c.status || "") ? "orange" : /Ready/.test(c.status || "") ? "ink" : "line"}>{c.status || "Submitted"}</Pill>;
+  return <Pill tone={/Quick|Approved/.test(c.status || "") ? "orange" : /Ready/.test(c.status || "") ? "ink" : "line"}>{c.status || "Submitted"}</Pill>;
 }
 function Row({ c, rank, rankOn, open, toggle, x }) {
   const held = isHeld(c); const scored = !c.noscore && !held; const overlap = c.cluster && !x.isMerged; const f = c.fusion;
@@ -1150,6 +1157,7 @@ function IdeaBody({ c, x, held, overlap }) {
     {held && <div className="mt-3 max-w-[900px] rounded-[14px] bg-[#FFFBEB] border border-[#F59E0B]/25 px-3.5 py-2.5 text-[12.5px] leading-snug text-[#92400E]"><b>AI note:</b> {c.note}</div>}
     {c.decision && <div className="mt-3 max-w-[900px] rounded-[14px] bg-[#ECFDF5] border border-[#10B981]/25 px-3.5 py-2.5 text-[12.5px] text-[#047857]"><b>Decision recorded:</b> {c.decision}, by {c.decidedBy}.</div>}
     <Related c={c} openLib={x.openLib} />
+    {["IDEA-004", "IDEA-007"].includes(c.id) && <div className="mt-3 flex gap-2 flex-wrap"><a href={"executive-dashboard.html#" + c.id} className="h-9 px-4 rounded-full bg-ink text-white text-[12.5px] font-semibold hover:bg-ink/85 inline-flex items-center gap-1.5">Open Executive Review<Icon n="arrow" s={14} c="#fff" /></a><button onClick={() => x.proto(c.id)} className="h-9 px-4 rounded-full border border-ink/15 bg-white text-[12.5px] font-semibold hover:border-tangerine inline-flex items-center gap-1.5"><Icon n="play" s={13} />Build Sample Prototype</button></div>}
     {(held || overlap) && <div className="mt-3 flex gap-2 flex-wrap">
       {held && admin && <button onClick={() => x.record(c.id)} className={cx("h-9 px-4 rounded-full text-[12.5px] font-semibold", x.isAdmin ? "bg-tangerine text-white hover:bg-tangerine-hover" : "bg-ink/[.07] text-slate2")} title={x.isAdmin ? "" : "Only the Admin can record this decision"}>Record Admin Decision</button>}
       {held && clar && <button onClick={() => x.record(c.id)} className="h-9 px-4 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover">Rescue / Clarify</button>}
@@ -1167,7 +1175,7 @@ function FusionBody({ f, x }) {
     <div className="mt-1.5 space-y-1.5 max-w-[900px]">{f.members.map((m) => <div key={m.id} className="flex items-start gap-3 rounded-[14px] bg-white border border-ink/10 px-3.5 py-2.5"><span className="inline-flex items-center h-[22px] px-2 rounded-full bg-ink/[.07] font-mono text-[11px] shrink-0 mt-0.5">{m.id}</span><div className="flex-1 min-w-0"><div className="text-[12.5px]"><b>{m.who}</b> <span className="text-silver">· {m.city}</span></div><p className="text-[12.5px] text-slate2 leading-snug">{m.desc || m.title}</p></div><span className="dot-font text-[22px] leading-none">{m.score}</span></div>)}</div>
     <div className="mt-2 text-[12px] text-slate2 flex items-center gap-1.5 flex-wrap">Score lift <b className="text-ink">{f.members.map((m) => m.score).join(" · ")}</b><span className="text-tangerine"><Icon n="arrow" s={14} /></span><b className="text-tangerine-hover">{f.score}</b><span>(+{f.score - best} over the best single idea)</span></div>
     <Related c={f} openLib={x.openLib} />
-    <div className="mt-3 flex gap-2 flex-wrap"><button onClick={x.undo} disabled={x.busy} className="h-9 px-4 rounded-full border border-ink/15 bg-white text-[12.5px] font-semibold hover:border-tangerine inline-flex items-center gap-1.5 disabled:opacity-50"><Icon n="undo" s={14} />Undo Merge</button><button onClick={x.openFile} className="h-9 px-4 rounded-full bg-ink text-white text-[12.5px] font-semibold hover:bg-ink/85 inline-flex items-center gap-1.5"><Icon n="merge" s={14} c="#fff" />Open merge file</button></div>
+    <div className="mt-3 flex gap-2 flex-wrap"><button onClick={x.undo} disabled={x.busy} className="h-9 px-4 rounded-full border border-ink/15 bg-white text-[12.5px] font-semibold hover:border-tangerine inline-flex items-center gap-1.5 disabled:opacity-50"><Icon n="undo" s={14} />Undo Merge</button><button onClick={x.openFile} className="h-9 px-4 rounded-full bg-ink text-white text-[12.5px] font-semibold hover:bg-ink/85 inline-flex items-center gap-1.5"><Icon n="merge" s={14} c="#fff" />Open merge file</button><a href={"executive-dashboard.html#" + f.id} className="h-9 px-4 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover inline-flex items-center gap-1.5">Open Executive Review<Icon n="arrow" s={14} c="#fff" /></a><button onClick={() => x.proto(f.id)} className="h-9 px-4 rounded-full border border-ink/15 bg-white text-[12.5px] font-semibold hover:border-tangerine inline-flex items-center gap-1.5"><Icon n="play" s={13} />Build Sample Prototype</button></div>
   </div>);
 }
 
@@ -1210,10 +1218,80 @@ function MergedView({ files, groups, kept, held, rename, onUndo, onMerge, busy, 
   );
 }
 
+
+/* ================= Shared: Sample Prototype simulator (used by Page 1 and Page 2) ================= */
+Object.assign(IC, { lock: "M6 11h12v9H6zM8 11V8a4 4 0 018 0v3", users: "M9 11a3 3 0 100-6 3 3 0 000 6zM3 19a6 6 0 0112 0M16 6a3 3 0 010 6M18 19a5 5 0 00-3-4.5", play: "M7 5l12 7-12 7z", server: "M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01", trend: "M4 17l5-5 4 3 7-8M15 7h5v5", ext: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", clock: "M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2", warn: "M12 4l9 16H3zM12 10v4M12 17v.01", target: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z" });
+const PROTO = {
+  "IDEA-FUSION-01": { title: "Staging Lock & CI/CD Guard Simulator", sub: "Book a test server, try a deploy, and watch the guard step in.", kind: "lock" },
+  "IDEA-007": { title: "PII Masking Previewer", sub: "See private customer data swapped for safe fake data before it reaches QA.", kind: "mask" },
+  "IDEA-004": { title: "Risky Migration Checker", sub: "Paste-free demo: pick a database change and see what the linter flags.", kind: "sql" },
+};
+const protoFor = (id) => PROTO[id] || PROTO["IDEA-FUSION-01"];
+
+function LockSim({ me }) {
+  const first = (me || "You").split(" ")[0];
+  const [srv, setSrv] = useState([{ n: "stg-qa-01", by: null, left: 0, idle: false }, { n: "stg-qa-02", by: "Dev Squad", left: 95, idle: false }, { n: "stg-qa-03", by: null, left: 0, idle: true }]);
+  const [log, setLog] = useState([["info", "Ready. 3 test servers. stg-qa-02 is already booked by Dev Squad."]]);
+  const add = (k, t) => setLog((l) => [[k, t], ...l].slice(0, 7));
+  const set = (n, f) => setSrv((s) => s.map((x) => (x.n === n ? { ...x, ...f } : x)));
+  const book = (n) => { set(n, { by: first, left: 120, idle: false }); add("ok", n + " booked by " + first + " for 2 hours. Calendar lock created on Teams and Slack."); };
+  const deploy = (x) => { if (x.by && x.by !== first) add("bad", "CI/CD guard blocked the deploy: " + x.n + " is locked by " + x.by + " for " + x.left + " more minutes."); else if (!x.by) add("warn", "No booking found for " + x.n + ". Book it first, then deploy."); else add("ok", "Deploy to " + x.n + " allowed. Lock holder is " + first + "."); };
+  const lose = (x) => { set(x.n, { by: null, left: 0 }); add("warn", "Heartbeat lost for 30 minutes on " + x.n + ". Lock released automatically so nobody is stuck."); };
+  const teardown = () => { const idle = srv.filter((x) => x.idle && !x.by); if (!idle.length) { add("info", "Nothing idle to stop right now."); return; } setSrv((s) => s.map((x) => (x.idle && !x.by ? { ...x, idle: false } : x))); add("ok", "Nightly teardown stopped " + idle.length + " idle container set" + (idle.length > 1 ? "s" : "") + " (" + idle.map((x) => x.n).join(", ") + "). Cloud spend drops."); };
+  const tone = { ok: "text-[#047857]", bad: "text-[#B91C1C]", warn: "text-[#B45309]", info: "text-slate2" };
+  return (<div className="space-y-3">
+    <div className="grid sm:grid-cols-3 gap-2.5">{srv.map((x) => <div key={x.n} className={cx("rounded-[18px] border p-3.5 bg-white", x.by ? "border-tangerine/40" : "border-ink/10")}>
+      <div className="flex items-center gap-2"><Icon n="server" s={16} c={x.by ? "#F26522" : "#6B7280"} /><span className="font-mono text-[12.5px] font-semibold flex-1">{x.n}</span><span className={cx("h-2.5 w-2.5 rounded-full", x.by ? "bg-tangerine" : "bg-[#10B981]")} /></div>
+      <div className="text-[12px] text-slate2 mt-1.5 min-h-[34px] leading-snug">{x.by ? <><b className="text-ink">Locked by {x.by}</b><br />{x.left} min left</> : x.idle ? "Free, but containers are idle" : "Free"}</div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {!x.by && <button onClick={() => book(x.n)} className="h-8 px-3 rounded-full bg-tangerine text-white text-[12px] font-semibold hover:bg-tangerine-hover">Book 2h</button>}
+        <button onClick={() => deploy(x)} className="h-8 px-3 rounded-full border border-ink/15 text-[12px] font-semibold hover:border-tangerine bg-white">Deploy</button>
+        {x.by === first && <button onClick={() => lose(x)} className="h-8 px-3 rounded-full border border-ink/15 text-[12px] font-semibold hover:border-tangerine bg-white">Lose heartbeat</button>}
+      </div></div>)}</div>
+    <button onClick={teardown} className="h-9 px-4 rounded-full bg-ink text-white text-[12.5px] font-semibold hover:bg-ink/85 inline-flex items-center gap-1.5"><Icon n="clock" s={14} c="#F26522" />Run nightly teardown</button>
+    <div className="rounded-[16px] bg-ink/[.04] p-3 space-y-1.5 min-h-[96px]" aria-live="polite">{log.map(([k, t], i) => <div key={i} className={cx("text-[12.5px] leading-snug", tone[k])}>{t}</div>)}</div>
+  </div>);
+}
+function MaskSim() {
+  const [on, setOn] = useState(false);
+  const rows = [["Neha Rao", "neha.rao@example.com", "98450 12345", "ABCDE1234F", "2345 6789 1234"], ["Imran Sheikh", "imran.s@example.com", "99001 22334", "PQRST5678K", "4567 8901 2345"], ["Lakshmi Iyer", "lakshmi.i@example.com", "98860 55667", "LMNOP9012Q", "6789 0123 4567"]];
+  const fake = (i) => ["Asha Verma", "user" + (4821 + i) + "@test.example", "90000 4" + (821 + i), "XXXXX0000X", "XXXX XXXX " + (4821 + i)];
+  const heads = ["Name", "Email", "Phone", "PAN", "Aadhaar"];
+  return (<div className="space-y-3">
+    <div className="flex items-center gap-3 flex-wrap"><button role="switch" aria-checked={on} onClick={() => setOn(!on)} className={cx("h-10 pl-4 pr-1.5 rounded-full border text-[13px] font-semibold inline-flex items-center gap-3 transition", on ? "bg-ink text-white border-ink" : "bg-white border-ink/15 hover:border-tangerine")}>Mask private data<span className={cx("h-7 min-w-[50px] px-2.5 rounded-full grid place-items-center text-[11px] font-bold", on ? "bg-tangerine text-white" : "bg-ink/[.08] text-slate2")}>{on ? "ON" : "OFF"}</span></button><span className="text-[12.5px] text-slate2">{on ? "15 of 15 private values replaced. Row shapes are kept so tests still run." : "5 private columns found in this copy. Sample data only."}</span></div>
+    <div className="overflow-x-auto rounded-[16px] border border-ink/10 bg-white"><table className="w-full text-[12.5px] min-w-[560px]"><thead><tr className="text-left text-silver text-[10.5px] uppercase tracking-[.08em]">{heads.map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-t border-ink/[.06]">{(on ? fake(i) : r).map((v, j) => <td key={j} className={cx("px-3 py-2 font-mono whitespace-nowrap", on ? "text-[#047857]" : "text-ink")}>{v}</td>)}</tr>)}</tbody></table></div>
+  </div>);
+}
+function SqlSim() {
+  const Q = [
+    { sql: "ALTER TABLE orders ADD COLUMN note TEXT;", risk: "Low", f: ["Adds a nullable column. Safe to run online.", "Suggestion: none."] },
+    { sql: "ALTER TABLE invoices ALTER COLUMN amount TYPE NUMERIC(12,2);", risk: "High", f: ["Rewrites the whole table and holds a lock while it runs.", "Invoices is a large table, so billing would stall.", "Suggestion: add a new column, copy in batches, then switch."] },
+    { sql: "DROP TABLE customer_notes;", risk: "High", f: ["Permanent data loss with no backup step in the change.", "Two services still read this table (found in code search).", "Suggestion: rename first, drop after 30 days."] },
+  ];
+  const [i, setI] = useState(1); const [done, setDone] = useState(false); const q = Q[i];
+  return (<div className="space-y-3">
+    <div className="space-y-1.5" role="radiogroup" aria-label="Database change">{Q.map((x, k) => <button key={k} role="radio" aria-checked={i === k} onClick={() => { setI(k); setDone(false); }} className={cx("w-full text-left rounded-[14px] border px-3.5 py-2.5 font-mono text-[12px] transition", i === k ? "border-tangerine bg-tangerine/[.06]" : "border-ink/10 bg-white hover:border-ink/30")}>{x.sql}</button>)}</div>
+    <button onClick={() => setDone(true)} className="h-10 px-5 rounded-full bg-tangerine text-white text-[13px] font-semibold hover:bg-tangerine-hover">Scan this change</button>
+    {done && <div className={cx("rounded-[16px] border p-3.5 pop", q.risk === "High" ? "border-[#EF4444]/35 bg-[#FEF2F2]" : "border-[#10B981]/35 bg-[#ECFDF5]")}><div className="text-[13px] font-semibold">Risk: {q.risk}</div><ul className="mt-1.5 space-y-1">{q.f.map((t, k) => <li key={k} className="text-[12.5px] leading-snug text-slate2">• {t}</li>)}</ul></div>}
+  </div>);
+}
+function Prototype({ ideaId, me, onClose }) {
+  const p = protoFor(ideaId);
+  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  return (<div className="fixed inset-0 z-[90] grid place-items-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={p.title}>
+    <div className="absolute inset-0 bg-ink/45 backdrop-blur-sm" onClick={onClose} />
+    <div className="relative w-full max-w-[720px] max-h-[92vh] overflow-y-auto rounded-[28px] glass-strong shadow-2xl pop p-5 sm:p-6">
+      <div className="flex items-start gap-3"><span className="h-11 w-11 rounded-xl bg-tangerine grid place-items-center shrink-0"><Icon n="play" s={18} c="#fff" /></span><div className="flex-1 min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="font-mono text-[11px] text-silver">{ideaId}</span><Pill tone="tint">Sample prototype</Pill></div><h2 className="text-[19px] font-semibold leading-snug mt-0.5">{p.title}</h2><p className="text-[13px] text-slate2 mt-0.5">{p.sub}</p></div><button onClick={onClose} aria-label="Close prototype" className="h-9 w-9 rounded-full hover:bg-ink/[.07] grid place-items-center"><Icon n="x" s={16} /></button></div>
+      <div className="mt-4">{p.kind === "lock" ? <LockSim me={me} /> : p.kind === "mask" ? <MaskSim /> : <SqlSim />}</div>
+      <p className="mt-4 text-[11px] text-silver leading-snug">Demo with sample data. Nothing is deployed or changed. AI-generated by RABA 7; verify before building.</p>
+    </div></div>);
+}
+
 /* ================= App ================= */
 const short = (s, n = 70) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "..." : s);
 function App() {
-  const [role, setRole] = useState("admin"); const [roleOpen, setRoleOpen] = useState(false);
+  const [role, setRoleS] = useState(() => localStorage.getItem("raba7.role") || "admin"); const setRole = (r) => { setRoleS(r); try { localStorage.setItem("raba7.role", r); } catch (x) {} }; const [protoId, setProtoId] = useState(null); const [tick, setTick] = useState(0);
+  useEffect(() => { const f = () => setTick((n) => n + 1); window.addEventListener("focus", f); window.addEventListener("storage", f); document.addEventListener("visibilitychange", f); return () => { window.removeEventListener("focus", f); window.removeEventListener("storage", f); document.removeEventListener("visibilitychange", f); }; }, []); const [roleOpen, setRoleOpen] = useState(false);
   const [open, setOpen] = useState(false); const [tab, setTab] = useState("chat");
   const [projects, setProjects] = useState([DEFAULT_PROJECT]); const [pid, setPid] = useState("p1"); const [created, setCreated] = useState(null);
   const [shareOpen, setShareOpen] = useState(false); const [renamingP, setRenamingP] = useState(false); const [pName, setPName] = useState("");
@@ -1231,9 +1309,10 @@ function App() {
   const mobile = () => window.innerWidth < 768;
   const view = topic === "Merged"; const attn = topic === "Attention";
 
+  const decs = (() => { try { return (JSON.parse(localStorage.getItem("raba7.exec")) || {}).per || {}; } catch (x) { return {}; } })(); const decOf = (id) => { const s = (decs[id] || {}).status; return s && s !== "Under Review" ? s : null; };
   const cluster = ideas.filter((i) => i.cluster); const canMerge = cluster.length >= 2; const isMerged = P.merged && canMerge;
-  const fusion = isMerged ? { id: FID, title: mName, topic: "Environments", score: FSCORE, fusion: true, members: cluster, t: Math.min(...cluster.map((c) => c.t)), status: "Ready for Review" } : null;
-  const concepts = isMerged ? [fusion, ...ideas.filter((i) => !i.cluster)] : ideas;
+  const fusion = isMerged ? { id: FID, title: mName, topic: "Environments", score: FSCORE, fusion: true, members: cluster, t: Math.min(...cluster.map((c) => c.t)), status: decOf(FID) || "Ready for Review" } : null;
+  const concepts = (isMerged ? [fusion, ...ideas.filter((i) => !i.cluster)] : ideas).map((c) => (!c.fusion && decOf(c.id) ? { ...c, status: decOf(c.id) } : c));
   const inTopic = (c) => topic === "All" || view || attn || c.topic === topic;
   const hay = (c) => [c.id, c.title, c.who, c.city, c.topic, c.status, c.problem, c.desc, c.solution, c.src, ...(c.fusion ? c.members.flatMap((m) => [m.id, m.who, m.title]) : [])].join(" ").toLowerCase();
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -1349,7 +1428,7 @@ function App() {
         <Drawer open={open} tab={tab} setTab={setTab} setOpen={setOpen} account={account}>
           <div className={tab === "files" ? "" : "hidden"}><ProjectsTab projects={projects} pid={pid} bank={bank} onSwitch={switchProject} onCreate={makeProject} created={created} onCopy={copy} /></div>
           <div className={tab === "chat" ? "h-full" : "hidden"}><ChatTab analyse={analyse} addIdea={addIdea} /></div>
-          <div className={tab === "meet" ? "" : "hidden"}><MeetingTab capture={capture} done={meetDone} /><div className="mt-4 rounded-[20px] bg-ink text-white p-3.5"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-tangerine">Incoming email</div><p className="text-[12px] text-white/70 leading-snug mt-1">Ideas sent to <span className="font-mono text-white/90 break-all">{proj.email}</span> arrive here and are checked for duplicates.</p><button onClick={simulate} disabled={!!arrive} className="mt-2.5 w-full h-10 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover disabled:opacity-60 inline-flex items-center justify-center gap-2"><Icon n="mail" s={15} c="#fff" />{arrive ? "Receiving..." : "Simulate New Email Idea"}</button>{arrive && <div className="mt-2.5 rounded-[14px] bg-white/10 p-3 text-[12px] leading-snug pop" aria-live="polite"><div className="flex items-center gap-1.5 text-white/60"><Icon n="mail" s={13} c="#F26522" />New email from <b className="text-white">{arrive.who}</b></div><div className="mt-1 font-semibold">{arrive.subject}</div><div className="mt-1.5 flex items-center gap-2 text-white/80">{arrive.step === 0 ? <><span className="h-3 w-3 rounded-full border-2 border-tangerine border-t-transparent animate-spin" />Checking for duplicates...</> : <><Icon n="check" s={13} c="#F26522" />Check done. Updating the dashboard.</>}</div></div>}</div></div>
+          <div className={tab === "meet" ? "" : "hidden"}><MeetingTab capture={capture} done={meetDone} onProto={setProtoId} podNames={["Karthik Reddy", "Meera Krishnan", "Rohan Kulkarni", "Kavya Iyer"]} /><div className="mt-4 rounded-[20px] bg-ink text-white p-3.5"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-tangerine">Incoming email</div><p className="text-[12px] text-white/70 leading-snug mt-1">Ideas sent to <span className="font-mono text-white/90 break-all">{proj.email}</span> arrive here and are checked for duplicates.</p><button onClick={simulate} disabled={!!arrive} className="mt-2.5 w-full h-10 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover disabled:opacity-60 inline-flex items-center justify-center gap-2"><Icon n="mail" s={15} c="#fff" />{arrive ? "Receiving..." : "Simulate New Email Idea"}</button>{arrive && <div className="mt-2.5 rounded-[14px] bg-white/10 p-3 text-[12px] leading-snug pop" aria-live="polite"><div className="flex items-center gap-1.5 text-white/60"><Icon n="mail" s={13} c="#F26522" />New email from <b className="text-white">{arrive.who}</b></div><div className="mt-1 font-semibold">{arrive.subject}</div><div className="mt-1.5 flex items-center gap-2 text-white/80">{arrive.step === 0 ? <><span className="h-3 w-3 rounded-full border-2 border-tangerine border-t-transparent animate-spin" />Checking for duplicates...</> : <><Icon n="check" s={13} c="#F26522" />Check done. Updating the dashboard.</>}</div></div>}</div></div>
           <div className={tab === "lib" ? "" : "hidden"}><LibraryTab q={libQ} setQ={setLibQ} showIdea={showIdea} /></div>
         </Drawer>
         <main className="flex-1 min-w-0 overflow-y-auto scroll-smooth relative">
@@ -1385,7 +1464,7 @@ function App() {
                   const overlap = !isMerged && c.cluster;
                   const cls = c.fusion ? (fx === "in" ? "fuse-in" : fx === "split" ? "split-out" : "") : overlap && fx === "out" ? "fuse-out" : overlap && fx === "apart" ? "row-in" : "";
                   const style = overlap && fx === "out" ? { "--dx": (dys[c.id] || { x: 0 }).x + "px", "--dy": (dys[c.id] || { y: 0 }).y + "px", animationDelay: i * 30 + "ms" } : overlap && fx === "apart" ? { animationDelay: i * 90 + "ms" } : undefined;
-                  const x = { isMerged, cls, style, panel, isAdmin, busy: !!fx, fresh: fresh === c.id, flash: flash.includes(c.id), openLib, record, decide, clarify, merge: doMerge, undo, clusterN: cluster.length, openFile: () => setTopic("Merged") };
+                  const x = { isMerged, cls, style, panel, isAdmin, busy: !!fx, fresh: fresh === c.id, flash: flash.includes(c.id), openLib, record, decide, clarify, merge: doMerge, undo, clusterN: cluster.length, openFile: () => setTopic("Merged"), proto: setProtoId };
                   const lead = rankLive && topN.length < visible.length && i === topN.length;
                   return (<React.Fragment key={c.id}>
                     {lead && <div className="flex items-center gap-2 text-[12px] font-semibold text-slate2 uppercase tracking-[.08em] pt-2" data-label="2"><span className="h-px flex-1 bg-ink/10" /><span>Other ideas</span><span className="h-px flex-1 bg-ink/10" /></div>}
@@ -1397,6 +1476,7 @@ function App() {
           <div className="sticky bottom-0 z-10 px-3 sm:px-6 pb-2 pt-5 pointer-events-none bg-gradient-to-t from-[#FBF8F4] via-[#FBF8F4]/90 to-transparent"><p className="mx-auto max-w-[1440px] text-center text-[11.5px] sm:text-[12px] text-silver leading-snug">AI-generated synthesis by RABA 7 — merges, scores, and solutions may contain hallucinations and require human verification. <span className="font-mono">POL-AI-01</span></p></div>
         </main>
       </div>
+      {protoId && <Prototype ideaId={protoId} me={me.name} onClose={() => setProtoId(null)} />}
       <Toast t={toast} />
     </div>
   );

@@ -8,62 +8,60 @@ const IC = {
   down: "M6 9l6 6 6-6", chev: "M9 6l6 6-6 6", x: "M6 6l12 12M18 6L6 18", dl: "M12 4v11M7 11l5 5 5-5M5 20h14", send: "M12 19V5M6 11l6-6 6 6",
   up: "M12 16V5M7 9l5-5 5 5M5 20h14", check: "M5 12.5l4.5 4.5L19 7.5", info: "M12 8v.01M11 11h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z", arrow: "M5 12h14M13 6l6 6-6 6",
   spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z", funnel: "M4 5h16l-6 7v6l-4 2v-8z", gauge: "M4 17a8 8 0 1116 0M12 17l4-5", coin: "M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v8M9.5 10h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3H14",
-  link: "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1", mail: "M3 6h18v12H3zM3 7l9 7 9-7", copy: "M9 9h11v11H9zM5 15V4h11", flag: "M6 4v17M6 5h11l-2 4 2 4H6", plus: "M12 5v14M5 12h14", shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", doc: "M7 3h7l4 4v14H7zM14 3v4h4",
+  link: "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1", mail: "M3 6h18v12H3zM3 7l9 7 9-7", copy: "M9 9h11v11H9zM5 15V4h11", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", search: "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4", book: "M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11", bot: "M12 3v3M7 6h10a3 3 0 013 3v7a3 3 0 01-3 3H7a3 3 0 01-3-3V9a3 3 0 013-3zM9 12v1.5M15 12v1.5M9 20v1M15 20v1", folder: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z", edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", share: "M12 4v11M8 8l4-4 4 4M5 13v6h14v-6", merge: "M6 4v4a4 4 0 004 4h4a4 4 0 004-4V4M12 12v8M9 17l3 3 3-3", flag: "M6 4v17M6 5h11l-2 4 2 4H6", plus: "M12 5v14M5 12h14", shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", doc: "M7 3h7l4 4v14H7zM14 3v4h4",
 };
 const Icon = ({ n, s = 18, c = "currentColor", w = 1.8 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={IC[n]} /></svg>;
 
 /* ================= Data ================= */
-const GROUPS = ["Environments & Releases", "Data & Security", "People & Finance", "Workplace"];
+const GROUPS = ["Environments", "Data & Security", "Finance & Ops", "Workplace"];
 const PERSONAS = [
   { id: "admin", name: "Vikramaditya Nair", role: "Admin", title: "VP Engineering", city: "Bengaluru", ini: "VN" },
-  { id: "user", name: "Ananya Sharma", role: "General User", title: "QA Lead", city: "Hyderabad", ini: "AS" },
+  { id: "user", name: "Ananya Sharma", role: "User", title: "QA Lead", city: "Hyderabad", ini: "AS" },
 ];
-const SRC = [
-  { id: "IDEA-001", who: "Rohan Kulkarni", city: "Pune", ini: "RK", what: "Slack bot that books a staging server in 2-hour blocks" },
-  { id: "IDEA-002", who: "Meera Krishnan", city: "Chennai", ini: "MK", what: "Teams calendar to lock a test environment before deploying" },
-  { id: "IDEA-003", who: "Karthik Reddy", city: "Hyderabad", ini: "KR", what: "CI/CD lock and auto-teardown for idle staging servers" },
-];
-const BASE = [
-  { key: "fusion", src: "Email Sync", id: "IDEA-FUSION-01", title: "One unified booking & auto-lock system for test servers", group: GROUPS[0], topic: "Environments & Releases", sub: "Staging Automation", raw: 3, merged: SRC, score: 86, general: 91, adj: -5, status: "Under Review", next: "Ready for Pod", tag: "Top 3",
-    owners: [["RK", "Rohan Kulkarni, Pune"], ["MK", "Meera Krishnan, Chennai"], ["KR", "Karthik Reddy, Hyderabad"]], brains: { groq: [93, "Found 3 ideas saying nearly the same thing (84% overlap)."], gemini: [88, "Booking test servers stays useful for 2-3 years."], claude: [92, "Build one booking system first; Slack and Teams plug into it."] },
-    brief: ["One staging lock QA books in Slack, Dev sees in Teams and CI/CD enforces.", "Fuses three teams' ideas into one shared service; the models agree at 91 before ADTECH policy checks.", "Policy checks take off 5 points: one open gap and two partial matches."], agents: ["Lock-Arbiter Agent", "ChatOps Concierge Agent"], cost: 18, roi: { cloud: 25, hrs: 20 } },
-  { key: "pii", src: "Intake Link", id: "IDEA-007", title: "Hide customer personal data in test copies", group: GROUPS[1], topic: "Data & Security", sub: "PII Compliance", raw: 1, score: 84, general: 88, adj: -4, status: "Under Review", tag: "Top 3",
-    owners: [["DS", "Divya Sundaram, Chennai"]], brains: { groq: [86, "Shares a column scanner with the database-change idea."], gemini: [92, "Privacy rules only get stricter; strong 3-year outlook."], claude: [86, "Find private columns first, then replace their values."] },
-    brief: ["Every production snapshot cloned to QA is scrubbed of emails, phones, PAN and Aadhaar.", "Turns a recurring audit risk into an automatic, provable control.", "The data team must confirm the private-column list before the first run."], agents: ["PII Classifier Agent"], cost: 11, roi: { cloud: 0, hrs: 8 } },
-  { key: "mig", src: "Batch File", id: "IDEA-004", title: "Catch risky database changes before deploy", group: GROUPS[1], topic: "Data & Security", sub: "Schema Governance", raw: 1, score: 76, general: 83, adj: -7, status: "Under Review", tag: "Top 3",
-    owners: [["SV", "Siddharth Verma, Bengaluru"]], brains: { groq: [84, "3 of last quarter's 5 hotfixes were migration related."], gemini: [76, "Database change checking is becoming common; keep it lean."], claude: [88, "Fixed rules block; AI explains and writes the undo script."] },
-    brief: ["A pull-request check that flags risky SQL migrations before a DBA has to review them.", "Most recent production hotfixes started as an unreviewed migration.", "Keep blocking rules to five; noisy checks get ignored."], agents: ["SQL Risk Reviewer Agent", "Rollback Writer Agent"], cost: 14, roi: { cloud: 0, hrs: 4 } },
-  { key: "ut", src: "RABA 7 Chat", id: "IDEA-008", title: "AI unit tests for legacy code", group: GROUPS[0], topic: "AI & Automation", sub: "Test Generation", raw: 1, score: 34, status: "Needs detail", tag: "Rescue Clinic", rescue: true, scoreAfter: 86,
-    owners: [["NJ", "Nikhil Joshi, Hyderabad"]], brains: { groq: [36, "No user or target, so overlap cannot be judged."], gemini: [30, "Market is crowded; value depends on the target."], claude: [36, "Cannot design an approach without the code and goal."] },
-    brainsAfter: { groq: [88, "Clear user and target; no overlap with the other nine."], gemini: [84, "Test generation for legacy code is a growing need."], claude: [86, "Draft tests for two services first; QA reviews each one."] },
-    brief: ["Generate unit tests for old code.", "One line with no user, no target and no success measure, so the models cannot rank it.", "Answer three questions in the Rescue Clinic to make it rankable."], briefAfter: ["AI drafts first-version unit tests for legacy billing and release-gate code; QA reviews each one.", "Clear user, clear target: test coverage from about 12% to 60% in a quarter.", "Generated tests can pass while testing nothing; reviewers must spot-check."], agents: ["Test Drafter Agent"], cost: 9, roi: { cloud: 0, hrs: 12 } },
-  { key: "leave", src: "Email Sync", id: "IDEA-005", title: "Sync leave records with client billing", group: GROUPS[2], topic: "People & Finance", sub: "Billing Ops", raw: 1, score: 71, general: 71, adj: 0, status: "Under Review", tag: "Quick Win",
-    owners: [["PD", "Priya Deshmukh, Mumbai"]], brains: { groq: [74, "No other idea touches billing calendars."], gemini: [68, "Useful, but limited to client-billed teams."], claude: [71, "One data feed; no new platform needed."] },
-    brief: ["Sync approved leave records with client billing calendars.", "Quick win: one data feed and no new platform; about 12 hours a month back for Finance.", "It handles employee leave data, so privacy rules apply."], agents: ["Billing Sync Agent"], cost: 6, roi: { cloud: 0, hrs: 12 } },
-  { key: "coffee", src: "Intake Link", id: "IDEA-006", title: "Coffee machine on 3rd floor", group: GROUPS[3], topic: "Workplace", sub: "Admin Perks", raw: 1, score: 9, general: 9, adj: 0, status: "Routed", tag: "Facilities Only", nonSoftware: true,
-    owners: [["AM", "Arjun Menon, Kochi"]], brains: { groq: [10, "No overlap with any engineering idea."], gemini: [8, "Not a software opportunity."], claude: [9, "No system to design."] },
-    brief: ["Install a coffee machine on the 3rd floor.", "Not a software idea, so it cannot be ranked against engineering work.", "Route to Workplace and Facilities."], agents: [], cost: 0, roi: { cloud: 0, hrs: 0 } },
-];
-const MEETING_SCRIPT = [
-  ["Karthik Reddy", "Nightly regression fails on staging and nobody sees it until stand-up."],
-  ["Meera Krishnan", "A short summary in Teams each morning would save the first hour of the day."],
-  ["Karthik Reddy", "Group failures by owner, link the failing test and flag repeat failures."],
-  ["Priya Deshmukh", "Agreed. Can RABA 7 log that as an idea?"],
-];
-const MEETING_IDEA = { key: "digest", src: "RABA 7 Chat", id: "IDEA-009", title: "Morning Teams digest of failed nightly regression runs", group: GROUPS[0], topic: "Environments & Releases", sub: "Release Reporting", raw: 1, score: 68, general: 68, adj: 0, status: "Under Review", tag: "From meeting", fresh: true,
-  owners: [["KR", "Karthik Reddy, Hyderabad"]], brains: { groq: [70, "No overlap with the booking or lock ideas."], gemini: [66, "Useful, and quick to build on existing Teams workflows."], claude: [68, "Reads the CI results API; posts one card per owner."] },
-  brief: ["A single Teams card each morning that lists failed nightly regression runs by owner.", "Saves the first hour of the day and makes repeat failures visible.", "Quick estimate from a meeting transcript; the leader should confirm the owner list."], agents: ["Digest Agent"], cost: 5, roi: { cloud: 0, hrs: 10 } };
-
-const DEFAULT_PROJECT = { id: "p1", name: "InnovateX 2026 — Engineering & Ops Sprint", slug: "innovatex-26", mail: "innovatex26" };
+const IDEAS0 = [
+  { id: "IDEA-001", who: "Rohan Kulkarni", city: "Pune", ini: "RK", title: "Slack bot to book a staging server in 2-hour blocks", topic: "Environments", src: "Link", score: 72, cluster: true, desc: "A Slack bot that books a staging server in 2-hour blocks so QA stops colliding with Dev.", keep: "Slack 2-hr booking", problem: "QA and Dev book staging servers by shouting in chat, so two teams deploy onto the same server.", solution: "A Slack bot that books a staging server in 2-hour blocks and shows who holds it." },
+  { id: "IDEA-002", who: "Meera Krishnan", city: "Chennai", ini: "MK", title: "Teams calendar lock for test environments", topic: "Environments", src: "Email", score: 68, cluster: true, desc: "Lock a test environment on a Teams calendar before deploying, so everyone can see who has it.", keep: "Teams calendar lock", problem: "Nobody can see in one place who holds a test environment before a release.", solution: "A Teams calendar entry that locks the environment before deploying." },
+  { id: "IDEA-003", who: "Karthik Reddy", city: "Hyderabad", ini: "KR", title: "CI/CD test guard with nightly container teardown", topic: "Environments", src: "File", score: 79, cluster: true, desc: "A CI/CD guard that blocks deploys onto a locked server and tears idle containers down every night.", keep: "CI/CD test guard & nightly container teardown", problem: "Idle staging containers keep running overnight and deploys overwrite each other.", solution: "A CI/CD guard that blocks deploys onto a locked server and tears idle containers down every night." },
+  { id: "IDEA-004", who: "Siddharth Verma", city: "Bengaluru", ini: "SV", title: "Catch Risky Database Changes Before Deploy", topic: "Data & Security", src: "File", score: 76, status: "Ready for Review", problem: "Risky SQL migrations reach production because reviewers miss table locks and destructive changes.", solution: "A pull-request check that flags dangerous migrations and drafts the rollback script automatically." },
+  { id: "IDEA-005", who: "Priya Deshmukh", city: "Mumbai", ini: "PD", title: "Sync Leave Records with Client Billing", topic: "Finance & Ops", src: "Email", score: 71, status: "Quick Win", problem: "Approved leave and client billing calendars drift apart, so Finance corrects invoices by hand every month.", solution: "Sync approved leave records into client billing calendars with one data feed and no new platform." },
+  { id: "IDEA-006", who: "Arjun Menon", city: "Kochi", ini: "AM", title: "Free Coffee Machine on 3rd Floor", topic: "Workplace", src: "Link", score: 9, noscore: true, attention: "admin", status: "Needs Attention", problem: "Staff on the 3rd floor have no coffee machine.", solution: "Install a free coffee machine on the 3rd floor.", note: "Workplace perks fall outside AI technical scoring. This needs an Admin / HR decision on budget." },
+  { id: "IDEA-007", who: "Divya Sundaram", city: "Chennai", ini: "DS", title: "Hide Customer Personal Data in Test Copies", topic: "Data & Security", src: "Chat", score: 84, status: "Ready for Review", problem: "Production customer data (emails, phones, PAN, Aadhaar) is copied into QA test environments unmasked.", solution: "Automatically find the private columns in every test copy and replace their values with realistic fake data before QA gets access." },
+  { id: "IDEA-008", who: "Nikhil Joshi", city: "Hyderabad", ini: "NJ", title: "AI Unit Tests for Old Code", topic: "Environments", src: "Chat", score: 34, attention: "clarify", status: "Needs Attention", problem: "Input was only \"App Idea\": no user, no target and no success measure.", solution: "Not stated.", note: "The input is too vague for autonomous scoring. A person needs to clarify the spec." },
+].map((x, i) => ({ ...x, t: i }));
+const FID = "IDEA-FUSION-01", FTITLE = "Unified Test Server Booking & Auto-Lock", FSCORE = 86, SHARED = ["Staging server", "Booking slots", "Environment lock", "Idle teardown"];
+const FPROBLEM = "QA and Dev squads overwrite each other's test branches while idle staging servers burn cloud budget overnight.";
+const FSOLUTION = "Unified Slack/Teams 2-hour booking bot integrated with CI/CD deployment locks and automated nightly container teardown.";
+const RQ8 = [["Who will use the generated tests?", ["QA engineers", "Developers", "Both teams"]], ["Which legacy code comes first?", ["Billing service", "Release gate", "Reporting jobs"]], ["What counts as success?", ["Coverage 12% to 60%", "Fewer regression defects", "Faster code reviews"]]];
+const RQG = [["Who will use this?", ["Engineers", "Business teams", "Customers"]], ["Which team or system comes first?", ["QA and staging", "Finance and billing", "Data and databases"]], ["What counts as success?", ["Hours saved each month", "Fewer incidents", "Lower cost"]]];
+const DECISIONS = ["Approve budget", "Decline request", "Route to Facilities"];
+const DEFAULT_PROJECT = { id: "p1", name: "InnovateX 2026", obj: "Collect, merge and rank engineering and operations ideas for the InnovateX 2026 sprint.", slug: "innovatex", link: "raba7.adtechcorp.io/innovatex", email: "ideas@adtechcorp.io" };
 const slugOf = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "project";
 const INCOMING = [
-  { via: "Email Sync", who: "Sanjay Iyer", city: "Coimbatore", ini: "SI", subject: "Idea: book a test server from Slack", text: "A booking system for test servers with an auto-lock in Slack, so QA can book a staging server and nobody else deploys over it" },
-  { via: "Intake Link", who: "Lakshmi Pillai", city: "Chennai", ini: "LP", subject: "Submitted through the intake link", text: "Weekly security patch status report for all staging servers, sent to the platform team to reduce audit risk" },
-  { via: "Email Sync", who: "Imran Sheikh", city: "Pune", ini: "IS", subject: "Idea: release notes", text: "Auto-generate release notes from merged pull requests to save hours for the release team every sprint" },
+  { via: "Email", who: "Sanjay Iyer", city: "Coimbatore", ini: "SI", subject: "Slack alert for staging server downtime", text: "Slack alert for staging server downtime", score: 61, keep: "Slack alert when a staging server goes down", desc: "Post a Slack alert the moment a staging server goes down, so QA does not lose a test run." },
+  { via: "Email", who: "Lakshmi Pillai", city: "Chennai", ini: "LP", subject: "Weekly patch report", text: "Weekly security patch status report for every server, sent to the platform team to reduce audit risk" },
+  { via: "Email", who: "Imran Sheikh", city: "Pune", ini: "IS", subject: "Release notes", text: "Auto-generate release notes from merged pull requests to save hours for the release team every sprint" },
 ];
-const SRC_TONE = { "Email Sync": "mail", "Intake Link": "link", "Batch File": "doc", "RABA 7 Chat": "chat" };
-const srcOf = (via) => (/^Email/.test(via) ? "Email Sync" : /^Intake/.test(via) ? "Intake Link" : /^File/.test(via) ? "Batch File" : "RABA 7 Chat");
-
+const MEETING = [
+  ["Karthik Reddy", "Nightly regression fails on staging and nobody sees it until stand-up."],
+  ["Meera Krishnan", "A short summary in Teams each morning would save the first hour of the day."],
+  ["Karthik Reddy", "Group the failures by owner, link the failing test and flag repeat failures."],
+  ["Priya Deshmukh", "Agreed. Can RABA 7 log that as an idea?"],
+];
+const MEETING_IDEA = { text: "Morning Teams digest of failed nightly regression runs, grouped by owner, to save the first hour of every day", who: "Karthik Reddy", city: "Hyderabad", ini: "KR", score: 68 };
+const LIB = [
+  { id: "adtech-pii-masker", kind: "Code module", title: "adtech-pii-masker", desc: "Finds private columns in a database copy and swaps the values for realistic fake data.", tags: ["pii", "masking", "test data"], rel: ["IDEA-007"] },
+  { id: "erplens-sync", kind: "Code module", title: "erplens-sync", desc: "Scheduled sync between ERP leave records and billing calendars.", tags: ["erp", "leave", "billing"], rel: ["IDEA-005"] },
+  { id: "adtech-migration-linter", kind: "Code module", title: "adtech-migration-linter", desc: "Static checks for risky SQL migrations: table locks, drops, missing indexes.", tags: ["sql", "migration"], rel: ["IDEA-004"] },
+  { id: "JIRA-DB-412", kind: "Jira ticket", title: "JIRA-DB-412", desc: "Production hotfix after an unreviewed schema migration locked a large table.", tags: ["database", "hotfix"], rel: ["IDEA-004"] },
+  { id: "SEC-AUDIT-109", kind: "Jira ticket", title: "SEC-AUDIT-109", desc: "Audit finding: unmasked customer data found in a QA snapshot.", tags: ["audit", "pii"], rel: ["IDEA-007"] },
+  { id: "OPS-884", kind: "Jira ticket", title: "OPS-884", desc: "Staging server overwritten during release week; two teams lost a day of testing.", tags: ["staging", "release"], rel: ["IDEA-001", "IDEA-002", "IDEA-003"] },
+  { id: "Project Meridian", kind: "Client project", title: "Project Meridian", desc: "Retail ERP migration. Reusable lesson: lock test environments before cut-over rehearsals.", tags: ["erp", "migration", "staging"], rel: ["IDEA-001", "IDEA-003"] },
+  { id: "Project Harbor", kind: "Client project", title: "Project Harbor", desc: "Logistics booking portal. Slot-booking patterns that map to server booking.", tags: ["booking", "calendar"], rel: ["IDEA-002"] },
+  { id: "Project Lumen", kind: "Client project", title: "Project Lumen", desc: "Payroll and leave sync for a services client; feeds the billing calendar.", tags: ["payroll", "leave", "billing"], rel: ["IDEA-005"] },
+];
+const SRC_ICON = { File: "doc", Email: "mail", Link: "link", Chat: "chat", Meeting: "meet" };
+const srcOf = (via) => (/^Email/.test(via) ? "Email" : /^Link/.test(via) ? "Link" : /^File/.test(via) ? "File" : /^Meeting/.test(via) ? "Meeting" : "Chat");
+const isHeld = (c) => !c.fusion && !!c.attention && !c.resolved;
 /* ================= Helpers ================= */
 const STOP = new Set("a an the and or of to in on for with by from at as is are be it its this that we you our can will should would could do not so if then than into per via also have has had was were been being".split(" "));
 const toks = (t) => [...new Set(String(t || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)).map((w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w)))];
@@ -87,340 +85,329 @@ const useChanged = (v) => { const [f, setF] = useState(false); const p = useRef(
 const useCount = (to, ms = 600) => { const [v, setV] = useState(to); const from = useRef(to); useEffect(() => { if (typeof to !== "number") { setV(to); return; } const a = from.current, t0 = performance.now(); let raf; const step = (t) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(a + (to - a) * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); else from.current = to; }; raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf); }, [to]); return v; };
 
 /* ================= Small UI ================= */
-const Pill = ({ tone = "slate", children, className = "" }) => <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 h-[24px] text-[11.5px] font-semibold whitespace-nowrap", { orange: "bg-tangerine text-white", tint: "bg-tangerine/12 text-tangerine-hover", ink: "bg-ink text-white", slate: "bg-ink/[.07] text-slate2", line: "border border-ink/15 text-slate2 bg-white/60" }[tone], className)}>{children}</span>;
+const Pill = ({ tone = "slate", children, className = "" }) => <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 h-[24px] text-[11.5px] font-semibold whitespace-nowrap", { orange: "bg-tangerine text-white", tint: "bg-tangerine/12 text-tangerine-hover", ink: "bg-ink text-white", slate: "bg-ink/[.07] text-slate2", amber: "bg-[#FEF3C7] text-[#B45309]", amber: "bg-[#FEF3C7] text-[#B45309]", line: "border border-ink/15 text-slate2 bg-white/60" }[tone], className)}>{children}</span>;
 const Avatar = ({ ini, size = 30, dark }) => <span className={cx("inline-grid place-items-center rounded-full font-semibold shrink-0 border-2 border-white", dark ? "bg-ink text-white" : "bg-gradient-to-br from-[#FFD9C4] to-[#FFB48C] text-ink")} style={{ width: size, height: size, fontSize: size * 0.36 }}>{ini}</span>;
 function Tip({ label, children }) { return <span className="relative group inline-flex">{children}<span role="tooltip" className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-ink text-white text-[12px] font-medium px-2.5 py-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition z-50 shadow-lg">{label}</span></span>; }
 function Toast({ t }) { return t ? <div className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[80] pop" role="status"><div className="rounded-full bg-ink text-white text-[13px] font-medium px-5 py-3 shadow-2xl flex items-center gap-2.5"><Icon n="check" s={16} c="#F26522" />{t}</div></div> : null; }
 
-function CopyRow({ label, value, icon }) {
-  const [ok, setOk] = useState(false);
-  const copy = async () => { try { await navigator.clipboard.writeText(value); } catch (e) { const a = document.createElement("textarea"); a.value = value; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e2) {} a.remove(); } setOk(true); setTimeout(() => setOk(false), 1600); };
-  return <div><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver mb-1.5">{label}</div>
-    <div className="flex items-center gap-2 rounded-[16px] tile pl-3.5 pr-2 py-2"><span className="text-slate2 shrink-0"><Icon n={icon} s={16} /></span><span className="flex-1 min-w-0 font-mono text-[12.5px] sm:text-[13px] truncate" title={value}>{value}</span>
-      <button onClick={copy} aria-label={"Copy " + label} className={cx("h-9 px-3.5 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition", ok ? "bg-ink text-white" : "bg-tangerine text-white hover:bg-tangerine-hover")}><Icon n={ok ? "check" : "copy"} s={14} c="#fff" />{ok ? "Copied" : "Copy"}</button></div></div>;
+
+/* ================= Shared: Sample Prototype simulator (used by Page 1 and Page 2) ================= */
+Object.assign(IC, { lock: "M6 11h12v9H6zM8 11V8a4 4 0 018 0v3", users: "M9 11a3 3 0 100-6 3 3 0 000 6zM3 19a6 6 0 0112 0M16 6a3 3 0 010 6M18 19a5 5 0 00-3-4.5", play: "M7 5l12 7-12 7z", server: "M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01", trend: "M4 17l5-5 4 3 7-8M15 7h5v5", ext: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", clock: "M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2", warn: "M12 4l9 16H3zM12 10v4M12 17v.01", target: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z" });
+const PROTO = {
+  "IDEA-FUSION-01": { title: "Staging Lock & CI/CD Guard Simulator", sub: "Book a test server, try a deploy, and watch the guard step in.", kind: "lock" },
+  "IDEA-007": { title: "PII Masking Previewer", sub: "See private customer data swapped for safe fake data before it reaches QA.", kind: "mask" },
+  "IDEA-004": { title: "Risky Migration Checker", sub: "Paste-free demo: pick a database change and see what the linter flags.", kind: "sql" },
+};
+const protoFor = (id) => PROTO[id] || PROTO["IDEA-FUSION-01"];
+
+function LockSim({ me }) {
+  const first = (me || "You").split(" ")[0];
+  const [srv, setSrv] = useState([{ n: "stg-qa-01", by: null, left: 0, idle: false }, { n: "stg-qa-02", by: "Dev Squad", left: 95, idle: false }, { n: "stg-qa-03", by: null, left: 0, idle: true }]);
+  const [log, setLog] = useState([["info", "Ready. 3 test servers. stg-qa-02 is already booked by Dev Squad."]]);
+  const add = (k, t) => setLog((l) => [[k, t], ...l].slice(0, 7));
+  const set = (n, f) => setSrv((s) => s.map((x) => (x.n === n ? { ...x, ...f } : x)));
+  const book = (n) => { set(n, { by: first, left: 120, idle: false }); add("ok", n + " booked by " + first + " for 2 hours. Calendar lock created on Teams and Slack."); };
+  const deploy = (x) => { if (x.by && x.by !== first) add("bad", "CI/CD guard blocked the deploy: " + x.n + " is locked by " + x.by + " for " + x.left + " more minutes."); else if (!x.by) add("warn", "No booking found for " + x.n + ". Book it first, then deploy."); else add("ok", "Deploy to " + x.n + " allowed. Lock holder is " + first + "."); };
+  const lose = (x) => { set(x.n, { by: null, left: 0 }); add("warn", "Heartbeat lost for 30 minutes on " + x.n + ". Lock released automatically so nobody is stuck."); };
+  const teardown = () => { const idle = srv.filter((x) => x.idle && !x.by); if (!idle.length) { add("info", "Nothing idle to stop right now."); return; } setSrv((s) => s.map((x) => (x.idle && !x.by ? { ...x, idle: false } : x))); add("ok", "Nightly teardown stopped " + idle.length + " idle container set" + (idle.length > 1 ? "s" : "") + " (" + idle.map((x) => x.n).join(", ") + "). Cloud spend drops."); };
+  const tone = { ok: "text-[#047857]", bad: "text-[#B91C1C]", warn: "text-[#B45309]", info: "text-slate2" };
+  return (<div className="space-y-3">
+    <div className="grid sm:grid-cols-3 gap-2.5">{srv.map((x) => <div key={x.n} className={cx("rounded-[18px] border p-3.5 bg-white", x.by ? "border-tangerine/40" : "border-ink/10")}>
+      <div className="flex items-center gap-2"><Icon n="server" s={16} c={x.by ? "#F26522" : "#6B7280"} /><span className="font-mono text-[12.5px] font-semibold flex-1">{x.n}</span><span className={cx("h-2.5 w-2.5 rounded-full", x.by ? "bg-tangerine" : "bg-[#10B981]")} /></div>
+      <div className="text-[12px] text-slate2 mt-1.5 min-h-[34px] leading-snug">{x.by ? <><b className="text-ink">Locked by {x.by}</b><br />{x.left} min left</> : x.idle ? "Free, but containers are idle" : "Free"}</div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {!x.by && <button onClick={() => book(x.n)} className="h-8 px-3 rounded-full bg-tangerine text-white text-[12px] font-semibold hover:bg-tangerine-hover">Book 2h</button>}
+        <button onClick={() => deploy(x)} className="h-8 px-3 rounded-full border border-ink/15 text-[12px] font-semibold hover:border-tangerine bg-white">Deploy</button>
+        {x.by === first && <button onClick={() => lose(x)} className="h-8 px-3 rounded-full border border-ink/15 text-[12px] font-semibold hover:border-tangerine bg-white">Lose heartbeat</button>}
+      </div></div>)}</div>
+    <button onClick={teardown} className="h-9 px-4 rounded-full bg-ink text-white text-[12.5px] font-semibold hover:bg-ink/85 inline-flex items-center gap-1.5"><Icon n="clock" s={14} c="#F26522" />Run nightly teardown</button>
+    <div className="rounded-[16px] bg-ink/[.04] p-3 space-y-1.5 min-h-[96px]" aria-live="polite">{log.map(([k, t], i) => <div key={i} className={cx("text-[12.5px] leading-snug", tone[k])}>{t}</div>)}</div>
+  </div>);
 }
-function ProjectModal({ proj, onCreate, onClose }) {
-  const [name, setName] = useState(""); const view = !!proj;
+function MaskSim() {
+  const [on, setOn] = useState(false);
+  const rows = [["Neha Rao", "neha.rao@example.com", "98450 12345", "ABCDE1234F", "2345 6789 1234"], ["Imran Sheikh", "imran.s@example.com", "99001 22334", "PQRST5678K", "4567 8901 2345"], ["Lakshmi Iyer", "lakshmi.i@example.com", "98860 55667", "LMNOP9012Q", "6789 0123 4567"]];
+  const fake = (i) => ["Asha Verma", "user" + (4821 + i) + "@test.example", "90000 4" + (821 + i), "XXXXX0000X", "XXXX XXXX " + (4821 + i)];
+  const heads = ["Name", "Email", "Phone", "PAN", "Aadhaar"];
+  return (<div className="space-y-3">
+    <div className="flex items-center gap-3 flex-wrap"><button role="switch" aria-checked={on} onClick={() => setOn(!on)} className={cx("h-10 pl-4 pr-1.5 rounded-full border text-[13px] font-semibold inline-flex items-center gap-3 transition", on ? "bg-ink text-white border-ink" : "bg-white border-ink/15 hover:border-tangerine")}>Mask private data<span className={cx("h-7 min-w-[50px] px-2.5 rounded-full grid place-items-center text-[11px] font-bold", on ? "bg-tangerine text-white" : "bg-ink/[.08] text-slate2")}>{on ? "ON" : "OFF"}</span></button><span className="text-[12.5px] text-slate2">{on ? "15 of 15 private values replaced. Row shapes are kept so tests still run." : "5 private columns found in this copy. Sample data only."}</span></div>
+    <div className="overflow-x-auto rounded-[16px] border border-ink/10 bg-white"><table className="w-full text-[12.5px] min-w-[560px]"><thead><tr className="text-left text-silver text-[10.5px] uppercase tracking-[.08em]">{heads.map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-t border-ink/[.06]">{(on ? fake(i) : r).map((v, j) => <td key={j} className={cx("px-3 py-2 font-mono whitespace-nowrap", on ? "text-[#047857]" : "text-ink")}>{v}</td>)}</tr>)}</tbody></table></div>
+  </div>);
+}
+function SqlSim() {
+  const Q = [
+    { sql: "ALTER TABLE orders ADD COLUMN note TEXT;", risk: "Low", f: ["Adds a nullable column. Safe to run online.", "Suggestion: none."] },
+    { sql: "ALTER TABLE invoices ALTER COLUMN amount TYPE NUMERIC(12,2);", risk: "High", f: ["Rewrites the whole table and holds a lock while it runs.", "Invoices is a large table, so billing would stall.", "Suggestion: add a new column, copy in batches, then switch."] },
+    { sql: "DROP TABLE customer_notes;", risk: "High", f: ["Permanent data loss with no backup step in the change.", "Two services still read this table (found in code search).", "Suggestion: rename first, drop after 30 days."] },
+  ];
+  const [i, setI] = useState(1); const [done, setDone] = useState(false); const q = Q[i];
+  return (<div className="space-y-3">
+    <div className="space-y-1.5" role="radiogroup" aria-label="Database change">{Q.map((x, k) => <button key={k} role="radio" aria-checked={i === k} onClick={() => { setI(k); setDone(false); }} className={cx("w-full text-left rounded-[14px] border px-3.5 py-2.5 font-mono text-[12px] transition", i === k ? "border-tangerine bg-tangerine/[.06]" : "border-ink/10 bg-white hover:border-ink/30")}>{x.sql}</button>)}</div>
+    <button onClick={() => setDone(true)} className="h-10 px-5 rounded-full bg-tangerine text-white text-[13px] font-semibold hover:bg-tangerine-hover">Scan this change</button>
+    {done && <div className={cx("rounded-[16px] border p-3.5 pop", q.risk === "High" ? "border-[#EF4444]/35 bg-[#FEF2F2]" : "border-[#10B981]/35 bg-[#ECFDF5]")}><div className="text-[13px] font-semibold">Risk: {q.risk}</div><ul className="mt-1.5 space-y-1">{q.f.map((t, k) => <li key={k} className="text-[12.5px] leading-snug text-slate2">• {t}</li>)}</ul></div>}
+  </div>);
+}
+function Prototype({ ideaId, me, onClose }) {
+  const p = protoFor(ideaId);
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
-  const slug = view ? proj.slug : slugOf(name || "new project"); const mail = view ? proj.mail : slug.replace(/-/g, "");
-  const link = "raba7.adtechcorp.io/in/" + slug, email = mail + "@ideas.adtechcorp.io";
-  return (
-    <div className="fixed inset-0 z-[75] bg-ink/30 grid place-items-end sm:place-items-center p-0 sm:p-4" onClick={onClose}>
-      <div className="w-full sm:max-w-[520px] bg-[#FBFBFA] rounded-t-[28px] sm:rounded-[28px] shadow-2xl p-5 sm:p-6 pop max-h-[92vh] overflow-y-auto" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={view ? "Project intake details" : "New project"}>
-        <div className="flex items-start gap-3"><div className="flex-1"><h2 className="text-[18px] font-semibold tracking-tight">{view ? "Intake for this project" : "New project"}</h2><p className="text-[12.5px] text-slate2 mt-0.5 leading-snug">{view ? proj.name : "Name the project and RABA 7 creates a shareable intake link and a dedicated email address."}</p></div><button onClick={onClose} aria-label="Close" className="h-8 w-8 rounded-full hover:bg-ink/[.06] grid place-items-center"><Icon n="x" s={16} /></button></div>
-        {!view && <div className="mt-4"><label className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver" htmlFor="pn">Project title</label><input id="pn" autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && name.trim()) onCreate(name.trim()); }} placeholder="For example: Q1 Platform Reliability Sprint" className="mt-1.5 w-full h-12 rounded-[16px] border border-ink/15 bg-white px-4 text-[14.5px] outline-none focus:border-tangerine" /></div>}
-        <div className="mt-4 space-y-3.5"><CopyRow label="Shareable intake link" value={link} icon="link" /><CopyRow label="Dedicated intake email" value={email} icon="mail" /></div>
-        <p className="mt-3 text-[11.5px] text-silver leading-snug">Anyone you share these with can send ideas. Each one is checked for duplicates and ranked here. Demo addresses; no real mailbox is created.</p>
-        {!view && <button onClick={() => name.trim() && onCreate(name.trim())} disabled={!name.trim()} className="mt-4 w-full h-12 rounded-full bg-tangerine text-white text-[14px] font-semibold hover:bg-tangerine-hover disabled:opacity-40">Create project</button>}
-      </div>
-    </div>
-  );
+  return (<div className="fixed inset-0 z-[90] grid place-items-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={p.title}>
+    <div className="absolute inset-0 bg-ink/45 backdrop-blur-sm" onClick={onClose} />
+    <div className="relative w-full max-w-[720px] max-h-[92vh] overflow-y-auto rounded-[28px] glass-strong shadow-2xl pop p-5 sm:p-6">
+      <div className="flex items-start gap-3"><span className="h-11 w-11 rounded-xl bg-tangerine grid place-items-center shrink-0"><Icon n="play" s={18} c="#fff" /></span><div className="flex-1 min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="font-mono text-[11px] text-silver">{ideaId}</span><Pill tone="tint">Sample prototype</Pill></div><h2 className="text-[19px] font-semibold leading-snug mt-0.5">{p.title}</h2><p className="text-[13px] text-slate2 mt-0.5">{p.sub}</p></div><button onClick={onClose} aria-label="Close prototype" className="h-9 w-9 rounded-full hover:bg-ink/[.07] grid place-items-center"><Icon n="x" s={16} /></button></div>
+      <div className="mt-4">{p.kind === "lock" ? <LockSim me={me} /> : p.kind === "mask" ? <MaskSim /> : <SqlSim />}</div>
+      <p className="mt-4 text-[11px] text-silver leading-snug">Demo with sample data. Nothing is deployed or changed. AI-generated by RABA 7; verify before building.</p>
+    </div></div>);
 }
 
-/* ================= Why popover ================= */
-function WhyPop({ c, anchor, onClose }) {
-  const ref = useRef(null); const [pos, setPos] = useState(null);
-  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
-  useEffect(() => { if (!anchor) return; const r = anchor.getBoundingClientRect(), W = 380, H = 520; const vw = innerWidth, vh = innerHeight; if (vw < 640) { setPos(null); return; } let left = Math.min(vw - W - 16, Math.max(16, r.left - W + r.width)); let top = r.bottom + 10; if (top + H > vh - 16) top = Math.max(16, r.top - H - 10); setPos({ left, top }); }, [anchor]);
-  const live = c.rescue && !c.rescued; const brains = c.rescued && c.brainsAfter ? c.brainsAfter : c.brains; const brief = c.rescued && c.briefAfter ? c.briefAfter : c.brief;
-  const names = { groq: ["Groq", "overlap and memory"], gemini: ["Gemini", "market and future"], claude: ["Claude", "architecture"] };
-  const avg = Math.round(Object.values(brains).reduce((a, b) => a + b[0], 0) / 3);
+/* ================= Page 2 · Executive review ================= */
+const WTS = [["Policy Alignment", 0.3], ["Business Impact", 0.3], ["Technical Feasibility", 0.25], ["3-Year Longevity", 0.15]];
+const FWTS = [["Market durability", 0.35], ["Tool independence", 0.25], ["Scalability", 0.25], ["Upkeep effort", 0.15]];
+const MSN = ["Policy & Lock", "Code Reuse & Refactor", "QA & Override Test", "Release"];
+const ROST = {
+  "Karthik Reddy": { role: "Lead DevOps", ini: "KR", av: "Available now", m: { F: 94, 7: 70, 4: 85 } },
+  "Meera Krishnan": { role: "Full-Stack Dev", ini: "MK", av: "From Monday", m: { F: 89, 7: 76, 4: 71 } },
+  "Rohan Kulkarni": { role: "QA Automation", ini: "RK", av: "Available now", m: { F: 91, 7: 82, 4: 79 } },
+  "Kavya Iyer": { role: "UI/UX Designer", ini: "KI", av: "60% free", m: { F: 84, 7: 58, 4: 40 } },
+  "Siddharth Verma": { role: "Database Reliability", ini: "SV", av: "Available now", m: { F: 62, 7: 88, 4: 96 } },
+  "Divya Sundaram": { role: "Data Privacy Engineer", ini: "DS", av: "From Monday", m: { F: 48, 7: 95, 4: 74 } },
+  "Priya Deshmukh": { role: "Finance Systems Analyst", ini: "PD", av: "50% free", m: { F: 41, 7: 52, 4: 66 } },
+};
+const MK = (id) => (id === "IDEA-FUSION-01" ? "F" : id.replace("IDEA-00", ""));
+const EX = {
+  "IDEA-FUSION-01": {
+    short: "Unified Test Server Booking & Auto-Lock", title: "Unified Test Server Booking & Auto-Lock", topic: "Environments", lineage: "Fused from 3 Ideas (001+002+003)", by: "Co-authors: Rohan Kulkarni, Meera Krishnan, Karthik Reddy", src: "Merged on Page 1",
+    v0: [80, 92, 88, 84], v1: [94, 92, 92, 94], f0: [8.6, 8, 8.4, 8.4], f1: [9.6, 9.2, 9.4, 9.4],
+    why: [["Mostly follows POL-ENV-02. Two gaps: no admin override (POL-ACC-04) and no idle shutdown (POL-FIN-01).", "Both gaps are closed by the break-glass override and the 30-minute heartbeat timeout."], ["Ends the staging collisions that cost QA about a day per release; saves 5 hrs/wk of QA time.", "Same impact. Fewer stuck locks means fewer escalations."], ["Builds on adtech-slack-lock-v2 and ci-cd-guard-hook, so most code already exists.", "Heartbeat and calendar sync are small additions to the same code."], ["Slack and Teams both stay in the plan; booking bots have been stable for years.", "Calendar sync removes dependence on one chat tool."]],
+    models: [["Groq", "Overlap & Speed", "3 ideas say the same thing. Merged result is faster to build than three tools."], ["Gemini", "3-Yr Market Longevity", "Environment booking is a lasting need as teams and servers grow."], ["Claude", "Policy & Risk Check", "Aligned with POL-ENV-02. Flags 2 policy gaps and 2 medium risks."]],
+    aligned: [["POL-ENV-02", "Test Environment Governance"], ["POL-AI-01", "AI Transparency"], ["POL-SEC-01", "Data Handling"]],
+    gaps: [["POL-ACC-04", "Access Control", "Needs break-glass admin override"], ["POL-FIN-01", "Cloud Cost", "Needs nightly idle shutdown rule"]],
+    risks: [["A crashed job can leave a server locked", "Medium", "Admin frees it by hand", "30-minute heartbeat timeout frees it automatically"], ["Admins cannot free a lock in an emergency", "Medium", "No override path", "Break-glass override, logged and approved (POL-ACC-04)"]],
+    imp: [["Add a 30-minute heartbeat timeout", "A lock with no sign of life for 30 minutes is released, so servers never stay stuck. Also stops idle spend (POL-FIN-01)."], ["Enforce the POL-ACC-04 break-glass override", "A named admin can free any lock in an emergency. Every use is logged."], ["Sync Slack and MS Teams booking calendars", "One booking shows in both tools, so nobody double-books."]],
+    db: { ds: ["ADTECH Glass UI Kit v2", "Reusable modal and status components"], code: ["adtech-slack-lock-v2", "ci-cd-guard-hook"], refs: [["OPS-884", "Jira ticket", "Staging overwritten in release week; two teams lost a day of testing."], ["JIRA-DB-412", "Jira ticket", "Hotfix after a locked table; shows why locks need an owner and timeout."], ["Q3 DevOps MS Teams Sync", "Past meeting", "DevOps agreed booking needs a calendar view and an emergency override."]] },
+    live: [88, "Possible add-on to ERPLens Core", "Extend Existing System"], vendor: [76, "Approved CloudOps Partner (POL-VEN-02)"],
+    base: 4.5, scratch: 10, ends: [1, 3, 4, 4.5], need: 4, pod: ["Karthik Reddy", "Meera Krishnan", "Rohan Kulkarni", "Kavya Iyer"],
+    plan: [25, 5], real: [27, 5.5], bundle: "OPS-884", proto: "Staging Lock & CI/CD Guard Simulator",
+  },
+  "IDEA-007": {
+    short: "Hide Customer Personal Data", title: "Hide Customer Personal Data in Test Copies", topic: "Data & Security", lineage: "Submitted via RABA 7 Chat", by: "Divya Sundaram, Chennai", src: "RABA 7 Chat",
+    v0: [78, 90, 86, 82], v1: [92, 90, 90, 92], f0: [8, 7.6, 8, 7.8], f1: [9, 8.6, 9, 8.8],
+    why: [["Fits POL-SEC-01. Two gaps: masked copies have no expiry, and the lookup table has no access rule.", "Expiry and the access rule close both gaps."], ["Audit SEC-AUDIT-109 already found unmasked data in a QA snapshot. This removes that exposure.", "Same impact, lower audit risk."], ["adtech-pii-masker already finds private columns and swaps values.", "Expiry job and access rule are small additions."], ["Privacy rules keep tightening; masking stays useful for years.", "A policy-driven rule list adapts to new laws."]],
+    models: [["Groq", "Overlap & Speed", "No overlap with other ideas. Existing masker makes this fast."], ["Gemini", "3-Yr Market Longevity", "Data privacy rules are growing, so demand will too."], ["Claude", "Policy & Risk Check", "Aligned with data policy. Flags 2 gaps and 2 medium risks."]],
+    aligned: [["POL-SEC-01", "Data Handling"], ["POL-AI-01", "AI Transparency"], ["POL-ENV-02", "Test Environment Governance"]],
+    gaps: [["POL-DAT-05", "Data Retention", "Masked copies need a 30-day expiry"], ["POL-ACC-04", "Access Control", "Mapping table needs a privacy-officer-only rule"]],
+    risks: [["A new private column is missed", "Medium", "Manual column review", "Scan runs on every refresh and flags new columns"], ["Masked data is linked back to a person", "Medium", "Mapping table open to engineers", "Mapping table limited to privacy officers (POL-ACC-04)"]],
+    imp: [["Expire every masked copy after 30 days", "Old copies are deleted on schedule, in line with POL-DAT-05."], ["Limit the mapping table to privacy officers", "Only named privacy officers can read it. Every read is logged."], ["Scan for new private columns on every refresh", "New columns are flagged before they reach QA."]],
+    db: { ds: ["ADTECH Glass UI Kit v2", "Reusable status and review components"], code: ["adtech-pii-masker", "adtech-column-scanner"], refs: [["SEC-AUDIT-109", "Jira ticket", "Unmasked customer data found in a QA snapshot."], ["JIRA-DB-412", "Jira ticket", "Hotfix after an unreviewed data change."], ["Q2 Privacy Review (MS Teams)", "Past meeting", "Legal asked for masking on every non-production copy."]] },
+    live: [81, "Possible add-on to ERPLens Core", "Extend Existing System"], vendor: [64, "Approved Data Privacy Partner (POL-VEN-03)"],
+    base: 3.5, scratch: 8, ends: [1, 2, 3, 3.5], need: 4, pod: ["Divya Sundaram", "Siddharth Verma", "Rohan Kulkarni", "Meera Krishnan"],
+    plan: [0, 6], real: [0, 6.5], bundle: "SEC-AUDIT-109", proto: "PII Masking Previewer",
+  },
+  "IDEA-004": {
+    short: "Catch Risky DB Changes", title: "Catch Risky Database Changes Before Deploy", topic: "Data & Security", lineage: "Submitted via Batch File", by: "Siddharth Verma, Bengaluru", src: "Batch File",
+    v0: [74, 80, 76, 72], v1: [88, 80, 84, 84], f0: [7.8, 7.2, 7.8, 7.6], f1: [8.8, 8.2, 8.8, 8.6],
+    why: [["Fits change-management rules except high-risk changes have no sign-off step (POL-CHG-03).", "A sign-off step is added for high-risk changes."], ["JIRA-DB-412 shows one bad change can stall billing. This catches that earlier.", "Same impact, plus fewer false alarms."], ["adtech-migration-linter already covers lock and drop checks.", "Sign-off and tuning are small additions."], ["Database change tools age slowly, but new engines need new rules.", "A rule pack per engine keeps it current."]],
+    models: [["Groq", "Overlap & Speed", "No overlap. Linter exists, so first version is quick."], ["Gemini", "3-Yr Market Longevity", "Database change safety stays a core need."], ["Claude", "Policy & Risk Check", "Flags a missing sign-off and a risk of false alarms."]],
+    aligned: [["POL-ENV-02", "Test Environment Governance"], ["POL-AI-01", "AI Transparency"], ["POL-SEC-01", "Data Handling"]],
+    gaps: [["POL-CHG-03", "Change Management", "High-risk changes need a named sign-off"], ["POL-ACC-04", "Access Control", "Override of a block needs admin approval"]],
+    risks: [["Too many false alarms make people ignore it", "Medium", "One rule set for every table", "Rules tuned per table size, reviewed monthly"], ["Engineers bypass a block under deadline", "Medium", "Anyone can override", "Override needs admin approval and is logged"]],
+    imp: [["Add a sign-off step for high-risk changes", "A named reviewer approves any change rated High (POL-CHG-03)."], ["Require admin approval to override a block", "Overrides are rare, approved and logged (POL-ACC-04)."], ["Tune rules by table size", "Large tables get stricter checks, small ones stay quiet."]],
+    db: { ds: ["ADTECH Glass UI Kit v2", "Reusable review and status components"], code: ["adtech-migration-linter", "ci-cd-guard-hook"], refs: [["JIRA-DB-412", "Jira ticket", "Hotfix after an unreviewed schema change locked a large table."], ["OPS-884", "Jira ticket", "Release-week incident; shows value of earlier checks."], ["Q3 DevOps MS Teams Sync", "Past meeting", "Team asked for database checks inside the deploy pipeline."]] },
+    live: [79, "Possible add-on to ERPLens Core", "Extend Existing System"], vendor: [72, "Approved CloudOps Partner (POL-VEN-02)"],
+    base: 3, scratch: 7, ends: [1, 2, 2.5, 3], need: 4, pod: ["Siddharth Verma", "Karthik Reddy", "Rohan Kulkarni", "Divya Sundaram"],
+    plan: [0, 4], real: [0, 4.5], bundle: "JIRA-DB-412", proto: "Risky Migration Checker",
+  },
+};
+const IDS = Object.keys(EX);
+const SKEY = "raba7.exec", RKEY = "raba7.role";
+const readS = () => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } };
+const fmtW = (x) => String(+(Math.round(x * 4) / 4).toFixed(2));
+const fmt1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+const sumW = (W, v) => W.reduce((a, [, w], i) => a + w * v[i], 0);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+function K2({ icon, label, value, sub, tone, onClick, flash, hint }) {
+  return (<button onClick={onClick} title={hint} className={cx("text-left rounded-[18px] bg-white/85 border border-white px-3.5 py-2.5 min-w-[172px] flex-1 transition hover:border-tangerine/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tangerine/50", flash && "kpi-flash")}>
+    <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[.08em] text-slate2"><Icon n={icon} s={13} />{label}</div>
+    <div className="dot-font text-[26px] sm:text-[28px] leading-none mt-1.5 whitespace-nowrap">{value}</div>
+    <div className={cx("text-[11.5px] mt-1 leading-snug", tone === "green" ? "text-[#047857]" : tone === "amber" ? "text-[#B45309]" : "text-slate2")}>{sub}</div></button>);
+}
+const Sec = ({ n, title, sub, children, id }) => <section id={id} className="rounded-[26px] glass p-4 sm:p-6 md:scroll-mt-[260px]" aria-label={title}><div className="flex items-start gap-3 mb-4"><span className="h-8 w-8 rounded-full bg-ink text-white text-[13px] font-semibold grid place-items-center shrink-0">{n}</span><div><h2 className="text-[17px] sm:text-[19px] font-semibold leading-tight">{title}</h2>{sub && <p className="text-[12.5px] text-slate2 mt-0.5">{sub}</p>}</div></div>{children}</section>;
+const Cap = ({ children }) => <div className="text-[10.5px] font-semibold uppercase tracking-[.08em] text-silver mb-2">{children}</div>;
+
+function ScoreSheet({ e, kind, applied, onClose }) {
+  const idea = kind === "idea"; const W = idea ? WTS : FWTS; const v = idea ? (applied ? e.v1 : e.v0) : (applied ? e.f1 : e.f0); const v0 = idea ? e.v0 : e.f0;
+  const tot = sumW(W, v); const unit = idea ? "/ 100" : "/ 10"; const shown = idea ? Math.round(tot) : fmt1(tot);
+  useEffect(() => { const k = (ev) => ev.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  return (<div className="fixed inset-0 z-[90] flex justify-end" role="dialog" aria-modal="true" aria-label={idea ? "Idea Score breakdown" : "Future-Proof Score breakdown"}>
+    <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} />
+    <div className="relative w-full max-w-[520px] h-full overflow-y-auto glass-strong shadow-2xl p-5 sm:p-6 pop">
+      <div className="flex items-start gap-3"><div className="flex-1"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-tangerine-hover">{idea ? "Idea Score" : "Future-Proof Score"}</div><div className="flex items-baseline gap-2 mt-1"><span className="dot-font text-[44px] leading-none">{shown}</span><span className="text-slate2 text-[14px]">{unit}</span>{applied && <Pill tone="orange">With improvisations</Pill>}</div><p className="text-[12.5px] text-slate2 mt-1.5">{e.short}</p></div><button onClick={onClose} aria-label="Close" className="h-9 w-9 rounded-full hover:bg-ink/[.07] grid place-items-center"><Icon n="x" s={16} /></button></div>
+      <div className="mt-5 space-y-3">{W.map(([name, w], i) => { const vv = v[i]; const pct = idea ? vv : vv * 10; const gain = applied ? vv - v0[i] : 0; return (<div key={name} className="rounded-[18px] bg-white border border-ink/10 p-3.5">
+        <div className="flex items-center gap-2"><span className="text-[13.5px] font-semibold flex-1">{name}</span><Pill tone="slate">{Math.round(w * 100)}%</Pill><span className="dot-font text-[20px] leading-none">{idea ? vv : fmt1(vv)}</span></div>
+        <div className="mt-2 h-2 rounded-full bg-ink/[.07] overflow-hidden"><div className="h-full rounded-full bg-tangerine transition-all duration-500" style={{ width: pct + "%" }} /></div>
+        <div className="mt-1.5 text-[11.5px] text-slate2">Adds {fmt1(w * vv)} {idea ? "points" : "of 10"}{gain > 0 ? <b className="text-[#047857]"> · +{idea ? gain : fmt1(gain)} from improvisations</b> : null}</div>
+        {idea && <p className="mt-1.5 text-[12.5px] leading-snug">{e.why[i][applied ? 1 : 0]}</p>}
+      </div>); })}</div>
+      {!idea && <p className="mt-3 text-[12.5px] text-slate2 leading-snug">Future-proof rating asks one question: will this still be useful and cheap to keep in 3 years?</p>}
+      <div className="mt-4 rounded-[16px] bg-ink text-white px-4 py-3 text-[12.5px] flex items-center justify-between"><span>Weighted total</span><span className="dot-font text-[20px] text-tangerine">{shown} {unit}</span></div>
+      <p className="mt-4 rounded-[14px] bg-[#FFFBEB] border border-[#F59E0B]/25 px-3.5 py-2.5 text-[12px] leading-snug text-[#92400E]"><b>AI Transparency Notice:</b> Scores and rationale are generated by RABA 7 and may contain hallucinations—verify before executive sign-off.</p>
+    </div></div>);
+}
+
+function ExecApp() {
+  const init = readS();
+  const startId = (location.hash || "").replace("#", "");
+  const [role, setRole] = useState(localStorage.getItem(RKEY) || "admin"); const [roleOpen, setRoleOpen] = useState(false);
+  const [id, setId] = useState(EX[startId] ? startId : EX[init.id] ? init.id : "IDEA-FUSION-01"); const [swOpen, setSwOpen] = useState(false);
+  const [per, setPer] = useState(init.per || {});
+  const [sheet, setSheet] = useState(null); const [proto, setProto] = useState(false); const [toast, setToast] = useState(null);
+  const [ref, setRef] = useState(null); const [addOpen, setAddOpen] = useState(false); const [editP, setEditP] = useState(false); const [sentCard, setSentCard] = useState(false);
+  const e = EX[id]; const me = PERSONAS.find((p) => p.id === role); const isAdmin = role === "admin";
+  const st = { applied: false, pod: e.pod, status: "Under Review", comment: "", wk: 0, prompt: null, sent: false, ...(per[id] || {}) };
+  const upd = (o) => setPer((p) => ({ ...p, [id]: { ...st, ...o } }));
+  useEffect(() => { try { localStorage.setItem(SKEY, JSON.stringify({ id, per })); } catch (x) {} }, [id, per]);
+  useEffect(() => { try { localStorage.setItem(RKEY, role); } catch (x) {} }, [role]);
+  useEffect(() => { history.replaceState(null, "", "#" + id); setRef(null); setSheet(null); setSentCard(false); setEditP(false); }, [id]);
+  const say = (t) => { setToast(t); clearTimeout(say.t); say.t = setTimeout(() => setToast(null), 2800); };
+
+  const { applied, pod, status } = st;
+  const score = Math.round(sumW(WTS, applied ? e.v1 : e.v0)); const base0 = Math.round(sumW(WTS, e.v0)); const fut = Math.round(sumW(FWTS, applied ? e.f1 : e.f0) * 10) / 10; const fut0 = Math.round(sumW(FWTS, e.f0) * 10) / 10;
+  const openR = applied ? 0 : e.risks.length; const gapsOpen = applied ? 0 : e.gaps.length;
+  const n = pod.length; const w = n < e.need ? e.base + 0.75 * (e.need - n) : Math.max(e.base - 0.25 * (n - e.need), e.base - 1); const faster = Math.max(0, Math.round(((e.scratch - w) / e.scratch) * 100));
+  const scoreA = useCount(score), futA = useCount(Math.round(fut * 10)) / 10;
+  const fl = [useChanged(score), useChanged(fut), useChanged(openR), useChanged(fmtW(w)), useChanged(n)];
+  const go = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const names = pod; const prompt = st.prompt != null ? st.prompt : "@RABA7 Create MS Teams channel '" + id + "-Pod' and invite " + (names.length ? names.slice(0, -1).join(", ") + (names.length > 1 ? ", and " : "") + names[names.length - 1] : "the pod") + " with the " + fmtW(w) + "-week plan and " + e.bundle + " code bundle.";
+  const decide = (s) => { if (!isAdmin) { say("Only the Admin can record a decision. Switch the account in the header."); return; } if (s === "Approved" && n < 1) { say("Assign at least one pod member before approving."); return; } upd({ status: s, wk: 0, sent: false, prompt: null }); setSentCard(false); say(s === "Approved" ? "Approved. Tracker and Teams kickoff are unlocked." : s === "Needs Revision" ? "Sent back for revision." : "Idea parked."); };
+  const reset = () => { if (!isAdmin) return; upd({ status: "Under Review" }); say("Back to Under Review."); };
+  const addMember = (nm) => { upd({ pod: [...pod, nm] }); setAddOpen(false); say(nm + " added to the pod."); };
+  const rmMember = (nm) => { upd({ pod: pod.filter((x) => x !== nm) }); say(nm + " removed from the pod."); };
+  const send = () => { upd({ sent: true }); setSentCard(true); say("Sent via Microsoft Teams. " + n + " people invited to " + id + "-Pod."); };
+
+  const ms = []; { let s = 0; e.ends.forEach((end, i) => { const sc = end * (w / e.base); ms.push({ name: MSN[i], s, end: sc }); s = sc; }); }
+  const label = (m) => (m.end - m.s <= 1.01 ? "Wk " + fmtW(m.end) : "Wk " + fmtW(m.s + 1) + "–" + fmtW(m.end));
+  const frac = clamp(st.wk / w, 0, 1); const maxWk = Math.ceil(w);
+  const steps = [["Submitted", "done"], ["Under Review", status === "Under Review" ? "now" : "done"], [status === "Under Review" ? "Approved / Needs Revision / Parked" : status, status === "Under Review" ? "next" : status]];
+  const stTone = { Approved: "bg-[#10B981] text-white border-[#10B981]", "Needs Revision": "bg-[#F59E0B] text-white border-[#F59E0B]", Parked: "bg-slate2 text-white border-slate2" };
+  const avail = Object.keys(ROST).filter((x) => !pod.includes(x)).sort((a, b) => ROST[b].m[MK(id)] - ROST[a].m[MK(id)]);
+  const decided = status !== "Under Review";
+
+  const roleBtn = (<div className="relative"><button onClick={() => setRoleOpen(!roleOpen)} aria-haspopup="listbox" aria-expanded={roleOpen} className="h-10 pl-1.5 pr-3 rounded-full bg-white/80 border border-white/90 hover:bg-white flex items-center gap-2"><Avatar ini={me.ini} size={30} dark /><span className="text-left leading-tight hidden md:block"><span className="block text-[12.5px] font-semibold">{me.role}: {me.name}</span><span className="block text-[10.5px] text-slate2">{me.title}, {me.city}</span></span><span className="md:hidden text-[12.5px] font-semibold">{me.role}</span><Icon n="down" s={14} c="#8E8E8A" /></button>
+    {roleOpen && <><div className="fixed inset-0 z-40" onClick={() => setRoleOpen(false)} /><div className="absolute right-0 top-12 w-[300px] rounded-[20px] glass-strong p-1.5 pop z-50 shadow-2xl" role="listbox">{PERSONAS.map((p) => <button key={p.id} role="option" aria-selected={p.id === role} onClick={() => { setRole(p.id); setRoleOpen(false); say("Switched to " + p.name + " (" + p.role + ")."); }} className={cx("w-full flex items-center gap-3 p-2.5 rounded-2xl text-left hover:bg-ink/[.05]", p.id === role && "bg-ink/[.05]")}><Avatar ini={p.ini} size={32} dark /><span className="leading-tight flex-1"><span className="block text-[13px] font-semibold">{p.role}: {p.name}</span><span className="block text-[11px] text-slate2">{p.title}, {p.city}</span></span>{p.id === role && <Icon n="check" s={16} c="#F26522" />}</button>)}</div></>}</div>);
+
   return (
-    <div className="fixed inset-0 z-[70]" onClick={onClose}>
-      <div className={cx("absolute bg-[#FBFBFA] shadow-2xl pop overflow-y-auto", pos ? "w-[380px] max-h-[520px] rounded-[24px]" : "left-0 right-0 bottom-0 max-h-[85vh] rounded-t-[28px]")} style={pos || undefined} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={"Why " + c.score}>
-        <div className="p-5">
-          <div className="flex items-start gap-3"><div className="flex-1 min-w-0"><div className="font-mono text-[11px] text-silver">{c.id}</div><div className="text-[15.5px] font-semibold leading-snug">{c.title}</div></div><button onClick={onClose} aria-label="Close" className="h-8 w-8 rounded-full hover:bg-ink/[.06] grid place-items-center shrink-0"><Icon n="x" s={16} /></button></div>
-          <div className="mt-3 rounded-[18px] bg-ink text-white px-4 py-3 flex items-center gap-4"><span className="dot-font text-[38px] leading-none text-tangerine">{c.score}</span><span className="text-[12.5px] text-white/70 leading-snug">{c.general != null && !live ? <>General score <b className="text-white">{c.general}</b> from three AI models, then <b className="text-white">{c.adj}</b> after ADTECH policy checks.</> : live ? "Held at the Rescue Clinic until the idea is clearer." : <>Average of three AI models: <b className="text-white">{avg}</b>.</>}</span></div>
-          <div className="mt-4"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver mb-1.5">Executive brief</div>
-            <ol className="space-y-1.5 text-[13px] leading-snug">{[["What", brief[0]], ["Why it ranks", brief[1]], ["Watch", brief[2]]].map(([k, v]) => <li key={k}><b>{k}. </b><span className="text-slate2">{v}</span></li>)}</ol></div>
-          <div className="mt-4"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver mb-1.5">Multi-brain council</div>
-            <div className="space-y-2.5">{Object.entries(brains).map(([k, [v, note]]) => <div key={k}><div className="flex justify-between text-[12.5px]"><span><b>{names[k][0]}</b> <span className="text-silver">{names[k][1]}</span></span><b>{v}</b></div><div className="h-1.5 rounded-full bg-ink/[.07] mt-1 overflow-hidden"><div className="h-full rounded-full bg-tangerine" style={{ width: v + "%" }} /></div><div className="text-[12px] text-slate2 mt-0.5 leading-snug">{note}</div></div>)}</div></div>
-          <div className="mt-4 rounded-[16px] tile px-4 py-3 text-[12.5px] leading-snug"><b>Estimated build crew. </b>{c.agents.length && !live ? <>{c.agents.length} AI agent{c.agents.length > 1 ? "s" : ""} ({c.agents.join(", ")}), about <b>${c.cost} a day</b> in model cost.</> : live ? "Not estimated until the idea is rescued." : "No AI agents needed."}</div>
-          <p className="mt-3 text-[11px] text-silver leading-snug"><b>AI Transparency Notice:</b> scores, merges and estimates are AI generated and may contain hallucinations or inaccuracies. Sample data. A human leader must verify before approving engineering sprints.</p>
+    <div className="min-h-screen">
+      <header className="relative md:sticky md:top-0 z-40 glass-strong border-b border-white/70">
+        <div className="mx-auto max-w-[1280px] px-3 sm:px-5">
+          <div className="h-14 flex items-center gap-2 sm:gap-3">
+            <a href="raba7-page1.html" className="h-9 px-2.5 sm:px-3 rounded-full hover:bg-ink/[.07] inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-slate2 hover:text-ink shrink-0" aria-label="Back to Page 1 (Idea Funnel)"><span className="rotate-180 inline-block"><Icon n="arrow" s={15} /></span><span className="hidden lg:inline">Back to Page 1 (Idea Funnel)</span><span className="lg:hidden hidden sm:inline">Page 1</span></a>
+            <img src="assets/adtech-logo.svg" alt="ADTECH" className="shrink-0 hidden min-[460px]:block" style={{ height: 22 }} />
+            <span className="rounded-full bg-white/70 border border-white/80 px-3 h-8 inline-flex items-center dot-font text-[15px] sm:text-[17px] leading-none shadow-sm whitespace-nowrap shrink-0">RABA 7</span>
+            <div className="relative min-w-0">
+              <button onClick={() => setSwOpen(!swOpen)} aria-haspopup="listbox" aria-expanded={swOpen} className="h-10 px-3 rounded-full bg-white/80 border border-white/90 hover:bg-white flex items-center gap-2 min-w-0 max-w-[40vw] sm:max-w-[360px]"><span className="font-mono text-[11px] font-medium bg-ink text-white rounded-full px-2 h-[22px] inline-flex items-center shrink-0">{id}</span><span className="truncate text-[13px] font-semibold hidden sm:block">{e.short}</span><Icon n="down" s={14} c="#8E8E8A" /></button>
+              {swOpen && <><div className="fixed inset-0 z-40" onClick={() => setSwOpen(false)} /><div className="absolute left-0 top-12 w-[min(92vw,430px)] rounded-[20px] glass-strong p-1.5 pop z-50 shadow-2xl" role="listbox" aria-label="Choose idea">{IDS.map((k) => <button key={k} role="option" aria-selected={k === id} onClick={() => { setId(k); setSwOpen(false); }} className={cx("w-full flex items-center gap-3 p-2.5 rounded-2xl text-left hover:bg-ink/[.05]", k === id && "bg-ink/[.05]")}><span className="font-mono text-[11px] bg-ink text-white rounded-full px-2 h-[22px] inline-flex items-center shrink-0">{k}</span><span className="flex-1 min-w-0 text-[13px] font-semibold leading-snug">{EX[k].short}</span>{k === id && <Icon n="check" s={16} c="#F26522" />}</button>)}</div></>}
+            </div>
+            <div className="flex-1" />{roleBtn}
+            <button onClick={() => setProto(true)} className="h-10 px-4 rounded-full bg-tangerine text-white text-[13px] font-semibold hover:bg-tangerine-hover inline-flex items-center gap-2 shadow-[0_6px_20px_rgba(242,101,34,.3)] shrink-0"><Icon n="play" s={14} c="#fff" /><span className="hidden sm:inline">Build Sample Prototype</span><span className="sm:hidden">Prototype</span></button>
+          </div>
+          <div className="pb-2.5 flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-5">
+            <div className="flex items-center gap-2 min-w-0 text-[12.5px]"><Pill tone="tint"><Icon n={id === "IDEA-FUSION-01" ? "merge" : "spark"} s={12} />{e.lineage}</Pill><span className="text-slate2 truncate">{e.by}</span></div>
+            <ol className="flex items-center gap-1.5 lg:ml-auto flex-wrap" aria-label="Workflow status">{steps.map(([t, k], i) => <li key={i} className="flex items-center gap-1.5"><span className={cx("h-8 px-3 rounded-full border text-[12px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap", k === "done" ? "bg-ink text-white border-ink" : k === "now" ? "bg-tangerine text-white border-tangerine" : stTone[k] || "bg-white/70 text-silver border-ink/10")} aria-current={k === "now" ? "step" : undefined}>{k === "done" && <Icon n="check" s={12} c="#fff" />}{t}</span>{i < 2 && <span className="text-silver"><Icon n="chev" s={13} /></span>}</li>)}</ol>
+          </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-/* ================= Rescue wizard ================= */
-const RQ_8 = [
-  ["Who will use the generated tests?", ["QA engineers", "Developers", "Both teams"]],
-  ["Which legacy code comes first?", ["Billing service", "Release gate", "Reporting jobs"]],
-  ["What counts as success?", ["Coverage 12% to 60%", "Fewer regression defects", "Faster code reviews"]],
-];
-const RQ_GEN = [
-  ["Who will use this?", ["Engineers", "Business teams", "Customers"]],
-  ["Which team or system comes first?", ["QA and staging", "Finance and billing", "Data and databases"]],
-  ["What counts as success?", ["Hours saved each month", "Fewer incidents", "Lower cost"]],
-];
-function Rescue({ c, onDone }) {
-  const RQ = c.id === "IDEA-008" ? RQ_8 : RQ_GEN; const [i, setI] = useState(0); const [ans, setAns] = useState([]); const [busy, setBusy] = useState(false);
-  const pick = (o) => { const a = [...ans, o]; setAns(a); if (a.length === 3) { setBusy(true); setTimeout(() => onDone(a), 1000); } else setI(i + 1); };
-  return (
-    <div className="px-4 sm:px-6 py-5 bg-tangerine/[.06] border-t border-tangerine/25 rise">
-      <div className="flex items-center gap-2 mb-3"><Pill tone="orange">Rescue Clinic</Pill><span className="text-[12.5px] text-slate2">Three quick questions make a vague idea rankable.</span></div>
-      <div className="flex gap-1.5 mb-3" aria-hidden="true">{[0, 1, 2].map((k) => <span key={k} className={cx("h-1.5 flex-1 rounded-full", k < ans.length ? "bg-tangerine" : k === i && !busy ? "bg-tangerine/40" : "bg-ink/10")} />)}</div>
-      {busy ? <div className="flex items-center gap-3 text-[14px] font-medium"><span className="h-4 w-4 rounded-full border-2 border-tangerine border-t-transparent animate-spin" />Re-scoring with the three AI models...</div> : <>
-        <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver">Question {i + 1} of 3</div>
-        <div className="text-[16px] font-semibold mt-0.5 mb-3">{RQ[i][0]}</div>
-        <div className="flex flex-wrap gap-2">{RQ[i][1].map((o) => <button key={o} onClick={() => pick(o)} className="h-10 px-4 rounded-full bg-white border border-ink/12 text-[13.5px] font-medium hover:border-tangerine hover:text-tangerine-hover transition">{o}</button>)}</div>
-        {ans.length > 0 && <div className="mt-3 text-[12px] text-slate2">Your answers: {ans.join(" · ")}</div>}</>}
-    </div>
-  );
-}
-
-/* ================= Lineage drawer ================= */
-function Lineage({ c, admin, onAdvance }) {
-  const done = c.status === c.next;
-  return (
-    <div className="px-4 sm:px-6 py-5 bg-ink/[.035] border-t border-ink/8 rise">
-      <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver mb-3">Lineage: what merged into what</div>
-      <div className="flex flex-col lg:flex-row lg:items-stretch gap-3">
-        <div className="grid sm:grid-cols-3 lg:flex-1 gap-2.5">{c.merged.map((m) => <div key={m.id} className="rounded-[18px] tile px-3.5 py-3"><div className="flex items-center gap-2"><Avatar ini={m.ini} size={28} /><div className="min-w-0"><div className="text-[12.5px] font-semibold leading-tight truncate">{m.who}</div><div className="text-[11px] text-silver">{m.city}</div></div></div><div className="font-mono text-[11px] text-tangerine-hover mt-2">{m.id}</div><div className="text-[12.5px] text-slate2 leading-snug">{m.what}</div></div>)}</div>
-        <div className="hidden lg:grid place-items-center text-tangerine"><Icon n="arrow" s={26} /></div>
-        <div className="lg:hidden flex justify-center text-tangerine rotate-90 h-6"><Icon n="arrow" s={22} /></div>
-        <div className="rounded-[18px] bg-ink text-white px-4 py-3.5 lg:w-[250px] shrink-0"><div className="font-mono text-[11px] text-tangerine">IDEA-FUSION-01</div><div className="text-[13.5px] font-semibold leading-snug mt-0.5">{c.title}</div><div className="text-[11.5px] text-white/60 mt-1">{c.raw} ideas, one owner group</div></div>
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 text-[12.5px]"><span className="text-silver font-semibold uppercase tracking-[.08em] text-[11px]">Status</span>
-          <Pill tone={done ? "line" : "ink"}>{c.status === c.next ? "Under Review" : c.status}</Pill><Icon n="arrow" s={14} c="#8E8E8A" /><Pill tone={done ? "orange" : "line"}>{c.next}</Pill></div>
-        {admin ? <button onClick={onAdvance} disabled={done} className="h-9 px-4 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover disabled:opacity-40 disabled:cursor-default">{done ? "Marked ready for pod" : "Mark Ready for Pod"}</button> : <span className="text-[12px] text-silver">Only the admin moves an idea to the next status.</span>}
-      </div>
-    </div>
-  );
-}
-
-/* ================= Sidebar ================= */
-function Sidebar({ open, setOpen, tab, setTab, state }) {
-  const items = [["chat", "chat", "Chat Intake"], ["meet", "meet", "Invite to Meeting"], ["dash", "dash", "Executive Dashboard"], ["hist", "hist", "Batch History"]];
-  const rail = (
-    <div className="hidden md:flex w-[56px] shrink-0 flex-col items-center py-3 gap-1.5 glass border-r border-white/60 z-30" aria-label="Sidebar rail">
-      {items.map(([ic, k, label]) => <Tip key={k} label={label}><button onClick={() => { if (k === "dash") setOpen(false); else { setTab(k); setOpen(true); } }} aria-label={label} aria-pressed={k === "dash" ? !open : open && tab === k} className={cx("h-10 w-10 rounded-xl grid place-items-center transition", (k === "dash" && !open) || (open && tab === k) ? "bg-ink text-white" : "text-slate2 hover:bg-ink/[.07]")}><Icon n={ic} s={19} /></button></Tip>)}
-    </div>
-  );
-  return (<>
-    {rail}
-    {open && <div className="fixed inset-0 z-40 bg-ink/25 md:hidden" onClick={() => setOpen(false)} />}
-    {open && <aside className="fixed md:static inset-y-0 left-0 z-50 md:z-20 w-[260px] shrink-0 glass-strong border-r border-white/70 flex flex-col pop" aria-label="Intake drawer">
-      <div className="h-14 shrink-0 flex items-center justify-between px-4 border-b border-ink/8"><span className="text-[13px] font-semibold">Intake</span><button onClick={() => setOpen(false)} aria-label="Collapse the drawer" className="h-8 w-8 rounded-lg hover:bg-ink/[.07] grid place-items-center"><Icon n="side" s={17} /></button></div>
-      <div className="px-3 pt-3"><div className="flex rounded-full bg-ink/[.06] p-1 text-[11.5px] font-semibold" role="tablist">{[["chat", "Chat"], ["meet", "Meeting"], ["hist", "History"]].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx("flex-1 h-8 rounded-full transition", tab === k ? "bg-white shadow text-ink" : "text-slate2")}>{l}</button>)}</div></div>
-      <div className="flex-1 overflow-y-auto p-3">{tab === "chat" && <ChatIntake {...state} />}{tab === "meet" && <MeetingPane {...state} />}{tab === "hist" && <History {...state} />}</div>
-    </aside>}
-  </>);
-}
-function ChatIntake({ addIdea, last, simulateIncoming, arrive, proj }) {
-  const [v, setV] = useState(""); const [drag, setDrag] = useState(false); const fr = useRef(null);
-  const send = () => { const t = v.trim(); if (!t) return; addIdea(t, "Chat intake"); setV(""); };
-  const onFile = (f) => { if (!f) return; const rd = new FileReader(); rd.onload = () => { const raw = String(rd.result || ""); const line = raw.split("\n").map((x) => x.trim()).find((x) => x.length > 12 && !/^PK|^%PDF/.test(x)); addIdea(line || ("Ideas from " + f.name), "File drop: " + f.name); }; rd.onerror = () => addIdea("Ideas from " + f.name, "File drop: " + f.name); rd.readAsText(f.slice(0, 20000)); };
-  return (
-    <div className="space-y-3">
-      <div className="rounded-[20px] tile p-2.5">
-        <textarea value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} rows={4} placeholder="Type a raw idea in one or two sentences..." aria-label="Raw idea" className="w-full resize-none bg-transparent outline-none text-[13.5px] leading-snug p-1.5" />
-        <div className="flex items-center justify-between mt-1"><span className="text-[11px] text-silver pl-1.5">Enter to add</span><button onClick={send} disabled={!v.trim()} aria-label="Add idea" className="h-9 w-9 rounded-full bg-tangerine text-white grid place-items-center disabled:opacity-30"><Icon n="send" s={17} c="#fff" /></button></div>
-      </div>
-      <input ref={fr} type="file" className="hidden" onChange={(e) => { onFile(e.target.files[0]); e.target.value = ""; }} />
-      <button onClick={() => fr.current.click()} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files[0]); }} className={cx("w-full rounded-[20px] border-2 border-dashed px-3 py-5 text-center transition", drag ? "border-tangerine bg-tangerine/[.06]" : "border-ink/15 hover:border-ink/30")}><span className="mx-auto mb-1.5 block w-fit text-slate2"><Icon n="up" s={20} /></span><span className="block text-[13px] font-semibold">Drop a file</span><span className="block text-[11.5px] text-slate2">Text, Markdown or CSV with one idea per line</span></button>
-      <div className="rounded-[20px] bg-ink text-white p-3.5">
-        <div className="text-[11px] font-semibold uppercase tracking-[.08em] text-tangerine">External intake</div>
-        <p className="text-[12px] text-white/70 leading-snug mt-1">Ideas sent to <span className="font-mono text-white/90 break-all">{proj.mail}@ideas.adtechcorp.io</span> or the intake link arrive here.</p>
-        <button onClick={simulateIncoming} disabled={!!arrive} className="mt-2.5 w-full h-10 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover disabled:opacity-60 inline-flex items-center justify-center gap-2"><Icon n="mail" s={15} c="#fff" />{arrive ? "Receiving..." : "Simulate Incoming Email / Link Idea"}</button>
-        {arrive && <div className="mt-2.5 rounded-[14px] bg-white/10 p-3 text-[12px] leading-snug pop" aria-live="polite"><div className="flex items-center gap-1.5 text-white/60"><Icon n={arrive.via === "Email Sync" ? "mail" : "link"} s={13} c="#F26522" />{arrive.via === "Email Sync" ? "New email from " : "Intake link submission from "}<b className="text-white">{arrive.who}</b></div><div className="mt-1 font-semibold">{arrive.subject}</div><div className="mt-1.5 flex items-center gap-2 text-white/80">{arrive.step === 0 ? <><span className="h-3 w-3 rounded-full border-2 border-tangerine border-t-transparent animate-spin" />Checking for duplicates...</> : <><Icon n="check" s={13} c="#F26522" />Check done. Updating the dashboard.</>}</div></div>}
-      </div>
-      <div><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver mb-1.5">Try one</div><div className="flex flex-wrap gap-1.5">{["Auto-close stale staging bookings after 10 quiet minutes to save cloud cost", "Slack alert when a database migration locks a large table", "Monthly timesheet export for client billing"].map((q) => <button key={q} onClick={() => setV(q)} className="text-left rounded-full bg-ink/[.05] hover:bg-ink/[.09] px-3 py-1.5 text-[11.5px] text-slate2 leading-snug">{q}</button>)}</div></div>
-      {last && <div className="rounded-[18px] bg-ink text-white px-3.5 py-3 pop"><div className="text-[11px] text-tangerine font-semibold uppercase tracking-[.08em]">Last intake</div><div className="text-[12.5px] mt-0.5 leading-snug">{last}</div></div>}
-    </div>
-  );
-}
-function MeetingPane({ addMeeting, meetingDone }) {
-  const [joined, setJoined] = useState(false); const [plat, setPlat] = useState("Teams"); const [lines, setLines] = useState([]); const [run, setRun] = useState(false); const [card, setCard] = useState(false);
-  const sim = async () => { setRun(true); setLines([]); setCard(false); for (let i = 0; i < MEETING_SCRIPT.length; i++) { await new Promise((r) => setTimeout(r, 750)); setLines((l) => [...l, MEETING_SCRIPT[i]]); } await new Promise((r) => setTimeout(r, 700)); setCard(true); await new Promise((r) => setTimeout(r, 1400)); setRun(false); addMeeting(); };
-  return (
-    <div className="space-y-3">
-      {!joined ? <>
-        <p className="text-[12.5px] text-slate2 leading-snug">RABA 7 joins as a silent note-taker, spots ideas as people speak and logs them in your ranking.</p>
-        <div className="flex gap-1.5">{["Teams", "Google Meet"].map((p) => <button key={p} onClick={() => setPlat(p)} aria-pressed={plat === p} className={cx("flex-1 h-9 rounded-full text-[12px] font-semibold border transition", plat === p ? "bg-ink text-white border-ink" : "border-ink/15 text-slate2 hover:bg-ink/[.04]")}>{p}</button>)}</div>
-        <button onClick={() => setJoined(true)} className="w-full h-11 rounded-full bg-tangerine text-white text-[13.5px] font-semibold hover:bg-tangerine-hover">Invite RABA 7 to Meeting</button></> : <>
-        <div className="flex items-center gap-2 rounded-full bg-ink text-white px-3.5 h-10 text-[12.5px] font-semibold"><span className="h-2 w-2 rounded-full bg-tangerine live-dot" />RABA 7 joined · {plat}</div>
-        <button onClick={sim} disabled={run || meetingDone} className="w-full h-11 rounded-full border border-ink/15 bg-white text-[12.5px] font-semibold hover:border-tangerine disabled:opacity-40 disabled:cursor-default">{meetingDone ? "Idea already captured" : run ? "Listening..." : "Simulate Live " + plat.replace("Google ", "") + " Transcript"}</button>
-        {lines.length > 0 && <div className="rounded-[18px] tile p-3 space-y-2 max-h-[220px] overflow-y-auto" aria-live="polite">{lines.map(([w, t], i) => <div key={i} className="text-[12px] leading-snug rise"><b>{w}: </b><span className="text-slate2">{t}</span></div>)}</div>}
-        {card && <div className="rounded-[18px] bg-ink text-white p-3.5 pop"><div className="text-[11px] text-tangerine font-semibold uppercase tracking-[.08em] flex items-center gap-1.5"><Icon n="spark" s={13} c="#F26522" />Idea extracted</div>
-          <dl className="mt-1.5 space-y-1 text-[12px] leading-snug">{[["Title", MEETING_IDEA.title], ["Problem", "Nightly failures are noticed only at stand-up"], ["Fix", "One Teams card each morning, grouped by owner"], ["Topic", "Environments & Releases / Release Reporting"]].map(([k, v]) => <div key={k}><dt className="inline text-white/50">{k}: </dt><dd className="inline">{v}</dd></div>)}</dl></div>}</>}
-    </div>
-  );
-}
-function History({ batches }) {
-  return <div className="space-y-2.5"><div className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver">Processed batches</div>{batches.map((b) => <div key={b.id} className="rounded-[18px] tile px-3.5 py-3 text-[12.5px] leading-snug"><div className="flex items-center justify-between gap-2"><b>{b.name}</b><Pill tone="slate">{b.n} in</Pill></div><div className="text-slate2 mt-0.5">{b.note}</div><div className="text-silver text-[11px] mt-1">{b.when}</div></div>)}</div>;
-}
-
-/* ================= KPI card ================= */
-function Kpi({ icon, label, value, unit, sub, onClick, active, hint, changed }) {
-  return (
-    <button onClick={onClick} aria-pressed={active} title={hint} className={cx("text-left rounded-[24px] glass p-5 transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tangerine/60 min-h-[148px] flex flex-col", active && "ring-2 ring-tangerine", changed && "kpi-flash")}>
-      <div className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[.08em] text-slate2"><span className="h-7 w-7 rounded-lg bg-ink/[.06] grid place-items-center text-ink"><Icon n={icon} s={15} /></span>{label}</div>
-      <div className="mt-3 flex items-baseline gap-2 flex-wrap"><span className="dot-font text-[38px] leading-none tracking-tight">{value}</span>{unit && <span className="text-[14px] font-semibold text-slate2">{unit}</span>}</div>
-      <div className="mt-auto pt-2 text-[12.5px] text-slate2 leading-snug">{sub}</div>
-    </button>
-  );
-}
-
-/* ================= App ================= */
-function App() {
-  const [role, setRole] = useState(() => localStorage.getItem("raba7.exec.role") || "admin"); const [roleOpen, setRoleOpen] = useState(false);
-  const [open, setOpen] = useState(false); const [tab, setTab] = useState("chat");
-  const [projects, setProjects] = useState([DEFAULT_PROJECT]); const [pid, setPid] = useState("p1"); const [bank, setBank] = useState({ p1: BASE }); const [pm, setPm] = useState(null); const [pdd, setPdd] = useState(false);
-  const proj = projects.find((p) => p.id === pid); const concepts = bank[pid] || [];
-  const setConcepts = (f) => setBank((b) => ({ ...b, [pid]: typeof f === "function" ? f(b[pid] || []) : f }));
-  const makeProject = (name) => { const id = "p" + Date.now(); const slug = slugOf(name); setProjects((p) => [...p, { id, name, slug, mail: slug.replace(/-/g, "") }]); setBank((b) => ({ ...b, [id]: [] })); setPid(id); setPm({ view: id }); setGroup("all"); setLin(null); setResc(false); setBatchesBy((x) => ({ ...x, [id]: [] })); say("Project created. Share the link or email to collect ideas."); };
-  const [group, setGroup] = useState("all"); const [mode, setMode] = useState("overall"); const [view, setView] = useState("all"); const [kf, setKf] = useState(null);
-  const [lin, setLin] = useState(null); const [resc, setResc] = useState(false); const [why, setWhy] = useState(null); const [toast, setToast] = useState(null); const [fresh, setFresh] = useState(null);
-  const [last, setLast] = useState(null); const [meetingDone, setMeetingDone] = useState(false); const idc = useRef(9); const nextId = () => "IDEA-" + String(idc.current++).padStart(3, "0");
-  const [batchesBy, setBatchesBy] = useState({ p1: [{ id: "b1", name: "InnovateX sample set", n: 8, note: "8 submissions read; 3 booking ideas fused into 1; 6 unique concepts ranked.", when: "Batch 1 · processed" }] });
-  const batches = batchesBy[pid] || []; const setBatches = (f) => setBatchesBy((x) => ({ ...x, [pid]: typeof f === "function" ? f(x[pid] || []) : f }));
-  const admin = role === "admin"; const me = PERSONAS.find((p) => p.id === role);
-  useEffect(() => localStorage.setItem("raba7.exec.role", role), [role]);
-  const say = (t) => { setToast(t); clearTimeout(say.t); say.t = setTimeout(() => setToast(null), 2600); };
-
-  const ordered = useMemo(() => sortConcepts(concepts), [concepts]);
-  const overall = useMemo(() => ordered.map((c, i) => ({ ...c, rank: i + 1 })), [ordered]);
-  const scope = useMemo(() => overall.filter((c) => group === "all" || c.group === group), [overall, group]);
-  const topSet = useMemo(() => { const live = (list) => list.filter((c) => !(c.rescue && !c.rescued)); const pool = mode === "overall" ? live(overall).slice(0, 3) : live(scope).slice(0, 3); return pool.filter((c) => group === "all" || c.group === group); }, [overall, scope, mode, group]);
-  const topIds = new Set(topSet.map((c) => c.id));
-  const rows = useMemo(() => { let r = scope; if (view === "top3") r = r.filter((c) => topIds.has(c.id)); if (kf === "action") r = r.filter((c) => c.rescue && !c.rescued); return mode === "topic" && group !== "all" ? r.map((c) => ({ ...c, rank: scope.indexOf(scope.find((x) => x.id === c.id)) + 1 })) : r; }, [scope, view, kf, topSet, mode, group]);
-
-  const rawAll = concepts.reduce((a, c) => a + c.raw, 0), uniq = concepts.length;
-  const fusedSrc = concepts.filter((c) => c.raw > 1).reduce((a, c) => a + c.raw, 0), fusedRows = concepts.filter((c) => c.raw > 1).length;
-  const sRaw = scope.reduce((a, c) => a + c.raw, 0), sUniq = scope.length, sFS = scope.filter((c) => c.raw > 1).reduce((a, c) => a + c.raw, 0), sFR = scope.filter((c) => c.raw > 1).length;
-  const avg = topSet.length ? Math.round(topSet.reduce((a, c) => a + c.score, 0) / topSet.length) : null, peak = topSet.length ? Math.max(...topSet.map((c) => c.score)) : null;
-  const cloud = Math.max(0, ...topSet.map((c) => c.roi.cloud)), hrs = topSet.reduce((a, c) => a + c.roi.hrs, 0);
-  const vague = scope.filter((c) => c.rescue && !c.rescued), vagueAll = concepts.filter((c) => c.rescue && !c.rescued);
-  const topicCount = new Set(concepts.map((c) => c.group)).size;
-  const fusionRank = (overall.find((c) => c.key === "fusion") || {}).rank || 1;
-
-  const ch = { f: useChanged(sRaw + "/" + sUniq), c: useChanged(avg + "/" + peak), r: useChanged(cloud + "/" + hrs), a: useChanged(vague.length) };
-  const nFunnel = useCount(sRaw), nUniq = useCount(sUniq), nAvg = useCount(avg == null ? 0 : avg);
-
-  const addIdea = (text, via, person) => {
-    const who = person || { ini: me.ini, label: me.name + ", " + me.city };
-    const clean = redact(text); const hidden = clean !== text; const est = quickEstimate(clean);
-    const dup = concepts.map((c) => ({ c, j: jac(clean, c.title + " " + (c.brief ? c.brief[0] : "")) })).sort((a, b) => b.j.pct - a.j.pct)[0];
-    if (dup && dup.j.pct >= 0.3 && dup.j.shared.length >= 2) {
-      setConcepts((cs) => cs.map((c) => (c.id === dup.c.id ? { ...c, raw: c.raw + 1, owners: [...c.owners, [who.ini, who.label]] } : c)));
-      const rk = overall.find((c) => c.id === dup.c.id).rank; setLast("Fused into Rank #" + rk + " (" + dup.c.title + "). Shared words: " + dup.j.shared.slice(0, 4).join(", ") + "."); setFresh(dup.c.id); say("Fused into Rank #" + rk);
-    } else {
-      const id = nextId(); const title = clean.replace(/\s+/g, " ").trim().replace(/^./, (m) => m.toUpperCase()).slice(0, 70);
-      const n = { key: "n" + Date.now(), id, title: title.length < clean.trim().length ? title + "..." : title, group: est.group, topic: est.group, sub: "New submission", raw: 1, score: est.score, general: est.score, adj: 0, status: est.vague ? "Needs detail" : "Submitted", tag: est.vague ? "Rescue Clinic" : "Quick estimate", rescue: est.vague, scoreAfter: Math.min(78, est.score + 36), fresh: true, src: srcOf(via), owners: [[who.ini, who.label]],
-        brains: { groq: [Math.max(5, est.score - 2), "Keyword check against the other submissions."], gemini: [Math.max(5, est.score - 4), "Quick estimate from the wording."], claude: [est.score, "Needs a fuller description for a deep review."] }, brainsAfter: { groq: [Math.min(78, est.score + 36), "After the rescue answers."], gemini: [Math.min(78, est.score + 34), "After the rescue answers."], claude: [Math.min(78, est.score + 36), "After the rescue answers."] }, brief: ["Raw submission: " + clean.slice(0, 120), est.vague ? "Too short or too vague to rank; held at the Rescue Clinic." : "Quick keyword estimate, not a model review.", "A leader should check the topic and the score."], agents: [], cost: 0, roi: { cloud: 0, hrs: est.vague ? 0 : 6 } };
-      setConcepts((cs) => [...cs, n]); setFresh(n.key); setLast((est.vague ? "Held at the Rescue Clinic (quick estimate " : "Added as a new concept (quick estimate ") + est.score + ")." + (hidden ? " Sensitive values were hidden." : "")); say(est.vague ? "Added to the Rescue Clinic" : "Added to the ranking");
-    }
-    setBatches((b) => [{ id: "b" + Date.now(), name: via, n: 1, note: clean.slice(0, 90), when: "Just now" }, ...b]); setTimeout(() => setFresh(null), 4000);
-  };
-  const simN = useRef(0); const [arrive, setArrive] = useState(null);
-  const simulateIncoming = async () => { if (arrive) return; const s = INCOMING[simN.current++ % INCOMING.length]; setArrive({ ...s, to: proj.mail + "@ideas.adtechcorp.io", link: "raba7.adtechcorp.io/in/" + proj.slug, step: 0 }); await new Promise((r) => setTimeout(r, 1300)); setArrive((a) => a && { ...a, step: 1 }); await new Promise((r) => setTimeout(r, 1200)); addIdea(s.text, s.via, { ini: s.ini, label: s.who + ", " + s.city }); setArrive(null); setOpen(false); };
-  const addMeeting = () => { setConcepts((cs) => [...cs, { ...MEETING_IDEA, id: nextId(), key: "digest" }]); setMeetingDone(true); setFresh("digest"); setBatches((b) => [{ id: "bm", name: "Meeting transcript (Teams)", n: 1, note: "1 idea extracted: " + MEETING_IDEA.title, when: "Just now" }, ...b]); setOpen(false); setLast("Meeting idea added: quick estimate 68."); say("Meeting idea added. KPIs updated."); setTimeout(() => setFresh(null), 5000); };
-  const doRescue = (c, answers) => { setConcepts((cs) => cs.map((x) => (x.id === c.id ? { ...x, rescued: true, score: x.scoreAfter, status: "Under Review", tag: "Rescued", roi: x.roi } : x))); setResc(false); setFresh(c.key); say("Rescued: " + c.title + " now scores " + c.scoreAfter); setBatches((b) => [{ id: "br" + Date.now(), name: "Rescue Clinic", n: 1, note: c.id + " answered 3 questions: " + answers.join(", "), when: "Just now" }, ...b]); setTimeout(() => setFresh(null), 5000); };
-  const exportCsv = () => { const esc = (v) => '"' + String(v).replace(/"/g, '""') + '"'; const head = ["Rank", "ID", "Concept", "Topic", "Sub-topic", "Lineage", "Score", "Status"]; const body = rows.map((c) => [c.rank, c.id, c.title, c.topic, c.sub, c.raw > 1 ? c.raw + " merged" : c.rescue && !c.rescued ? "Needs Rescue" : c.nonSoftware ? "Non-Software" : "Standalone", c.score, c.status]); const blob = new Blob([[head, ...body].map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "raba7-ranking.csv"; a.click(); say("Exported " + rows.length + " rows"); };
-
-  const counts = { all: rawAll }; GROUPS.forEach((g) => (counts[g] = concepts.filter((c) => c.group === g).reduce((a, c) => a + c.raw, 0)));
-  const groupLabel = (g) => (g === "all" ? "All Topics" : g);
-  const sel = (g) => { setGroup(g); setLin(null); setKf(null); };
-  const kfClick = (k) => { if (k === "funnel") { setView("all"); setKf(null); } else if (k === "action") { setView("all"); setKf(kf === "action" ? null : "action"); } else { setView("top3"); setKf(null); } document.getElementById("tbl")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  const lineageCell = (c) => c.raw > 1 ? <button onClick={() => setLin(lin === c.id ? null : c.id)} aria-expanded={lin === c.id} className={cx("inline-flex items-center gap-1.5 rounded-full h-[28px] pl-3 pr-2 text-[12px] font-semibold transition", lin === c.id ? "bg-ink text-white" : "bg-tangerine/12 text-tangerine-hover hover:bg-tangerine/20")}>{c.raw} Merged{c.merged ? " (001 + 002 + 003)" : ""}<span className={cx("transition", lin === c.id && "rotate-180")}><Icon n="down" s={14} /></span></button>
-    : c.rescue && !c.rescued ? <Pill tone="tint">Needs Rescue</Pill> : c.nonSoftware ? <Pill tone="slate">Non-Software</Pill> : <Pill tone="line">Standalone</Pill>;
-  const rowTag = (c) => (topIds.has(c.id) ? (mode === "topic" && group !== "all" ? "Top 3 in topic" : "Top 3") : c.tag);
-  const tagTone = (t) => (t === "Top 3" ? "ink" : t === "Rescue Clinic" ? "orange" : t === "Rescued" ? "orange" : "slate");
-  const GRID = "lg:grid lg:grid-cols-[64px_minmax(0,2.3fr)_minmax(0,1.5fr)_minmax(0,1.35fr)_minmax(0,1.3fr)_150px] lg:items-center lg:gap-4";
-
-  return (
-    <div className="h-screen flex flex-col overflow-hidden">
-      <header className="h-14 shrink-0 flex items-center gap-1.5 sm:gap-3 px-2 sm:px-4 glass border-b border-white/60 z-40">
-        <button onClick={() => setOpen(!open)} aria-label={open ? "Collapse the sidebar" : "Expand the sidebar"} aria-expanded={open} className="h-10 w-10 rounded-xl hover:bg-ink/[.07] grid place-items-center text-slate2"><Icon n="side" s={19} /></button>
-        <img src="assets/adtech-logo.svg" alt="ADTECH" className="shrink-0" style={{ height: 22 }} />
-        <span className="rounded-full bg-white/70 backdrop-blur-xl border border-white/80 px-3 h-8 inline-flex items-center dot-font text-[15px] sm:text-[17px] leading-none shadow-sm whitespace-nowrap shrink-0">RABA 7</span>
-        <div className="flex-1" />
-        <div className="relative">
-          <button onClick={() => setRoleOpen(!roleOpen)} aria-haspopup="listbox" aria-expanded={roleOpen} className="flex items-center gap-2 sm:gap-2.5 h-10 pl-1.5 pr-2.5 sm:pr-3 rounded-full bg-white/70 border border-white/80 hover:bg-white transition text-left"><Avatar ini={me.ini} size={30} dark /><span className="hidden sm:block leading-tight"><span className="block text-[12.5px] font-semibold">{me.name}</span><span className="block text-[10.5px] text-slate2">{me.role}, {me.title}, {me.city}</span></span><span className="sm:hidden text-[12px] font-semibold">{admin ? "Admin" : "User"}</span><Icon n="down" s={14} c="#8E8E8A" /></button>
-          {roleOpen && <div className="absolute right-0 top-12 w-[300px] rounded-[22px] glass-strong p-1.5 pop z-50 shadow-2xl" role="listbox">{PERSONAS.map((p) => <button key={p.id} role="option" aria-selected={p.id === role} onClick={() => { setRole(p.id); setRoleOpen(false); say("Viewing as " + p.name + " (" + p.role + ")"); }} className={cx("w-full flex items-center gap-3 p-2.5 rounded-2xl text-left hover:bg-ink/[.05]", p.id === role && "bg-ink/[.05]")}><Avatar ini={p.ini} size={34} dark /><span className="leading-tight flex-1"><span className="block text-[13.5px] font-semibold">{p.name}</span><span className="block text-[11.5px] text-slate2">{p.role} · {p.title} · {p.city}</span></span>{p.id === role && <Icon n="check" s={16} c="#F26522" />}</button>)}</div>}
+        <div className="border-t border-white/70 bg-white/30">
+          <div className="mx-auto max-w-[1280px] px-3 sm:px-5 py-2.5 flex gap-2.5 overflow-x-auto no-scrollbar" role="region" aria-label="Executive KPIs">
+            <K2 icon="gauge" label="Idea Confidence" value={<>{scoreA}<span className="text-[15px] text-slate2"> / 100</span></>} sub={applied ? "+" + (score - base0) + " pts from improvisations" : "Click to inspect criteria"} tone={applied ? "green" : null} flash={fl[0]} onClick={() => setSheet("idea")} hint="Open the score breakdown" />
+            <K2 icon="trend" label="Future-Proof Rating" value={<>{fmt1(futA)}<span className="text-[15px] text-slate2"> / 10</span></>} sub={applied ? "+" + fmt1(fut - fut0) + " from improvisations" : "Click to inspect criteria"} tone={applied ? "green" : null} flash={fl[1]} onClick={() => setSheet("future")} hint="Open the rating breakdown" />
+            <K2 icon="shield" label="Open Risks" value={applied ? <>0<span className="text-[15px] text-slate2"> Open</span></> : <>{openR}<span className="text-[15px] text-slate2"> Medium</span></>} sub={applied ? "All Mitigated" : "Apply improvisations to close"} tone={applied ? "green" : "amber"} flash={fl[2]} onClick={() => go("#sec-risk")} hint="Go to risks" />
+            <K2 icon="clock" label="Delivery Timeline" value={<>{fmtW(w)}<span className="text-[15px] text-slate2"> Wks</span></>} sub={"vs " + e.scratch + " Wks without AdTech DB · " + faster + "% Faster"} tone="green" flash={fl[3]} onClick={() => go("#sec-db")} hint="Go to timeline" />
+            <K2 icon="users" label="Pod Readiness" value={<>{n}<span className="text-[15px] text-slate2"> / {e.need} Assigned</span></>} sub={n === e.need ? "Pod is full" : n < e.need ? e.need - n + " more needed" : n - e.need + " extra member" + (n - e.need > 1 ? "s" : "")} tone={n >= e.need ? "green" : "amber"} flash={fl[4]} onClick={() => go("#sec-pod")} hint="Go to the pod" />
+          </div>
         </div>
-        <button onClick={exportCsv} aria-label="Export CSV" className="h-10 w-10 sm:w-auto sm:px-4 shrink-0 justify-center rounded-full bg-ink text-white text-[13px] font-semibold flex items-center gap-2 hover:bg-ink/90"><Icon n="dl" s={16} c="#fff" /><span className="hidden sm:inline">Export CSV</span></button>
       </header>
-      <div className="flex-1 min-h-0 flex">
-        <Sidebar open={open} setOpen={setOpen} tab={tab} setTab={setTab} state={{ addIdea, addMeeting, meetingDone, last, batches, simulateIncoming, arrive, proj }} />
-        <main className="flex-1 min-w-0 overflow-y-auto scroll-smooth relative">
-          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 pt-6 pb-28">
-            <section className="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-4" aria-label="Project">
-              <span className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver">Project</span>
-              <div className="relative min-w-0 flex-1 sm:flex-none sm:w-[420px]">
-                <button onClick={() => setPdd(!pdd)} aria-haspopup="listbox" aria-expanded={pdd} className="w-full h-11 rounded-full glass pl-4 pr-3 flex items-center gap-2 text-left"><span className="flex-1 min-w-0 truncate text-[14px] font-semibold">{proj.name}</span><Icon n="down" s={15} c="#8E8E8A" /></button>
-                {pdd && <><div className="fixed inset-0 z-40" onClick={() => setPdd(false)} /><div className="absolute left-0 right-0 top-12 z-50 rounded-[20px] glass-strong p-1.5 shadow-2xl pop" role="listbox">{projects.map((x) => <button key={x.id} role="option" aria-selected={x.id === pid} onClick={() => { setPid(x.id); setPdd(false); setGroup("all"); setLin(null); setResc(false); setKf(null); setView("all"); }} className={cx("w-full flex items-center gap-2 px-3 py-2.5 rounded-2xl text-left text-[13.5px] hover:bg-ink/[.05]", x.id === pid && "bg-ink/[.05] font-semibold")}><span className="flex-1 min-w-0 truncate">{x.name}</span><span className="text-[11px] text-silver shrink-0">{(bank[x.id] || []).reduce((a, c) => a + c.raw, 0)} ideas</span>{x.id === pid && <Icon n="check" s={15} c="#F26522" />}</button>)}</div></>}
-              </div>
-              <button onClick={() => setPm({ view: pid })} className="h-11 px-4 rounded-full border border-ink/15 bg-white/70 text-[13px] font-semibold hover:bg-white inline-flex items-center gap-2"><Icon n="link" s={15} />Intake link</button>
-              <button onClick={() => setPm({ create: true })} className="h-11 px-4 rounded-full bg-tangerine text-white text-[13px] font-semibold hover:bg-tangerine-hover inline-flex items-center gap-2"><Icon n="plus" s={15} c="#fff" />New Project</button>
-            </section>
-            {/* Briefing */}
-            <section className="rounded-[24px] glass px-5 sm:px-6 py-4 flex items-start gap-3.5 rise" aria-live="polite">
-              <span className="h-9 w-9 rounded-xl bg-ink grid place-items-center shrink-0"><Icon n="spark" s={17} c="#F26522" /></span>
-              <p className="text-[14.5px] sm:text-[15.5px] leading-snug pt-1">{rawAll === 0 ? <><b className="font-semibold">No ideas in this project yet.</b> Share the intake link or email, drop a file, or use the Chat Intake in the sidebar to add the first one.</> : <><b className="font-semibold">RABA 7 processed {rawAll} raw submissions,</b> fused {fusedSrc} overlapping staging ideas into <b className="text-tangerine-hover">Rank #{fusionRank}</b>, and prioritized {uniq} unique concepts across {topicCount} business topics.</>}</p>
-            </section>
 
-            {/* Controls */}
-            <section className="mt-4 space-y-3" aria-label="Filters">
-              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Topic slicers">{["all", ...GROUPS].map((g) => <button key={g} onClick={() => sel(g)} aria-pressed={group === g} title="Counts show raw submissions" className={cx("shrink-0 h-10 px-4 rounded-full text-[13px] font-semibold transition border", group === g ? "bg-ink text-white border-ink" : "bg-white/70 border-white/80 text-slate2 hover:bg-white")}>{groupLabel(g)} <span className={cx("ml-1", group === g ? "text-white/60" : "text-silver")}>({counts[g]})</span></button>)}</div>
-              <div className="flex flex-wrap gap-x-6 gap-y-2.5 items-center">
-                <Seg label="Ranking mode" value={mode} onChange={setMode} opts={[["overall", "Top 3 Overall"], ["topic", "Top 3 in Selected Topic"]]} />
-                <Seg label="View" value={view} onChange={(v) => { setView(v); setKf(null); }} opts={[["all", "All " + uniq + " Unique Concepts"], ["top3", "Top 3 Winners Only"]]} />
-              </div>
-            </section>
-
-            {/* KPIs */}
-            <section className="mt-4 grid sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4" aria-label="Key figures">
-              <Kpi icon="funnel" label="Submission Funnel" value={<>{nFunnel}<span className="text-slate2 text-[22px] mx-1.5">Raw</span><span className="text-tangerine">→</span> {nUniq}</>} unit="Unique" sub={sFR ? sFS + " duplicates fused into " + sFR : "No overlapping ideas in this topic"} onClick={() => kfClick("funnel")} hint="Show every concept" changed={ch.f} />
-              <Kpi icon="gauge" label="Avg Top-3 Confidence" value={avg == null ? "—" : nAvg + "%"} sub={avg == null ? "No overall top-3 idea in this topic" : peak + "% peak · Multi-Brain Council"} onClick={() => kfClick("conf")} active={view === "top3" && !kf} hint="Show the top 3 winners" changed={ch.c} />
-              <Kpi icon="coin" label="Projected ROI / Savings" value={<>{cloud > 0 ? cloud + "%" : hrs + ""}</>} unit={cloud > 0 ? "Cloud + " + hrs + " hrs/mo" : "hrs/mo"} sub={topSet.length ? "Across " + (view === "top3" || mode === "overall" ? "active Top 3" : "the top ideas in view") : "No top-3 idea in this topic"} onClick={() => kfClick("roi")} hint="Show the top 3 winners" changed={ch.r} />
-              <Kpi icon="flag" label="Action Required" value={vague.length ? vague.length : "0"} unit={vague.length ? (vague.length > 1 ? "Vague Ideas" : "Vague Idea") : "All clear"} sub={vague.length ? vague.map((c) => c.id).join(", ") + " in Rescue Clinic" : vagueAll.length ? "Vague ideas sit in other topics" : "Rescue complete, nothing waiting"} onClick={() => kfClick("action")} active={kf === "action"} hint="Show ideas that need rescue" changed={ch.a} />
-            </section>
-
-            {/* Table */}
-            <section id="tbl" className="mt-5 scroll-mt-4" aria-label="Lineage, topic and ranking">
-              <div className="flex flex-wrap items-center gap-3 mb-3"><h2 className="text-[17px] font-semibold tracking-tight">Lineage, Topic &amp; Ranking</h2><span className="text-[12.5px] text-slate2">{rows.length} of {uniq} concepts{group !== "all" ? " · " + group : ""}</span>
-                {(kf || view === "top3") && <button onClick={() => { setKf(null); setView("all"); }} className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-ink text-white text-[11.5px] font-semibold">{kf === "action" ? "Needs rescue" : "Top 3 winners"}<Icon n="x" s={12} c="#fff" /></button>}</div>
-              <div className="rounded-[24px] glass overflow-hidden" role="table" aria-label="Ranked concepts">
-                <div role="row" className={cx("hidden px-5 py-3 border-b border-ink/8 text-[11px] font-semibold uppercase tracking-[.08em] text-silver bg-white/40", GRID)}><span role="columnheader">Rank</span><span role="columnheader">Concept</span><span role="columnheader">Topic → Sub-topic</span><span role="columnheader">Lineage</span><span role="columnheader">Score</span><span role="columnheader" className="text-right">Action</span></div>
-                {rows.length === 0 && <div className="px-6 py-12 text-center text-slate2 text-[14px]">Nothing matches this view. Clear a filter to see every concept.</div>}
-                {rows.map((c) => (
-                  <div key={c.id} className={cx("border-b border-ink/8 last:border-0 transition", c.id === fresh || c.key === fresh ? "bg-tangerine/[.08]" : "hover:bg-white/50")}>
-                    <div role="row" className={cx("px-4 sm:px-5 py-4 grid gap-y-3", GRID)}>
-                      <div role="cell" className="flex items-center gap-3 lg:block"><span className="dot-font text-[28px] leading-none text-tangerine">#{c.rank}</span><Pill tone={topIds.has(c.id) ? "ink" : tagTone(c.tag)} className="lg:hidden">{rowTag(c)}</Pill></div>
-                      <div role="cell" className="min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="text-[14.5px] font-semibold leading-snug">{c.title}</span></div>
-                        <div className="mt-1.5 flex items-center gap-2 text-[12px] text-slate2 flex-wrap"><span className="flex -space-x-2">{c.owners.map(([i], k) => <Avatar key={k} ini={i} size={22} />)}</span><span className="font-mono text-[11px] text-silver">{c.id}</span><span className="truncate">{c.owners.length > 1 ? c.owners.length + " owners" : c.owners[0][1]}</span><Pill tone={topIds.has(c.id) ? "ink" : tagTone(c.tag)} className="hidden lg:inline-flex !h-[20px] !text-[10.5px]">{rowTag(c)}</Pill><span className="inline-flex items-center gap-1 h-[20px] rounded-full border border-ink/10 bg-white/60 px-2 text-[10.5px] font-medium text-slate2" title="Where this idea came from"><Icon n={SRC_TONE[c.src || "RABA 7 Chat"]} s={11} />{c.src || "RABA 7 Chat"}</span></div></div>
-                      <div role="cell" className="text-[13px] leading-snug"><span className="lg:hidden text-[10.5px] uppercase tracking-[.08em] font-semibold text-silver block">Topic</span><span className="font-medium">{c.topic}</span><span className="text-silver"> → </span><span className="text-slate2">{c.sub}</span></div>
-                      <div role="cell"><span className="lg:hidden text-[10.5px] uppercase tracking-[.08em] font-semibold text-silver block mb-1">Lineage</span>{lineageCell(c)}</div>
-                      <div role="cell"><span className="lg:hidden text-[10.5px] uppercase tracking-[.08em] font-semibold text-silver block mb-1">Score</span><div className="flex items-center gap-3"><span className={cx("dot-font text-[30px] leading-none", c.id === fresh || c.key === fresh ? "text-tangerine" : "")}>{c.score}</span><div className="flex-1 min-w-[56px] max-w-[110px]"><div className="h-1.5 rounded-full bg-ink/[.08] overflow-hidden"><div className="h-full rounded-full bg-tangerine transition-all duration-700" style={{ width: c.score + "%" }} /></div><button onClick={(e) => setWhy({ c, el: e.currentTarget })} className="mt-1.5 text-[12px] font-semibold text-tangerine-hover underline underline-offset-2 decoration-tangerine/40 hover:decoration-tangerine">Why?</button></div></div></div>
-                      <div role="cell" className="flex lg:flex-col lg:items-end gap-2 flex-wrap">
-                        {c.rescue && !c.rescued && <button onClick={() => setResc(resc === c.id ? false : c.id)} className="h-9 px-4 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover">Rescue Now</button>}
-                        <button onClick={() => say("Ready for Page 2: Vault, Risk & Pod")} className="h-9 px-4 rounded-full border border-ink/15 bg-white/70 text-[12.5px] font-semibold hover:bg-white inline-flex items-center gap-1.5 whitespace-nowrap">Open Next Step<Icon n="chev" s={14} /></button>
-                      </div>
-                    </div>
-                    {lin === c.id && c.merged && <Lineage c={c} admin={admin} onAdvance={() => { setConcepts((cs) => cs.map((x) => (x.id === c.id ? { ...x, status: x.next } : x))); say("Marked Ready for Pod"); }} />}
-                    {resc === c.id && c.rescue && !c.rescued && <Rescue c={c} onDone={(a) => doRescue(c, a)} />}
-                  </div>
-                ))}
-              </div>
-              <p className="mt-2.5 text-[12px] text-silver leading-snug">Vague ideas are held at the Rescue Clinic and re-ranked by score once rescued. Counts on the slicers are raw submissions. Sample data.</p>
-            </section>
+      <main className="mx-auto max-w-[1280px] px-3 sm:px-5 pt-5 pb-24 space-y-5">
+        <Sec n="1" title="Policy check and AI scoring" sub="Company policies are locked. AI can read them but never change them." id="sec-score">
+          <div className="grid lg:grid-cols-2 gap-4">
+            <div><Cap><span className="inline-flex items-center gap-1.5"><Icon n="lock" s={12} />Company Policies — Locked &amp; Read-Only</span></Cap>
+              <div className="space-y-1.5">{e.aligned.map(([pid, nm]) => <div key={pid} className="flex items-center gap-2.5 rounded-[14px] bg-white border border-ink/10 px-3 py-2"><Icon n="check" s={15} c="#10B981" /><span className="font-mono text-[11.5px] font-semibold">{pid}</span><span className="text-[12.5px] flex-1 min-w-0 truncate">{nm}</span><Pill tone="line">Aligned</Pill></div>)}
+                {e.gaps.map(([pid, nm, gap]) => <div key={pid} className={cx("flex items-start gap-2.5 rounded-[14px] border px-3 py-2 transition-colors", applied ? "bg-[#ECFDF5] border-[#10B981]/30" : "bg-[#FFFBEB] border-[#F59E0B]/35")}><span className="mt-0.5"><Icon n={applied ? "check" : "warn"} s={15} c={applied ? "#10B981" : "#D97706"} /></span><div className="flex-1 min-w-0"><div className="text-[12.5px]"><span className="font-mono text-[11.5px] font-semibold">{pid}</span> {nm}</div><div className={cx("text-[12px] leading-snug", applied ? "text-[#047857]" : "text-[#92400E]")}>{applied ? "Aligned via Improvisation" : "Gap: " + gap}</div></div></div>)}</div></div>
+            <div><Cap>Three AI models, one result</Cap>
+              <div className="space-y-1.5">{e.models.map(([m, role2, t]) => <div key={m} className="rounded-[14px] bg-white border border-ink/10 px-3 py-2"><div className="flex items-center gap-2"><Pill tone="ink">{m}</Pill><span className="text-[12.5px] font-semibold">{role2}</span></div><p className="text-[12px] text-slate2 leading-snug mt-1">{t}</p></div>)}</div>
+              <div className="mt-3 grid grid-cols-2 gap-2.5"><button onClick={() => setSheet("idea")} className="text-left rounded-[18px] bg-ink text-white px-4 py-3 hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-tangerine/60 outline-none"><div className="text-[10.5px] font-semibold uppercase tracking-[.08em] text-white/60">Idea Score</div><div className="dot-font text-[30px] leading-none mt-1 text-tangerine">{scoreA}<span className="text-[14px] text-white/60"> / 100</span></div><div className="text-[11px] text-white/70 mt-1">Click to inspect criteria</div></button>
+                <button onClick={() => setSheet("future")} className="text-left rounded-[18px] bg-ink text-white px-4 py-3 hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-tangerine/60 outline-none"><div className="text-[10.5px] font-semibold uppercase tracking-[.08em] text-white/60">Future-Proof Score</div><div className="dot-font text-[30px] leading-none mt-1 text-tangerine">{fmt1(futA)}<span className="text-[14px] text-white/60"> / 10</span></div><div className="text-[11px] text-white/70 mt-1">Click to inspect criteria</div></button></div></div>
           </div>
-          <div className="sticky bottom-0 left-0 right-0 z-30 px-3 sm:px-6 pb-3 pt-6 pointer-events-none bg-gradient-to-t from-[#FBF8F4] via-[#FBF8F4]/80 to-transparent">
-            <div className="mx-auto max-w-[1440px] rounded-[18px] glass-strong px-4 py-2.5 flex items-start gap-2.5 text-[11.5px] sm:text-[12px] text-slate2 leading-snug pointer-events-auto"><span className="mt-0.5 text-tangerine shrink-0"><Icon n="info" s={15} /></span><p><b className="text-ink">AI Transparency Notice:</b> Rankings, duplicate merges, confidence scores, and ROI estimates are generated by RABA 7 (Multi-Model AI) and may contain hallucinations or inaccuracies. Human leader verification is required before approving engineering sprints.</p></div>
+        </Sec>
+
+        <Sec n="2" title="AI improvisations and live risk reduction" sub="Three small changes that close the policy gaps and edge cases." id="sec-risk">
+          <div className="grid lg:grid-cols-[1.1fr_1fr] gap-4">
+            <div><div className="space-y-2">{e.imp.map(([t, d], i) => <div key={i} className={cx("flex gap-3 rounded-[16px] border px-3.5 py-3 transition-colors", applied ? "bg-[#ECFDF5] border-[#10B981]/30" : "bg-white border-ink/10")}><span className={cx("h-6 w-6 rounded-full text-[11.5px] font-semibold grid place-items-center shrink-0 mt-0.5", applied ? "bg-[#10B981] text-white" : "bg-ink text-white")}>{applied ? <Icon n="check" s={12} c="#fff" /> : i + 1}</span><div><div className="text-[13.5px] font-semibold leading-snug">{t}</div><p className="text-[12.5px] text-slate2 leading-snug mt-0.5">{d}</p></div></div>)}</div>
+              <div className="mt-3 flex items-center gap-2.5 flex-wrap"><button role="switch" aria-checked={applied} onClick={() => { upd({ applied: !applied }); say(applied ? "Improvisations removed." : "Improvisations applied: score " + score + " to " + Math.round(sumW(WTS, e.v1)) + ", all risks mitigated."); }} className={cx("h-11 pl-5 pr-1.5 rounded-full border text-[13.5px] font-semibold inline-flex items-center gap-3 transition", applied ? "bg-ink text-white border-ink" : "bg-tangerine text-white border-tangerine hover:bg-tangerine-hover")}>{applied ? "Improvisations applied" : "Apply Improvisations"}<span className={cx("h-8 min-w-[52px] px-2.5 rounded-full grid place-items-center text-[11px] font-bold", applied ? "bg-tangerine text-white" : "bg-white/25")}>{applied ? "ON" : "OFF"}</span></button>
+                {applied && <button onClick={() => { upd({ applied: false }); say("Improvisations undone."); }} className="h-11 px-4 rounded-full border border-ink/15 bg-white text-[13px] font-semibold hover:border-tangerine inline-flex items-center gap-1.5"><Icon n="undo" s={14} />Undo</button>}</div></div>
+            <div><Cap>Live effect</Cap>
+              <div className="grid grid-cols-2 gap-2">{[["Idea Score", base0 + " → " + Math.round(sumW(WTS, e.v1)), "+" + (Math.round(sumW(WTS, e.v1)) - base0) + " pts"], ["Future-Proof", fmt1(fut0) + " → " + fmt1(sumW(FWTS, e.f1)), "+" + fmt1(sumW(FWTS, e.f1) - fut0)], ["Policy watchouts", e.gaps.length + " Gaps → Aligned", "via improvisation"], ["Open risks", e.risks.length + " → 0", "All mitigated"]].map(([a, b, c]) => <div key={a} className={cx("rounded-[16px] border px-3 py-2.5 transition-colors", applied ? "bg-[#ECFDF5] border-[#10B981]/30" : "bg-white border-ink/10")}><div className="text-[10.5px] font-semibold uppercase tracking-[.08em] text-silver">{a}</div><div className="dot-font text-[17px] leading-tight mt-1">{b}</div><div className={cx("text-[11.5px]", applied ? "text-[#047857] font-semibold" : "text-slate2")}>{applied ? c : "after applying"}</div></div>)}</div>
+              <div className="mt-3 space-y-2">{e.risks.map(([t, lv, before, after]) => <div key={t} className="rounded-[16px] bg-white border border-ink/10 px-3.5 py-2.5"><div className="flex items-center gap-2 flex-wrap"><span className="text-[13px] font-semibold flex-1 min-w-[160px]">{t}</span><Pill tone={applied ? "ink" : "amber"}>{applied ? "Mitigated" : lv + " · Open"}</Pill></div><div className="grid sm:grid-cols-2 gap-x-3 gap-y-1 mt-1.5 text-[12px] leading-snug"><div className={cx(applied && "line-through text-silver")}><b className="text-slate2">Before:</b> {before}</div><div className={cx(applied ? "text-[#047857]" : "text-silver")}><b>After:</b> {after}</div></div></div>)}</div></div>
           </div>
-        </main>
-      </div>
-      {pm && <ProjectModal proj={pm.view ? projects.find((x) => x.id === pm.view) : null} onCreate={(n) => makeProject(n)} onClose={() => setPm(null)} />}
-      {why && <WhyPop c={why.c} anchor={why.el} onClose={() => setWhy(null)} />}
+        </Sec>
+
+        <Sec n="3" title="AdTech database and library match" sub="What AdTech already has, so the team does not start from zero." id="sec-db">
+          <div className="grid md:grid-cols-3 gap-3">
+            <div className="rounded-[20px] bg-white border border-ink/10 p-4"><Cap>Design system match</Cap><div className="text-[14px] font-semibold leading-snug">{e.db.ds[0]}</div><p className="text-[12.5px] text-slate2 mt-1">{e.db.ds[1]}</p></div>
+            <div className="rounded-[20px] bg-white border border-ink/10 p-4"><Cap>Reusable code and data</Cap><div className="flex flex-wrap gap-1.5">{e.db.code.map((c) => <span key={c} className="font-mono text-[11.5px] bg-ink/[.07] rounded-full px-2.5 h-7 inline-flex items-center">{c}</span>)}</div><p className="text-[12.5px] mt-2"><b className="text-[#047857]">Saves {fmtW(e.scratch - e.base)} weeks</b></p></div>
+            <div className="rounded-[20px] bg-white border border-ink/10 p-4"><Cap>Past tickets and meetings</Cap><div className="flex flex-wrap gap-1.5">{e.db.refs.map((r) => <button key={r[0]} onClick={() => setRef(ref === r[0] ? null : r[0])} aria-pressed={ref === r[0]} className={cx("text-[11.5px] rounded-full px-2.5 h-7 inline-flex items-center border transition", ref === r[0] ? "bg-ink text-white border-ink" : "bg-white border-ink/15 hover:border-tangerine")}>{r[0]}</button>)}</div>
+              {ref ? (() => { const r = e.db.refs.find((x) => x[0] === ref); return <div className="mt-2 rounded-[12px] bg-ink/[.04] px-3 py-2 text-[12px] leading-snug pop"><b>{r[1]}:</b> {r[2]}</div>; })() : <p className="text-[12px] text-slate2 mt-2">Click one to preview.</p>}</div>
+          </div>
+          {isAdmin && <div className="mt-3 rounded-[20px] border border-tangerine/30 bg-gradient-to-r from-tangerine/[.08] to-white/60 p-4" aria-label="Admin only: ecosystem fit"><div className="flex items-center gap-2 mb-2.5"><Pill tone="orange"><Icon n="lock" s={11} />Admin only</Pill><span className="text-[12.5px] font-semibold">Live project and vendor compatibility</span></div>
+            <div className="grid sm:grid-cols-2 gap-3"><div className="rounded-[16px] bg-white border border-ink/10 px-3.5 py-3"><div className="flex items-baseline gap-2"><span className="dot-font text-[26px] leading-none">{e.live[0]}%</span><span className="text-[12px] text-slate2">Compatibility</span></div><div className="text-[12.5px] font-semibold mt-1">{e.live[1]}</div><Pill tone="tint" className="mt-1.5">{e.live[2]}</Pill></div>
+              <div className="rounded-[16px] bg-white border border-ink/10 px-3.5 py-3"><div className="flex items-baseline gap-2"><span className="dot-font text-[26px] leading-none">{e.vendor[0]}%</span><span className="text-[12px] text-slate2">Compatibility</span></div><div className="text-[12.5px] font-semibold mt-1">{e.vendor[1]}</div><Pill tone="line" className="mt-1.5">Pre-existing vendor fit</Pill></div></div></div>}
+          <div className="mt-4 rounded-[20px] bg-white border border-ink/10 p-4"><Cap>Timeline comparison</Cap>
+            <div className="space-y-2.5">{[["Without AdTech Database", e.scratch, "From scratch", "bg-ink/25"], ["With AdTech Database", w, faster + "% saved", "bg-tangerine"]].map(([l, v, t, c]) => <div key={l}><div className="flex items-center gap-2 text-[12.5px] mb-1"><span className="font-semibold flex-1">{l}</span><span className="text-slate2">{t}</span><span className="dot-font text-[18px] leading-none w-[78px] text-right">{fmtW(v)} Wks</span></div><div className="h-3.5 rounded-full bg-ink/[.06] overflow-hidden"><div className={cx("h-full rounded-full transition-all duration-700", c)} style={{ width: (v / e.scratch) * 100 + "%" }} /></div></div>)}</div>
+            <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2" aria-label="4-step pipeline">{ms.map((m, i) => <div key={i} className="rounded-[14px] bg-ink/[.04] px-3 py-2.5 relative"><div className="text-[10.5px] font-semibold uppercase tracking-[.08em] text-tangerine-hover">{label(m)}</div><div className="text-[12.5px] font-semibold mt-0.5 leading-snug">{m.name}</div></div>)}</div></div>
+        </Sec>
+
+        <Sec n="4" title="Team, decision and delivery" sub="Pick the pod, decide, then run the work on Microsoft Teams." id="sec-pod">
+          <Cap>Pod matched from AdTech skills and project history</Cap>
+          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">{pod.map((nm) => { const r = ROST[nm]; const mt = r.m[MK(id)]; return <div key={nm} className="rounded-[20px] bg-white border border-ink/10 p-3.5 relative"><div className="flex items-center gap-2.5"><Avatar ini={r.ini} size={36} dark /><div className="min-w-0 flex-1"><div className="text-[13.5px] font-semibold leading-tight truncate">{nm}</div><div className="text-[11.5px] text-slate2 truncate">{r.role}</div></div></div>
+            <div className="mt-2.5 flex items-center gap-2"><div className="flex-1 h-2 rounded-full bg-ink/[.07] overflow-hidden"><div className="h-full bg-tangerine rounded-full" style={{ width: mt + "%" }} /></div><span className="dot-font text-[16px] leading-none">{mt}%</span></div>
+            <div className="text-[11.5px] text-slate2 mt-1 flex items-center justify-between"><span>Skill and history match</span><span className={cx("font-semibold", r.av === "Available now" ? "text-[#047857]" : "text-[#B45309]")}>{r.av}</span></div>
+            <button onClick={() => rmMember(nm)} aria-label={"Remove " + nm} className="mt-2.5 h-8 px-3 rounded-full border border-ink/15 text-[12px] font-semibold text-slate2 hover:border-[#EF4444] hover:text-[#B91C1C] inline-flex items-center gap-1"><Icon n="x" s={12} />Remove</button></div>; })}
+            <div className="rounded-[20px] border-2 border-dashed border-ink/15 p-3.5 flex flex-col justify-center relative min-h-[150px]">
+              <button onClick={() => setAddOpen(!addOpen)} aria-expanded={addOpen} disabled={!avail.length} className="h-10 rounded-full bg-ink text-white text-[13px] font-semibold hover:bg-ink/85 inline-flex items-center justify-center gap-1.5 disabled:opacity-40"><Icon n="plus" s={14} c="#fff" />Add Member</button>
+              {addOpen && <div className="mt-2 rounded-[16px] bg-white border border-ink/10 p-1 pop max-h-[220px] overflow-y-auto" role="listbox" aria-label="Add a member">{avail.map((nm) => <button key={nm} role="option" onClick={() => addMember(nm)} className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-ink/[.05] text-left"><Avatar ini={ROST[nm].ini} size={26} dark /><span className="flex-1 min-w-0"><span className="block text-[12.5px] font-semibold truncate">{nm}</span><span className="block text-[11px] text-slate2 truncate">{ROST[nm].role}</span></span><span className="dot-font text-[14px]">{ROST[nm].m[MK(id)]}%</span></button>)}</div>}
+              {!addOpen && <p className="text-[11.5px] text-slate2 text-center mt-2">{n} of {e.need} slots filled</p>}</div></div>
+
+          <div className="mt-5 rounded-[22px] bg-white border border-ink/10 p-4"><Cap>Governance decision</Cap>
+            <div className="flex flex-wrap items-center gap-2">
+              <button onClick={() => decide("Approved")} disabled={!isAdmin} className={cx("h-11 px-5 rounded-full text-[13.5px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45", status === "Approved" ? "bg-[#10B981] text-white" : "bg-tangerine text-white hover:bg-tangerine-hover")}><Icon n="check" s={15} c="#fff" />Approve Idea</button>
+              <button onClick={() => decide("Needs Revision")} disabled={!isAdmin} className={cx("h-11 px-5 rounded-full border text-[13.5px] font-semibold disabled:opacity-45", status === "Needs Revision" ? "bg-[#F59E0B] text-white border-[#F59E0B]" : "bg-white border-ink/15 hover:border-tangerine")}>Needs Revision</button>
+              <button onClick={() => decide("Parked")} disabled={!isAdmin} className={cx("h-11 px-5 rounded-full border text-[13.5px] font-semibold disabled:opacity-45", status === "Parked" ? "bg-slate2 text-white border-slate2" : "bg-white border-ink/15 hover:border-tangerine")}>Park Idea</button>
+              {decided && isAdmin && <button onClick={reset} className="h-11 px-4 rounded-full text-[12.5px] font-semibold text-slate2 underline underline-offset-2">Reopen</button>}
+            </div>
+            <input value={st.comment} onChange={(ev) => upd({ comment: ev.target.value })} disabled={!isAdmin} placeholder="Committee comment (optional)" aria-label="Committee comment" className="mt-3 w-full h-11 rounded-[14px] border border-ink/12 bg-white px-3.5 text-[13px] outline-none focus:border-tangerine disabled:bg-ink/[.04]" />
+            <p className="mt-2 text-[12px] text-slate2">{!isAdmin ? "You are signed in as a User. Only the Admin can decide. Switch the account in the header to try it." : decided ? "Recorded as " + status + " by " + me.name + (st.comment ? ": “" + st.comment + "”" : ".") : "Waiting for a decision from " + PERSONAS[0].name + "."}</p></div>
+
+          {status === "Approved" && <div className="mt-5 grid lg:grid-cols-2 gap-4 rise">
+            <div className="rounded-[22px] bg-white border border-ink/10 p-4"><Cap>Implementation and impact tracker</Cap>
+              <div className="flex items-center gap-1.5 flex-wrap mb-3">{pod.map((nm) => <span key={nm} className="inline-flex items-center gap-1.5 rounded-full bg-ink/[.06] pl-1 pr-2.5 h-7 text-[11.5px] font-semibold"><Avatar ini={ROST[nm].ini} size={22} dark />{nm.split(" ")[0]}</span>)}</div>
+              <div className="space-y-2.5">{ms.map((m, i) => { const f = clamp((st.wk - m.s) / (m.end - m.s), 0, 1); return <div key={i}><div className="flex items-center text-[12px] mb-1"><span className="font-semibold flex-1">{label(m)} · {m.name}</span><span className="text-slate2">{Math.round(f * 100)}%</span></div><div className="h-2.5 rounded-full bg-ink/[.07] overflow-hidden"><div className={cx("h-full rounded-full transition-all duration-500", f >= 1 ? "bg-[#10B981]" : "bg-tangerine")} style={{ width: f * 100 + "%" }} /></div></div>; })}</div>
+              <div className="mt-3 flex items-center gap-2 flex-wrap"><button onClick={() => upd({ wk: Math.min(maxWk, st.wk + 1) })} disabled={st.wk >= maxWk} className="h-9 px-4 rounded-full bg-ink text-white text-[12.5px] font-semibold hover:bg-ink/85 disabled:opacity-40">Simulate next week</button><span className="text-[12px] text-slate2">Week {Math.min(st.wk, maxWk)} of {fmtW(w)}</span>{st.wk > 0 && <button onClick={() => upd({ wk: 0 })} className="text-[12px] text-slate2 underline underline-offset-2">Reset</button>}</div>
+              <div className="mt-3 grid gap-2"><div className="rounded-[14px] bg-ink/[.05] px-3.5 py-2.5 text-[12.5px]"><b>Planned:</b> {e.plan[0] ? e.plan[0] + "% Cloud Cut & " : ""}{e.plan[1]} hrs/wk {id === "IDEA-FUSION-01" ? "QA Saved" : "Saved"}</div>
+                <div className="rounded-[14px] bg-[#ECFDF5] border border-[#10B981]/25 px-3.5 py-2.5 text-[12.5px] text-[#047857]"><b>Realised (Simulated):</b> {e.real[0] ? e.real[0] + "% Cloud Cut & " : ""}{e.real[1]} hrs/wk Saved<div className="text-[11.5px] mt-0.5 opacity-80">To date: {e.real[0] ? fmt1(e.real[0] * frac) + "% & " : ""}{fmt1(e.real[1] * frac)} hrs/wk</div></div></div></div>
+            <div className="rounded-[22px] bg-gradient-to-br from-[#EEF0FF] via-white to-white border border-[#5B5FC7]/25 p-4"><div className="flex items-center gap-2 mb-2"><span className="h-8 w-8 rounded-lg bg-[#5B5FC7] grid place-items-center text-white text-[13px] font-bold">T</span><div><div className="text-[10.5px] font-semibold uppercase tracking-[.08em] text-[#4B4FB5]">Microsoft Teams kickoff</div><div className="text-[14px] font-semibold leading-tight">Idea Approved! Ready to start execution on Microsoft Teams.</div></div></div>
+              {editP ? <textarea value={prompt} onChange={(ev) => upd({ prompt: ev.target.value })} rows={5} aria-label="Teams prompt" className="w-full rounded-[14px] border border-[#5B5FC7]/40 bg-white px-3.5 py-2.5 text-[13px] leading-snug outline-none focus:border-[#5B5FC7]" /> : <p className="rounded-[14px] bg-white border border-ink/10 px-3.5 py-3 text-[13px] leading-snug">{prompt}</p>}
+              <div className="mt-3 flex flex-wrap gap-2"><button onClick={send} disabled={st.sent || !n} className="h-10 px-4 rounded-full bg-[#5B5FC7] text-white text-[13px] font-semibold hover:bg-[#4B4FB5] disabled:opacity-60">{st.sent ? "Sent via Microsoft Teams" : "Send & Invite via MS Teams"}</button><button onClick={() => setEditP(!editP)} className="h-10 px-4 rounded-full border border-ink/15 bg-white text-[13px] font-semibold hover:border-tangerine">{editP ? "Done editing" : "Edit Prompt Manually"}</button></div>
+              {(sentCard || st.sent) && <div className="mt-3 rounded-[16px] bg-white border border-[#5B5FC7]/25 p-3 pop" aria-live="polite"><div className="flex items-center gap-2 text-[11.5px] text-slate2"><span className="h-2 w-2 rounded-full bg-[#10B981]" />Posted in Microsoft Teams · #{id}-Pod</div><p className="text-[12.5px] mt-1.5 leading-snug"><b>RABA 7:</b> Channel created. Invited {pod.join(", ") || "no one yet"}. Shared the {fmtW(w)}-week plan and the {e.bundle} code bundle.</p></div>}</div>
+          </div>}
+          {status === "Needs Revision" && <p className="mt-4 rounded-[16px] bg-[#FFFBEB] border border-[#F59E0B]/30 px-4 py-3 text-[12.5px] text-[#92400E]">Sent back to the author{st.comment ? " with the note: “" + st.comment + "”" : ""}. Apply improvisations and ask for another review.</p>}
+          {status === "Parked" && <p className="mt-4 rounded-[16px] bg-ink/[.05] px-4 py-3 text-[12.5px] text-slate2">Parked for now. It stays on Page 1 and can be reopened at any time.</p>}
+        </Sec>
+        <p className="text-center text-[11.5px] sm:text-[12px] text-silver leading-snug">AI-generated synthesis by RABA 7 — scores, risks and plans may contain hallucinations and require human verification. <span className="font-mono">POL-AI-01</span></p>
+      </main>
+      {sheet && <ScoreSheet e={e} kind={sheet} applied={applied} onClose={() => setSheet(null)} />}
+      {proto && <Prototype ideaId={id} me={me.name} onClose={() => setProto(false)} />}
       <Toast t={toast} />
     </div>
   );
 }
-function Seg({ label, value, onChange, opts }) {
-  return <div className="flex items-center gap-2.5 flex-wrap"><span className="text-[11px] font-semibold uppercase tracking-[.08em] text-silver">{label}</span><div className="inline-flex rounded-full bg-ink/[.06] p-1" role="group" aria-label={label}>{opts.map(([k, l]) => <button key={k} onClick={() => onChange(k)} aria-pressed={value === k} className={cx("h-8 px-3.5 rounded-full text-[12.5px] font-semibold transition whitespace-nowrap", value === k ? "bg-white shadow text-ink" : "text-slate2 hover:text-ink")}>{l}</button>)}</div></div>;
-}
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+ReactDOM.createRoot(document.getElementById("root")).render(<ExecApp />);

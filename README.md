@@ -66,3 +66,6 @@ Note: the slicer counts add up to 8 only because IDEA-008 (AI unit tests) is gro
 - Ideas are expandable line items (Expand all / Collapse all).
 - "Rank Top N Ideas" only appears when more than 3 ideas are eligible (Top 3), or exactly 3 (Top 2); otherwise it is hidden.
 - New "Merged Ideas" topic: grouping by topic, step-by-step duplicate reasoning, similarity, per-person contribution, ideas kept separate, and a renamable merge file with Undo / Merge again.
+
+### Page 2: Executive Review (`executive-dashboard.html`)
+Idea switcher (FUSION-01, 007, 004), lineage pill and status stepper, a sticky 5-KPI ribbon (score, future-proof, risks, timeline, pod) that recalculates live, locked policy check, 3-model scoring with clickable criteria breakdown, Apply / Undo improvisations, AdTech database match, Admin-only ecosystem fit, editable pod, Admin decision bar and, after approval, an impact tracker plus Microsoft Teams kickoff. Role and decisions are shared with Page 1 through local storage. `Build Sample Prototype` opens the same simulator from Page 2, Page 1 rows and the Teams meeting summary (`archive/src-v7/exec/proto.jsx`). The previous version is kept as `exec-v1.jsx`.
