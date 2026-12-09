@@ -67,14 +67,14 @@ const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?
 const INITIAL = {
   wstep: 0, riskOk: {}, reuseAdd: {}, extra: [], meeting: "idle", meetingLines: 0, mlink: "", mset: { transcript: true, ideas: true, notes: true, answer: true, simplify: true, research: true, prototype: true, muted: false },
   fused: false, opened: false, selected: "IDEA-FUSION-01", mode: "auto", brain: "claude",
-  improved: {}, edits: {}, dashHide: {}, rescued: false, vaultRequested: false, vaultApproved: false, vaultSeen: false, usedPalette: false, podConfirmed: false, built: {}, exec: {}, ms: {}, audit: [],
+  improved: {}, edits: {}, hideLeft: false, hideRight: false, rescued: false, vaultRequested: false, vaultApproved: false, vaultSeen: false, usedPalette: false, podConfirmed: false, built: {}, exec: {}, ms: {}, audit: [],
   status: { "IDEA-FUSION-01": "Under Review", "IDEA-007": "Under Review", "IDEA-004": "Submitted", "IDEA-005": "Under Review", "IDEA-006": "Under Review", "IDEA-008": "Under Review" },
   comments: {
     "IDEA-FUSION-01": [{ who: "vikram", text: "Strong merge. Please make sure all three authors get co-credit.", tag: "Committee" }],
     "IDEA-007": [{ who: "divya", text: "SEC-AUDIT-109 is still open — this would close it for good.", tag: "Submitter note" }], "IDEA-004": [],
   },
 };
-const KEY = "raba7.v7.";
+const KEY = "raba7.v8.";
 
 function ChatPane({ thread, prefs, setPrefs, user, save, pending, clearPending, onIdea, onNav, onBatch }) {
   const chat = useChat(thread.msgs, (m) => save(thread.id, m)); const ran = useRef(false);
@@ -159,14 +159,16 @@ function App() {
   const title = view === "dashboard" ? "Dashboard" : view === "chat" ? "Chat" : view === "meeting" ? "Meeting" : view === "library" ? "Library" : "";
   return (
     <div className="h-screen flex overflow-hidden">
-      <aside className="hidden lg:block shrink-0">{side}</aside>
+      {!s.hideLeft && <aside className="hidden lg:block shrink-0">{side}</aside>}
       <Toasts /><Palette open={pal} onClose={() => setPal(false)} cmds={cmds} ask={(q) => newChat(q)} /><Guide tasks={tasks} />
       {nav && <div className="lg:hidden fixed inset-0 z-40 flex"><div className="shadow-2xl">{side}</div><div className="flex-1 bg-ink/30" onClick={() => setNav(false)} /></div>}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-16 shrink-0 flex items-center gap-3 px-4 border-b border-white/60 glass">
           <button className="lg:hidden h-9 w-9 grid place-items-center rounded-lg hover:bg-ink/[.05]" onClick={() => setNav(true)} aria-label="Open menu"><Icon n="menu" s={20} /></button>
+          <button className="hidden lg:flex items-center gap-2 h-9 px-3 rounded-lg hover:bg-ink/[.06] text-[13px] text-slate2" onClick={() => set({ hideLeft: !s.hideLeft })} aria-pressed={!s.hideLeft} title={s.hideLeft ? "Show the left sidebar" : "Hide the left sidebar"}><Icon n="side" s={18} />{s.hideLeft ? "Show menu" : "Hide menu"}</button>
           <div className="flex-1 min-w-0 text-[15px] font-semibold truncate">{view === "idea" ? <button onClick={() => go(0)} className="flex items-center gap-1 text-slate2 hover:text-ink font-medium"><Icon n="back" s={16} />Dashboard</button> : title}</div>
           <button onClick={() => setPal(true)} className="hidden sm:flex items-center gap-2 h-10 px-4 rounded-full glass text-[13px] text-slate2 hover:text-ink" aria-label="Open command palette"><Icon n="search" s={14} />Search<kbd className="text-[10.5px] text-silver border border-ink/15 rounded px-1">⌘K</kbd></button>
+          <button className="hidden xl:flex items-center gap-2 h-9 px-3 rounded-lg hover:bg-ink/[.06] text-[13px] text-slate2" onClick={() => set({ hideRight: !s.hideRight })} aria-pressed={!s.hideRight} title={s.hideRight ? "Show the page outline" : "Hide the page outline"}><span className="inline-block -scale-x-100"><Icon n="side" s={18} /></span>{s.hideRight ? "Show outline" : "Hide outline"}</button>
           <OutlineMenu o={outline} />
         </header>
         <div className="flex-1 min-h-0 flex">
@@ -183,7 +185,7 @@ function App() {
             {view === "library" && <LibraryPage s={s} set={set} me={me} isAdmin={isAdmin} openIdea={openIdea} />}
             {view === "meeting" && <MeetingPage s={s} set={set} me={me} prefs={prefs} setPrefs={setPrefs} go={navTo} />}
           </main>
-          <OutlineRail o={outline} />
+          {!s.hideRight && <OutlineRail o={outline} />}
         </div>
       </div>
     </div>

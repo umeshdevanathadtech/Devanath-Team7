@@ -1875,8 +1875,6 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
   const fuse = () => { setFusing(true); setTimeout(() => { set({ fused: true }); setFusing(false); audit(set, me, "Merged IDEA-001, 002 and 003 into one idea"); }, 900); };
   const others = ["IDEA-005", "IDEA-006"]; const rescueScore = s.rescued ? RESCUE.to : RESCUE.from;
   const pending = Object.keys(st).filter((k) => st[k] === "Under Review").length;
-  const hide = s.dashHide || {}; const tog = (k) => set((st) => ({ dashHide: { ...st.dashHide, [k]: !st.dashHide?.[k] } }));
-  const SECS = [["merge", s.fused ? "Merged" : "Merge"], ["rank", "Ranking"], ["rescue", "Rescue clinic"], ["submitted", "Submitted"], ["more", "More ideas"]];
   const stats = [[String(all.length), "submitted"], [s.fused ? "1" : "3", s.fused ? "merged into 1" : "to merge"], [s.fused ? String(TOP["IDEA-FUSION-01"].confidence) : "—", "top score"], [String(rescueScore), s.rescued ? "rescued" : "needs rescue"]];
   return (
     <Page wide>
@@ -1885,11 +1883,8 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           <p className="text-slate2 text-[15px] max-w-[54ch]">Merge the copies, then see the ranking. Open a top idea to go step by step.</p></div>
         <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">{stats.map(([v, l]) => <div key={l} className="rounded-[18px] tile px-1.5 sm:px-4 py-2.5 text-center sm:text-left min-w-0"><div className="dot-font text-[22px] sm:text-[28px] leading-none">{v}</div><div className="text-[10.5px] sm:text-[12px] leading-tight text-slate2 mt-1">{l}</div></div>)}</div>
       </header>
-      <div className="flex flex-wrap items-center gap-2 mb-5" role="group" aria-label="Show or hide sections"><span className="text-[12.5px] text-slate2 mr-1">Show:</span>
-        {SECS.map(([k, l]) => <button key={k} onClick={() => tog(k)} aria-pressed={!hide[k]} className={cx("h-8 px-3.5 rounded-full text-[12.5px] font-medium transition", hide[k] ? "bg-ink/[.06] text-silver line-through" : "bg-ink text-white")}>{l}</button>)}
-        {Object.values(hide).some(Boolean) && <button onClick={() => set({ dashHide: {} })} className="h-8 px-3 text-[12.5px] underline text-slate2">Show all</button>}</div>
       <div className="space-y-4">
-        {!hide.merge && <Acc key={"m" + s.fused} open={!s.fused} onHide={() => tog("merge")} title={s.fused ? "Copies merged" : "Merge copies"} meta={s.fused ? "3 ideas became 1" : "3 copies · 84% overlap"} dark={!s.fused}>
+        {<Acc key={"m" + s.fused} open={!s.fused} title={s.fused ? "Copies merged" : "Merge copies"} meta={s.fused ? "3 ideas became 1" : "3 copies · 84% overlap"} dark={!s.fused}>
           {!s.fused ? (
           <div className="rounded-[28px] glass-dark dots-dark p-7 sm:p-8">
             <div className="flex flex-wrap items-start gap-6">
@@ -1905,26 +1900,26 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           )}
         </Acc>}
 
-        {!hide.rank && <Acc open onHide={() => tog("rank")} title="Ranking" meta={s.fused ? "Top 3 by score" : "Merge first"}>
+        {<Acc open title="Ranking" meta={s.fused ? "Top 3 by score" : "Merge first"}>
           {!s.fused ? <div className="rounded-[24px] tile border-dashed p-8 text-center dots-light"><div className="dot-font text-[36px] mb-1 text-silver">?</div><p className="text-slate2 text-[14.5px]">Merge the copies first. Then RABA 7 ranks every idea by score.</p></div> : (
             <div className="grid md:grid-cols-3 gap-4">{topIds.map((id) => <RankCard key={id} id={id} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
           )}
         </Acc>}
 
-        {!hide.rescue && s.fused && <div id="rescue" className="rounded-[26px] ring-2 ring-tangerine/50"><Acc onHide={() => tog("rescue")} title="#4 · Rescue clinic" meta={s.rescued ? "Rescued, in the review queue" : "Too vague to rank. RABA 7 can help."}>
+        {s.fused && <div id="rescue" className="rounded-[26px] ring-2 ring-tangerine/50"><Acc title="#4 · Rescue clinic" meta={s.rescued ? "Rescued, in the review queue" : "Too vague to rank. RABA 7 can help."}>
               <div className="px-6 sm:px-8 pt-6 flex flex-wrap items-center gap-3"><span className="dot-font text-[26px] text-tangerine">#4</span><Pill tone="ink">Rescue clinic</Pill><span className="text-[13.5px] text-slate2">{s.rescued ? "Rescued and moved into the review queue." : "Too vague to rank — RABA 7 can help the author fix it."}</span></div>
               <div className="p-3 sm:p-4"><Rescue s={s} set={set} me={me} bare /></div>
               <div className="px-6 sm:px-8 pb-6"><div className="text-[11px] font-semibold uppercase tracking-[.1em] text-silver mb-2">Related video</div><Reading id="IDEA-008" compact /></div>
         </Acc></div>}
 
-        {!hide.submitted && <Acc onHide={() => tog("submitted")} title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : "")}>
+        {<Acc title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : "")}>
           <div className="rounded-[24px] tile divide-y divide-ink/8 overflow-hidden mb-4">
             {all.map((i) => <SubmittedRow key={i.id} idea={i} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} merged={s.fused && DUP_IDS.includes(i.id)} />)}
           </div>
           <AddIdea me={me} set={set} openMeeting={openMeeting} />
         </Acc>}
 
-        {!hide.more && s.fused && <Acc onHide={() => tog("more")} title="More ideas" meta="2 smaller ideas"><div className="rounded-[24px] tile divide-y divide-ink/8 overflow-hidden">
+        {s.fused && <Acc title="More ideas" meta="2 smaller ideas"><div className="rounded-[24px] tile divide-y divide-ink/8 overflow-hidden">
               {others.map((id) => <div key={id} className="flex flex-wrap items-center gap-4 px-6 sm:px-8 py-6"><Avatar id={id === "IDEA-005" ? "priya" : "arjun"} size={44} /><div className="flex-1 min-w-[220px]"><div className="text-[19px] font-semibold tracking-tight">{P(id).title}</div><div className="text-[14px] text-slate2">{P(id).short}</div></div><Pill>{id === "IDEA-005" ? "Quick win" : "Facilities"}</Pill></div>)}
         </div></Acc>}
       </div>
@@ -2690,14 +2685,14 @@ const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?
 const INITIAL = {
   wstep: 0, riskOk: {}, reuseAdd: {}, extra: [], meeting: "idle", meetingLines: 0, mlink: "", mset: { transcript: true, ideas: true, notes: true, answer: true, simplify: true, research: true, prototype: true, muted: false },
   fused: false, opened: false, selected: "IDEA-FUSION-01", mode: "auto", brain: "claude",
-  improved: {}, edits: {}, dashHide: {}, rescued: false, vaultRequested: false, vaultApproved: false, vaultSeen: false, usedPalette: false, podConfirmed: false, built: {}, exec: {}, ms: {}, audit: [],
+  improved: {}, edits: {}, hideLeft: false, hideRight: false, rescued: false, vaultRequested: false, vaultApproved: false, vaultSeen: false, usedPalette: false, podConfirmed: false, built: {}, exec: {}, ms: {}, audit: [],
   status: { "IDEA-FUSION-01": "Under Review", "IDEA-007": "Under Review", "IDEA-004": "Submitted", "IDEA-005": "Under Review", "IDEA-006": "Under Review", "IDEA-008": "Under Review" },
   comments: {
     "IDEA-FUSION-01": [{ who: "vikram", text: "Strong merge. Please make sure all three authors get co-credit.", tag: "Committee" }],
     "IDEA-007": [{ who: "divya", text: "SEC-AUDIT-109 is still open — this would close it for good.", tag: "Submitter note" }], "IDEA-004": [],
   },
 };
-const KEY = "raba7.v7.";
+const KEY = "raba7.v8.";
 
 function ChatPane({ thread, prefs, setPrefs, user, save, pending, clearPending, onIdea, onNav, onBatch }) {
   const chat = useChat(thread.msgs, (m) => save(thread.id, m)); const ran = useRef(false);
@@ -2782,14 +2777,16 @@ function App() {
   const title = view === "dashboard" ? "Dashboard" : view === "chat" ? "Chat" : view === "meeting" ? "Meeting" : view === "library" ? "Library" : "";
   return (
     <div className="h-screen flex overflow-hidden">
-      <aside className="hidden lg:block shrink-0">{side}</aside>
+      {!s.hideLeft && <aside className="hidden lg:block shrink-0">{side}</aside>}
       <Toasts /><Palette open={pal} onClose={() => setPal(false)} cmds={cmds} ask={(q) => newChat(q)} /><Guide tasks={tasks} />
       {nav && <div className="lg:hidden fixed inset-0 z-40 flex"><div className="shadow-2xl">{side}</div><div className="flex-1 bg-ink/30" onClick={() => setNav(false)} /></div>}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-16 shrink-0 flex items-center gap-3 px-4 border-b border-white/60 glass">
           <button className="lg:hidden h-9 w-9 grid place-items-center rounded-lg hover:bg-ink/[.05]" onClick={() => setNav(true)} aria-label="Open menu"><Icon n="menu" s={20} /></button>
+          <button className="hidden lg:flex items-center gap-2 h-9 px-3 rounded-lg hover:bg-ink/[.06] text-[13px] text-slate2" onClick={() => set({ hideLeft: !s.hideLeft })} aria-pressed={!s.hideLeft} title={s.hideLeft ? "Show the left sidebar" : "Hide the left sidebar"}><Icon n="side" s={18} />{s.hideLeft ? "Show menu" : "Hide menu"}</button>
           <div className="flex-1 min-w-0 text-[15px] font-semibold truncate">{view === "idea" ? <button onClick={() => go(0)} className="flex items-center gap-1 text-slate2 hover:text-ink font-medium"><Icon n="back" s={16} />Dashboard</button> : title}</div>
           <button onClick={() => setPal(true)} className="hidden sm:flex items-center gap-2 h-10 px-4 rounded-full glass text-[13px] text-slate2 hover:text-ink" aria-label="Open command palette"><Icon n="search" s={14} />Search<kbd className="text-[10.5px] text-silver border border-ink/15 rounded px-1">⌘K</kbd></button>
+          <button className="hidden xl:flex items-center gap-2 h-9 px-3 rounded-lg hover:bg-ink/[.06] text-[13px] text-slate2" onClick={() => set({ hideRight: !s.hideRight })} aria-pressed={!s.hideRight} title={s.hideRight ? "Show the page outline" : "Hide the page outline"}><span className="inline-block -scale-x-100"><Icon n="side" s={18} /></span>{s.hideRight ? "Show outline" : "Hide outline"}</button>
           <OutlineMenu o={outline} />
         </header>
         <div className="flex-1 min-h-0 flex">
@@ -2806,7 +2803,7 @@ function App() {
             {view === "library" && <LibraryPage s={s} set={set} me={me} isAdmin={isAdmin} openIdea={openIdea} />}
             {view === "meeting" && <MeetingPage s={s} set={set} me={me} prefs={prefs} setPrefs={setPrefs} go={navTo} />}
           </main>
-          <OutlineRail o={outline} />
+          {!s.hideRight && <OutlineRail o={outline} />}
         </div>
       </div>
     </div>
