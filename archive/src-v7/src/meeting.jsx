@@ -69,7 +69,7 @@ function MeetingPage({ s, set, me, prefs, setPrefs, go }) {
   return (
     <Page wide>
       <header className="mb-12 rise">
-        <h1 className="text-[36px] sm:text-[52px] font-semibold tracking-[-0.04em] leading-[1.02] mb-4">Meeting</h1>
+        <h1 className="text-[36px] sm:text-[52px] font-semibold tracking-[-0.035em] leading-[1.12] mb-4">Meeting</h1>
         <p className="text-slate2 text-[17px] max-w-[54ch]">Join a call, or create one. RABA 7 joins as a team member: it listens, explains ideas in simple words, builds a quick prototype, finds articles and answers questions. Choose what it does first.</p>
       </header>
 

@@ -95,22 +95,47 @@ function AddIdea({ me, set, openMeeting }) {
   );
 }
 
+function IdeaLine({ idea, s, open, onToggle }) {
+  const dup = DUP_IDS.includes(idea.id); const p = P(idea.id); const title = p.title || idea.title;
+  const tag = idea.isNew ? ["New", "orange"] : dup ? (s.fused ? ["Merged → #1", "slate"] : ["To merge", "orange"]) : TOP[idea.id] ? ["Top 3", "ink"] : idea.id === "IDEA-008" ? ["Rescue", "orange"] : ["Stands alone", "slate"];
+  return (
+    <div className={cx("border-b border-ink/8 last:border-0 transition", dup && s.fused && "opacity-55")}>
+      <button onClick={onToggle} aria-expanded={open} className="w-full flex items-center gap-3 px-4 sm:px-5 py-3 text-left hover:bg-white/60 transition">
+        <Avatar id={idea.by} size={30} />
+        <span className="font-mono text-[10.5px] text-silver shrink-0 hidden sm:block">{idea.id.replace("IDEA-", "")}</span>
+        <span className="flex-1 min-w-0"><span className="block text-[14.5px] font-semibold leading-snug sm:truncate">{title}</span><span className="hidden sm:block text-[12.5px] text-slate2 leading-snug truncate">{p.short || idea.problem}</span><span className="sm:hidden mt-1.5 flex"><Pill tone={tag[1]}>{tag[0]}</Pill></span></span>
+        <span className="hidden sm:inline-flex shrink-0"><Pill tone={tag[1]}>{tag[0]}</Pill></span>
+        <span className={cx("text-silver transition shrink-0", open && "rotate-180")}><Icon n="down" s={16} /></span>
+      </button>
+      {open && <div className="px-4 sm:px-5 pb-4 sm:pl-[78px] rise"><div className="rounded-[18px] bg-ink/[.035] p-4 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[13.5px] leading-relaxed">
+        <div className="sm:col-span-2 text-[12px] text-slate2">Submitted by <b className="text-ink">{PEOPLE[idea.by].name}</b> · {idea.dept}</div>
+        <div><Label className="mb-1">The problem</Label>{idea.problem}</div><div><Label className="mb-1">How it would work</Label>{idea.mechanism}</div>
+        <div><Label className="mb-1">Effort</Label>{idea.effort}</div><div><Label className="mb-1">Expected impact</Label>{idea.impact}</div></div></div>}
+    </div>
+  );
+}
 function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
   const st = s.status; const [openId, setOpenId] = useState(null); const [fusing, setFusing] = useState(false);
   const all = [...IDEAS, ...s.extra.map((x) => ({ id: x.id, by: x.by, dept: "New", isNew: true, title: x.title, problem: x.raw, mechanism: "Added from the dashboard", effort: "To be assessed", impact: "To be assessed" }))];
   const fuse = () => { setFusing(true); setTimeout(() => { set({ fused: true }); setFusing(false); audit(set, me, "Merged IDEA-001, 002 and 003 into one idea"); }, 900); };
   const others = ["IDEA-005", "IDEA-006"]; const rescueScore = s.rescued ? RESCUE.to : RESCUE.from;
   const pending = Object.keys(st).filter((k) => st[k] === "Under Review").length;
-  const stats = [[String(all.length), "submitted"], [s.fused ? "1" : "3", s.fused ? "merged into 1" : "to merge"], [s.fused ? String(TOP["IDEA-FUSION-01"].confidence) : "—", "top score"], [String(rescueScore), s.rescued ? "rescued" : "needs rescue"]];
+  const stats = [[String(all.length), "submitted"], [s.fused ? "1" : "3", s.fused ? "merged" : "to merge"], [s.fused ? String(TOP["IDEA-FUSION-01"].confidence) : "—", "top score"], [String(rescueScore), s.rescued ? "rescued" : "needs rescue"]];
   return (
     <Page wide>
       <header className="mb-5 rise flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.035em] leading-[1.04] mb-1.5">Your ideas.</h1>
+        <div><h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.035em] leading-[1.12] mb-1.5">Your ideas.</h1>
           <p className="text-slate2 text-[15px] max-w-[54ch]">Merge the copies, then see the ranking. Open a top idea to go step by step.</p></div>
         <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">{stats.map(([v, l]) => <div key={l} className="rounded-[18px] tile px-1.5 sm:px-4 py-2.5 text-center sm:text-left min-w-0"><div className="dot-font text-[22px] sm:text-[28px] leading-none">{v}</div><div className="text-[10.5px] sm:text-[12px] leading-tight text-slate2 mt-1">{l}</div></div>)}</div>
       </header>
       <div className="space-y-4">
-        {<Acc open title={s.fused ? "Ideas · merged" : "Ideas & merge"} meta={s.fused ? "3 ideas became 1" : "3 copies · 84% overlap"}>
+        {<Acc open title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : " · 3 to merge")}>
+          <div className="rounded-[22px] tile overflow-hidden mb-4">{all.map((i) => <IdeaLine key={i.id} idea={i} s={s} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} />)}</div>
+          <AddIdea me={me} set={set} openMeeting={openMeeting} />
+        </Acc>}
+
+
+        {<Acc open title={s.fused ? "Merged" : "Merge copies"} meta={s.fused ? "3 ideas became 1" : "3 copies · 84% overlap"}>
           {!s.fused ? (
           <div className="rounded-[22px] tile border-l-4 !border-l-tangerine p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-4">
@@ -123,9 +148,6 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           <div className="rounded-[28px] glass p-6 sm:p-8 pop flex flex-wrap items-center gap-5"><span className="h-11 w-11 rounded-full bg-ink grid place-items-center"><Icon n="check" s={18} c="#F26522" /></span>
             <div className="flex-1 min-w-[240px]"><div className="text-[12px] text-silver font-mono">IDEA-FUSION-01 · from IDEA-001 + 002 + 003</div><div className="text-[20px] font-semibold tracking-tight">{P("IDEA-FUSION-01").title}</div></div><AvatarStack ids={["rohan", "meera", "karthik"]} size={34} /></div>
           )}
-          <div className="mt-4"><div className="flex items-center justify-between mb-1.5"><Label>Everything submitted · {all.length}</Label><span className="text-[11.5px] text-silver">{s.fused ? "3 merged" : "3 to merge"}</span></div>
-            <div className="grid sm:grid-cols-2 gap-x-6">{all.map((i) => { const dup = DUP_IDS.includes(i.id); const tag = dup ? (s.fused ? ["Merged → #1", "slate"] : ["To merge", "orange"]) : TOP[i.id] ? ["Top 3", "ink"] : i.id === "IDEA-008" ? ["Rescue", "orange"] : ["Stands alone", "slate"];
-              return <div key={i.id} className={cx("flex items-center gap-2 py-1.5 border-b border-ink/8 text-[13px] min-w-0", dup && s.fused && "opacity-55")}><span className="font-mono text-[10.5px] text-silver shrink-0">{i.id.replace("IDEA-", "")}</span><span className="flex-1 min-w-0 truncate">{i.title}</span><Pill tone={tag[1]}>{tag[0]}</Pill></div>; })}</div></div>
         </Acc>}
 
         {<Acc open title="Ranking" meta={s.fused ? "Top 3 by score" : "Merge first"}>
@@ -139,13 +161,6 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
               <div className="p-3 sm:p-4"><Rescue s={s} set={set} me={me} bare /></div>
               <div className="px-6 sm:px-8 pb-6"><div className="text-[11px] font-semibold uppercase tracking-[.1em] text-silver mb-2">Related video</div><Reading id="IDEA-008" compact /></div>
         </Acc></div>}
-
-        {<Acc title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : "")}>
-          <div className="rounded-[24px] tile divide-y divide-ink/8 overflow-hidden mb-4">
-            {all.map((i) => <SubmittedRow key={i.id} idea={i} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} merged={s.fused && DUP_IDS.includes(i.id)} />)}
-          </div>
-          <AddIdea me={me} set={set} openMeeting={openMeeting} />
-        </Acc>}
 
         {s.fused && <Acc title="More ideas" meta="2 smaller ideas"><div className="rounded-[24px] tile divide-y divide-ink/8 overflow-hidden">
               {others.map((id) => <div key={id} className="flex flex-wrap items-center gap-4 px-6 sm:px-8 py-6"><Avatar id={id === "IDEA-005" ? "priya" : "arjun"} size={44} /><div className="flex-1 min-w-[220px]"><div className="text-[19px] font-semibold tracking-tight">{P(id).title}</div><div className="text-[14px] text-slate2">{P(id).short}</div></div><Pill>{id === "IDEA-005" ? "Quick win" : "Facilities"}</Pill></div>)}
@@ -196,7 +211,7 @@ function Overview({ s, set, user, me, prefs, setPrefs, go }) {
     <div className="space-y-5">
       <section className="rounded-[28px] glass p-6 sm:p-8 rise">
         <div className="flex items-center gap-3 mb-3"><span className="dot-font text-[26px] text-tangerine">#{t.rank}</span><StatusPill s={st} /></div>
-        <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.05] mb-2">{p.title}</h1>
+        <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.12] mb-2">{p.title}</h1>
         <p className="text-slate2 text-[16px] max-w-[60ch]">{p.short}</p>
         <div className="flex items-center gap-3 text-[13.5px] text-slate2 mt-4"><AvatarStack ids={t.authors} size={28} /><span>{t.authors.map((a) => PEOPLE[a].name).join(", ")}</span></div>
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">{stats.map(([a, b], i) => <div key={b} className={cx("rounded-[20px] px-4 py-3.5", i === 0 ? "glass-dark dots-dark text-white" : "tile")}><div className={cx("dot-font text-[28px] leading-none", i === 0 && "text-tangerine")}>{a}</div><div className={cx("text-[12px] mt-1.5", i === 0 ? "text-white/60" : "text-slate2")}>{b}</div></div>)}</div>
