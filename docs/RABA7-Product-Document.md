@@ -43,7 +43,7 @@ Turn an idea into a decision and a measured result in one place: *submission →
 | Who | Need |
 |---|---|
 | Employee / submitter (Ananya, demo user) | Submit, understand a score, improve the idea |
-| Reviewer / admin (Rajesh Narayanan) | Decide, add policies, mark gaps fixed, own risks no AI should own |
+| Reviewer / admin (Vikramaditya Nair) | Decide, add policies, mark gaps fixed, own risks no AI should own |
 | Delivery owners (DevOps, DBA, PMO) | A clear plan and reuse of existing code |
 | Leadership | One ranked list, impact figures, a reasoning document per idea |
 
@@ -55,7 +55,7 @@ Turn an idea into a decision and a measured result in one place: *submission →
 - Sample data only; mock workflows are acceptable (brief).
 - No install and no internet needed: one HTML file.
 - Live AI is optional: `server.py` adds live Claude chat when `ANTHROPIC_API_KEY` is set.
-- Two accounts only: Admin (Rajesh Narayanan) and Demo user (Ananya Sharma).
+- Two accounts only: Admin (Vikramaditya Nair) and Demo user (Ananya Sharma).
 
 ### 2.7 Risks
 | Risk | Mitigation |
@@ -71,7 +71,7 @@ Turn an idea into a decision and a measured result in one place: *submission →
 ## 3. Product Requirements (PRD)
 
 ### 3.1 Users and permissions
-| Capability | Admin (Rajesh Narayanan) | Demo user (Ananya) |
+| Capability | Admin (Vikramaditya Nair) | Demo user (Ananya) |
 |---|---|---|
 | Submit ideas, read all scores | Yes | Yes |
 | Edit improvements in place | Yes | Yes |
@@ -132,7 +132,7 @@ Turn an idea into a decision and a measured result in one place: *submission →
 
 ### 4.2 Site map
 ```
-Sign in (Admin Rajesh Narayanan / Demo user Ananya)
+Sign in (Admin Vikramaditya Nair / Demo user Ananya)
 └─ App shell: left menu · top bar · page · "on this page" rail
    ├─ Dashboard
    │   ├─ Submitted ideas (add idea, upload file, from a meeting; AI check)

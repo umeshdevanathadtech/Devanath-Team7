@@ -26,7 +26,7 @@ Turn an idea into a decision and a measured result in one place, not just score 
 | Who | Need |
 |---|---|
 | Employee / submitter (Ananya, demo user) | Submit, see why an idea scored as it did, improve it |
-| Reviewer / admin (Rajesh Narayanan) | Decide, add policies, mark policy gaps fixed, own risks no AI should own |
+| Reviewer / admin (Vikramaditya Nair) | Decide, add policies, mark policy gaps fixed, own risks no AI should own |
 | Delivery owners (DevOps, DBA, PMO…) | Clear plan, reuse of existing ADTECH code |
 | Leadership | One ranked list, impact figures, a reasoning document per idea |
 
@@ -53,7 +53,7 @@ Turn an idea into a decision and a measured result in one place, not just score 
 ## Part B · Product Requirements (PRD)
 
 ### B1. Users and permissions
-| Capability | Admin (Rajesh Narayanan) | Demo user (Ananya) |
+| Capability | Admin (Vikramaditya Nair) | Demo user (Ananya) |
 |---|---|---|
 | Submit ideas, read all scores | Yes | Yes |
 | Edit improvements in place | Yes | Yes |

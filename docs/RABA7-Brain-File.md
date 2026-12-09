@@ -44,7 +44,7 @@ All people, tickets, policies and results are sample data, as the brief requires
 
 ## 5. Information architecture (IA)
 ```
-Sign in (Admin Rajesh Narayanan / Demo user Ananya)
+Sign in (Admin Vikramaditya Nair / Demo user Ananya)
 ├─ Dashboard ─ Submitted ideas · Merge · Ranking (all 6) · Rescue clinic
 ├─ Idea (top 3): Overview · Score · Risks · Plan · Demo · Decide
 ├─ Chat · Meeting · Library · Policies
@@ -117,7 +117,7 @@ Rules: one home; same name, same place; summary first, detail on tap; every fact
 Each file has: purpose, inputs, steps, output, guardrails, design rules, acceptance checks, code location.
 
 ## 11. BRD and PRD in short
-**BRD:** problem: ideas are read by hand, copies reviewed three times, vague ideas dropped, approved ideas not tracked. Goal: one place from submission to measured impact. Measures: copies merged before review; every score explained; vague idea rescued; company rules respected; weeks saved shown. Users: submitter, admin (Rajesh Narayanan), delivery owners, leadership. Out of scope: real integrations and real data.
+**BRD:** problem: ideas are read by hand, copies reviewed three times, vague ideas dropped, approved ideas not tracked. Goal: one place from submission to measured impact. Measures: copies merged before review; every score explained; vague idea rescued; company rules respected; weeks saved shown. Users: submitter, admin (Vikramaditya Nair), delivery owners, leadership. Out of scope: real integrations and real data.
 **PRD:** the five brief requirements above, ten extras, and rules for speed (local, instant), responsiveness (375–1920 px, no sideways scroll), accessibility (keyboard, labels, Esc), privacy (sample data, browser-only) and explainability (every score has a basis).
 
 ## 12. Honest limits (say them before you are asked)

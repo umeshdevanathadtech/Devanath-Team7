@@ -2,7 +2,7 @@
 
 Open `http://localhost:8000/` after `python3 server.py` (or `.venv/bin/python server.py`). Everything the UI needs is in one file, `index.html` (React, Tailwind, Babel, fonts and logo are embedded; no internet needed). Just double-click it.
 
-**Sign in** with one of two accounts: Admin (Rajesh Narayanan) or Demo user (Ananya Sharma).
+**Sign in** with one of two accounts: Admin (Vikramaditya Nair) or Demo user (Ananya Sharma).
 
 ## Flow
 1. **Dashboard** – compact panels you can collapse: submitted ideas (add your own; it is scored and checked for overlap on the spot), merge copies, ranking of all 6 ideas, **#4 Rescue clinic**.
@@ -49,3 +49,9 @@ The chat answers only about the ideas, the workspace, ADTECH policies and needed
 - **Duplicate criteria:** word overlap plus a topic check give Likely copy, Related or Different. The rules are shown in the app ("How duplicates are found") and in `knowledge/duplicates-and-topics.md`.
 - **What Microsoft already offers:** a panel per idea (public pages, snapshot Dec 2026) with coverage, what stays ours and a suggested move. See `knowledge/market-watch.md`.
 - **Sensitive data:** chat, attachments and new ideas are scanned first. Redact, or hand off to an approved suite. The server redacts again. See `knowledge/sensitive-data.md`. The suite hand-off is a demo; no live connection yet.
+
+## Executive Dashboard (Page 1)
+
+`executive-dashboard.html` is a standalone single-file page: the Executive Funnel and Ranking Dashboard (collapsible intake rail, topic slicers, ranking modes, four live KPI cards, a lineage / topic / ranking table with Why? popovers, Rescue Clinic, simulated Teams meeting capture, CSV export and a pinned AI Transparency Notice). It uses sample data only. Source: `archive/src-v7/exec/`.
+
+Note: the slicer counts add up to 8 only because IDEA-008 (AI unit tests) is grouped under Environments & Releases on this page.
