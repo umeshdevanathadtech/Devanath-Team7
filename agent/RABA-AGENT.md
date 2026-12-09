@@ -105,3 +105,13 @@ General score (average of three models) · four-criteria check (35/30/20/15) · 
 
 ## 16. Governance of the agent itself
 Version this file and the skills. Any change to autonomy levels, tools or the system prompt needs review by the AI Governance owner (POL-AI-01) and a re-run of the golden cases in section 14.
+
+
+## 17. Chat behaviour for the Claude-only demo
+The full contract is `knowledge/chat-behaviour.md` (loaded into the live chat by `server.py`). In short: four gates for every reply, in order.
+1. **Scope.** Only the ideas, the workspace, ADTECH policies and needed adtech concepts. Anything else (time, news, general knowledge, coding, legal, small talk) gets one sentence and two in-scope offers, never a partial answer.
+2. **Clarity.** If the idea or the wish is missing, ask at most two short questions with 2 to 4 concrete choices, then wait. If the next message is still vague, state the assumption and answer.
+3. **Evidence.** In the workspace: answer and name the source. General adtech: label it typical. Not known: say "I don't have that in the workspace" and what would settle it. Never guess a number.
+4. **Handover.** Never approve, change status, grant access, mark gaps fixed or confirm a team; say who does it and offer a draft.
+**New file in chat:** read it, say what it is (one idea, several, a meeting, a policy, unrelated), then react: clear idea gets summary, overlap and a first-look band; incomplete idea gets two questions, not a score; policy file gets a rule list and an admin-only add; unrelated file is declined. Nothing is added or merged without a button press by a person.
+**Wiring:** when the server is live, an attached text file is sent to Claude (up to 12,000 characters) while the chat bubble shows only the file name. Binary files (Word, PDF) are reported as unreadable until text extraction is added.

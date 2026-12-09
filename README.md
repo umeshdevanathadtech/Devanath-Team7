@@ -38,3 +38,7 @@ Older versions live in `archive/`. Editable sources are in `archive/src-v7/`: co
 - **`policies/`**: a common ADTECH policy template and ten starter policies. Upload one in the Policies page (admin) and its rules become checks. They are templates, not ADTECH's real policies.
 - **Future-proof and policies**: open gaps on privacy, retention and AI-use policies take 1 point off the future-proof rating each; Incognito shows the general rating.
 - `knowledge/` files (including `agent-operating-rules.md`) are read by the live chat in `server.py`.
+
+
+## Chat behaviour and going live with Claude
+The chat answers only about the ideas, the workspace, ADTECH policies and needed adtech concepts. It asks up to two short questions when a request is unclear, says "I don't have that in the workspace" when unsure, and never approves or changes anything. The rules are in `knowledge/chat-behaviour.md` (read by `server.py`), with ten test dialogues at the end. To go live: set `ANTHROPIC_API_KEY`, run `python server.py`, and open http://localhost:8000. Attached text files are sent to Claude; Word and PDF files are not read yet.

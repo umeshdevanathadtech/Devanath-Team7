@@ -243,8 +243,8 @@ function useChat(initial, onChange) {
   async function send(q, opt = {}) {
     if (busy || !q.trim()) return; setBusy(true); stop.current = false;
     const uid = "u" + Date.now(), aid = "a" + Date.now();
-    const history = ref.current.filter((m) => m.text).map((m) => ({ role: m.role, content: m.text })).concat({ role: "user", content: q });
-    set((m) => [...m, { id: uid, role: "user", text: q }, { id: aid, role: "assistant", text: "", steps: [], thinking: true, t0: Date.now() }]);
+    const history = ref.current.filter((m) => m.text).map((m) => ({ role: m.role, content: m.full || m.text })).concat({ role: "user", content: q });
+    set((m) => [...m, { id: uid, role: "user", text: opt.label || q, full: opt.label ? q : undefined }, { id: aid, role: "assistant", text: "", steps: [], thinking: true, t0: Date.now() }]);
     const r = answer(q, opt); const gap = opt.extended ? 650 : 330; const shown = [];
     const useLive = live.ok && !(opt.models && opt.models.length > 1);
     for (const s of r.steps) { if (stop.current) break; await sleep(gap); shown.push(s); patch(aid, { steps: [...shown] }); }
