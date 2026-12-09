@@ -1,4 +1,4 @@
-parts=["data","core","chat","pages","stages","stages2","meeting","library","risks","extras","app"]
+parts=["data","core","chat","pages","stages","stages2","meeting","library","risks","policy","engine","report","extras","app"]
 import os
 js="\n".join(open(f"src/{p}.jsx").read() for p in parts if os.path.exists(f"src/{p}.jsx"))
 assert "</script>" not in js

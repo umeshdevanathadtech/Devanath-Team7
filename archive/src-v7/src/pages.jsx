@@ -81,14 +81,15 @@ function SubmittedRow({ idea, open, onToggle, merged }) {
   );
 }
 
-function AddIdea({ me, set, openMeeting }) {
+function AddIdea({ me, set, openMeeting, s2 }) {
   const [v, setV] = useState(""); const fr = useRef(null);
-  const add = (title, raw) => { set((st) => ({ extra: [...st.extra, { id: "IDEA-NEW-" + (st.extra.length + 1), title, raw, by: me }] })); audit(set, me, `Submitted a new idea: “${title}”`); };
+  const add = (title, raw) => { set((st) => { const nid = "IDEA-NEW-" + (st.extra.length + 1); return { extra: [...st.extra, { id: nid, title, raw, by: me }], status: { ...st.status, [nid]: "Submitted" } }; }); audit(set, me, `Submitted a new idea: “${title}”`); };
   const sub = (e) => { e.preventDefault(); const t = v.trim(); if (!t) return; const w = t.replace(/[^\w\s-]/g, "").split(/\s+/).slice(0, 7).join(" "); add(w.charAt(0).toUpperCase() + w.slice(1), t); setV(""); };
   return (
     <form onSubmit={sub} className="rounded-[28px] glass p-5 sm:p-6 flex flex-wrap items-center gap-3">
       <input ref={fr} type="file" className="hidden" onChange={(e) => { const f = e.target.files[0]; if (f) { add("Ideas from " + f.name, "Uploaded file: " + f.name); } e.target.value = ""; }} />
       <input value={v} onChange={(e) => setV(e.target.value)} placeholder="Add your own idea in one sentence…" aria-label="New idea" className="flex-1 min-w-[220px] h-11 rounded-full tile px-5 outline-none focus:border-tangerine/60" />
+      {v.trim().split(/\s+/).length >= 3 && (() => { const ov = findOverlaps(v, [...IDEAS, ...(s2 || [])]); return ov.length ? <p className="basis-full text-[12.5px] text-slate2 px-2">Heads up: close to <b className="text-ink">{ov[0].title}</b> ({ov[0].pct}% of the words match). You can still add it; the AI check will explain.</p> : null; })()}
       <Btn kind="dark" type="submit">Add idea</Btn><Btn kind="ghost" type="button" onClick={() => fr.current.click()}>Upload a file</Btn><Btn kind="ghost" type="button" onClick={openMeeting}>From a meeting</Btn>
     </form>
   );
@@ -109,7 +110,8 @@ function IdeaLine({ idea, s, open, onToggle }) {
       {open && <div className="px-4 sm:px-5 pb-4 sm:pl-[78px] rise"><div className="rounded-[18px] bg-ink/[.035] p-4 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[13.5px] leading-relaxed">
         <div className="sm:col-span-2 text-[12px] text-slate2">Submitted by <b className="text-ink">{PEOPLE[idea.by].name}</b> · {idea.dept}</div>
         <div><Label className="mb-1">The problem</Label>{idea.problem}</div><div><Label className="mb-1">How it would work</Label>{idea.mechanism}</div>
-        <div><Label className="mb-1">Effort</Label>{idea.effort}</div><div><Label className="mb-1">Expected impact</Label>{idea.impact}</div></div></div>}
+        <div><Label className="mb-1">Effort</Label>{idea.effort}</div><div><Label className="mb-1">Expected impact</Label>{idea.impact}</div>
+        {idea.isNew ? <AiCheck idea={idea} pool={[...IDEAS, ...(s.extra || []).map((x) => ({ id: x.id, title: x.title, problem: x.raw }))]} /> : <div className="sm:col-span-2 mt-1"><Label className="mb-2">Scored on four criteria</Label><CritBars id={idea.id} s={s} idea={idea} compact /></div>}</div></div>}
     </div>
   );
 }
@@ -131,7 +133,7 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
       <div className="space-y-4 min-w-0">
         {<Acc open title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : " · 3 to merge")}>
           <div className="rounded-[22px] tile overflow-hidden mb-4">{all.map((i) => <IdeaLine key={i.id} idea={i} s={s} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} />)}</div>
-          <AddIdea me={me} set={set} openMeeting={openMeeting} />
+          <AddIdea me={me} set={set} openMeeting={openMeeting} s2={s.extra.map((x) => ({ id: x.id, title: x.title, problem: x.raw }))} />
         </Acc>}
 
 
@@ -140,7 +142,7 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           <div className="rounded-[22px] tile border-l-4 !border-l-tangerine p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex-1 min-w-[240px]"><div className="flex items-center gap-2 mb-1"><Pill tone="orange">84% overlap</Pill><b className="text-[16px] tracking-tight">Three ideas say the same thing</b></div>
-                <p className="text-slate2 text-[13.5px]">All three are about test servers being overwritten. Merge them so you review it once.</p></div>
+                <p className="text-slate2 text-[13.5px]">All three are about test servers being overwritten. Merge them so you review it once.</p><MergeProof /></div>
               <Btn kind="orange" className="!h-10 !px-6" onClick={fuse} disabled={fusing}>{fusing ? "Merging…" : "Merge them"}</Btn>
             </div>
           </div>

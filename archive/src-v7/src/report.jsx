@@ -20,6 +20,7 @@ function buildReport(id, s, user) {
   h("**What happened for this idea.**"); li(id === "IDEA-FUSION-01" ? "Three submissions (IDEA-001, 002, 003) overlapped by 84% and were merged into this one." : "No other idea overlapped, so it stands alone.");
   Object.entries(t.brains).forEach(([k, b]) => li(`${BRAINS[k].name} (${BRAINS[k].lens}) scored ${b.score}: ${b.note}`));
   li(`General score ${sc.general}. Company policy checks changed it by ${sc.adj >= 0 ? "+" : ""}${sc.adj} to ${sc.company}.`);
+  { const cr = critFor(id, s, null); h("**Four-criteria check.**"); cr.rows.forEach((r) => li(`${r.label}: ${r.score}/100 (${Math.round(r.w * 100)}% of the total). ${r.why}`)); li(`Weighted criteria score: ${cr.total}.`); }
   h("**Company policy checks.**"); sc.cs.forEach((c) => li(`${STATUS_LABEL[c.status]}: ${c.rule} (${polName(s, c.pol)})${c.status !== "meets" && c.fix ? ` · To fix: ${c.fix}` : ""}`));
   h("**Future-proof basis.**"); FUTURE[id].forEach((x) => li(`${x.f}: ${x.got}/${x.of}. ${x.note}`));
   h("## Step 2 · Score and improve"); why(2);
