@@ -427,3 +427,6 @@ FodyWeavers.xsd
 
 # Python virtualenv
 .venv/
+
+# macOS
+.DS_Store

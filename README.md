@@ -2,7 +2,7 @@
 
 Open `http://localhost:8000/` after `python3 server.py` (or `.venv/bin/python server.py`). Everything the UI needs is in one file, `index.html` (React, Tailwind, Babel, fonts and logo are embedded; no internet needed). Just double-click it.
 
-**Sign in** with one of two accounts: Admin (Srini) or Demo user (Ananya Sharma).
+**Sign in** with one of two accounts: Admin (Rajesh Narayanan) or Demo user (Ananya Sharma).
 
 ## Flow
 1. **Dashboard** – compact panels you can collapse: submitted ideas (add your own; it is scored and checked for overlap on the spot), merge copies, ranking of all 6 ideas, **#4 Rescue clinic**.

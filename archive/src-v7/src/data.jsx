@@ -4,7 +4,7 @@
 
 const PEOPLE = {
   ananya:     { name: "Ananya Sharma",     role: "Senior QA Automation Lead",      city: "Hyderabad", hair: "long",  skin: 2, bg: ["#FFB37A", "#F26522"] },
-  vikram:     { name: "Srini", role: "VP — AI Product Engineering",    city: "Bengaluru", hair: "short", skin: 3, bg: ["#4B5563", "#111827"] },
+  vikram:     { name: "Rajesh Narayanan", role: "VP — AI Product Engineering",    city: "Bengaluru", hair: "short", skin: 3, bg: ["#4B5563", "#111827"] },
   rohan:      { name: "Rohan Kulkarni",    role: "QA Engineer",                    city: "Pune",      hair: "short", skin: 1, bg: ["#A7F3D0", "#0B0B0C"] },
   meera:      { name: "Meera Krishnan",    role: "Full-Stack Developer",           city: "Chennai",   hair: "bun",   skin: 3, bg: ["#BFDBFE", "#0B0B0C"] },
   karthik:    { name: "Karthik Reddy",     role: "Lead DevOps Engineer",           city: "Hyderabad", hair: "short", skin: 2, bg: ["#FDE68A", "#F26522"] },
