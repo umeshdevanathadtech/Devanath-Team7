@@ -13,7 +13,7 @@ const StatusPill = ({ s }) => {
 const Person = ({ id, size = 36, sub }) => { const p = PEOPLE[id]; return <div className="flex items-center gap-2.5 min-w-0"><Avatar id={id} size={size} /><div className="min-w-0 leading-tight"><div className="font-semibold truncate text-[14px]">{p.name}</div><div className="text-[12px] text-slate2 truncate">{sub || `${p.role} · ${p.city}`}</div></div></div>; };
 const Eyebrow = ({ children }) => <div data-sec className="text-[12px] font-semibold uppercase tracking-[.1em] text-silver mb-5">{children}</div>;
 const H2 = ({ children, sub }) => <div className="mb-6"><h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] leading-tight">{children}</h2>{sub && <p className="text-slate2 text-[15px] mt-1.5 max-w-[60ch]">{sub}</p>}</div>;
-const Page = ({ children, wide }) => <div className={cx("mx-auto w-full px-5 sm:px-10 py-10 sm:py-16", wide ? "max-w-[1080px]" : "max-w-[920px]")}>{children}</div>;
+const Page = ({ children, wide }) => <div className={cx("mx-auto w-full px-5 sm:px-10 py-10 sm:py-16", wide ? "max-w-[1080px] xl:max-w-[1240px] 2xl:max-w-[1520px]" : "max-w-[920px] xl:max-w-[1040px]")}>{children}</div>;
 const Btn = ({ kind = "dark", className = "", ...p }) => <button {...p} className={cx("h-11 px-6 rounded-full text-[14px] font-semibold transition disabled:opacity-40", kind === "dark" && "bg-ink text-white hover:bg-black", kind === "orange" && "bg-tangerine text-white hover:bg-tangerine-hover", kind === "ghost" && "glass text-ink hover:bg-white", className)} />;
 
 /* ---------- Sign in ---------- */
@@ -45,8 +45,8 @@ function Reading({ id, compact }) {
   if (!items.length) return null;
   return <div className={cx("space-y-2", !compact && "grid sm:grid-cols-2 gap-3 space-y-0")}>{items.map((x) => <a key={x.u} href={x.u} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="flex items-start gap-2.5 rounded-2xl tile px-3.5 py-2.5 hover:bg-white/80 transition"><span className={cx("shrink-0 mt-0.5 rounded-full px-2 py-0.5 text-[10.5px] font-semibold", x.k === "Video" ? "bg-ink text-white" : "bg-tangerine-tint text-tangerine-hover")}>{x.k}</span><span className="text-[13px] leading-snug flex-1">{x.t}<span className="block text-[11.5px] text-silver">{x.s} ↗</span></span></a>)}</div>;
 }
-function RankCard({ id, onOpen, status }) {
-  const t = TOP[id], p = P(id); const [rd, setRd] = useState(false);
+function RankCard({ id, onOpen, status, s }) {
+  const t = TOP[id], p = P(id); const sc = scoreFor(id, s); const [rd, setRd] = useState(false);
   return (
     <div className="rounded-[24px] overflow-hidden lift glass flex flex-col cursor-pointer group" onClick={() => onOpen(id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen(id)}>
       <div className="p-4 sm:p-5 flex-1">
@@ -57,8 +57,7 @@ function RankCard({ id, onOpen, status }) {
         {rd && <div className="mt-2 rise"><Reading id={id} compact /></div>}
       </div>
       <div className="glass-dark dots-dark px-4 sm:px-5 py-3 flex items-center gap-3 !rounded-none">
-        <div className="dot-font text-[32px] leading-none text-tangerine">{t.confidence}</div>
-        <div className="text-[11.5px] leading-tight text-white/60">score<br />out of 100</div>
+        <button onClick={(e) => { e.stopPropagation(); window.__basis("score", id); }} title="Why this score?" className="flex items-center gap-3 text-left rounded-xl -ml-2 pl-2 pr-3 py-1 hover:bg-white/10"><span className="dot-font text-[32px] leading-none text-tangerine">{sc.shown}</span><span className="text-[11.5px] leading-tight text-white/60">{s.incognito ? "general" : "company"} score<br />why? ›</span></button>
         <span className="ml-auto text-[13px] font-medium text-white group-hover:text-tangerine transition flex items-center gap-1">Open<Icon n="chev" s={14} /></span>
       </div>
     </div>
@@ -120,15 +119,16 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
   const fuse = () => { setFusing(true); setTimeout(() => { set({ fused: true }); setFusing(false); audit(set, me, "Merged IDEA-001, 002 and 003 into one idea"); }, 900); };
   const others = ["IDEA-005", "IDEA-006"]; const rescueScore = s.rescued ? RESCUE.to : RESCUE.from;
   const pending = Object.keys(st).filter((k) => st[k] === "Under Review").length;
-  const stats = [[String(all.length), "submitted"], [s.fused ? "1" : "3", s.fused ? "merged" : "to merge"], [s.fused ? String(TOP["IDEA-FUSION-01"].confidence) : "—", "top score"], [String(rescueScore), s.rescued ? "rescued" : "needs rescue"]];
+  const stats = [[String(all.length), "submitted"], [s.fused ? "1" : "3", s.fused ? "merged" : "to merge"], [s.fused ? String(scoreFor("IDEA-FUSION-01", s).shown) : "—", "top score", s.fused], [String(rescueScore), s.rescued ? "rescued" : "needs rescue"]];
   return (
     <Page wide>
       <header className="mb-5 rise flex flex-wrap items-end justify-between gap-4">
         <div><h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.035em] leading-[1.12] mb-1.5">Your ideas.</h1>
           <p className="text-slate2 text-[15px] max-w-[54ch]">Merge the copies, then see the ranking. Open a top idea to go step by step.</p></div>
-        <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">{stats.map(([v, l]) => <div key={l} className="rounded-[18px] tile px-1.5 sm:px-4 py-2.5 text-center sm:text-left min-w-0"><div className="dot-font text-[22px] sm:text-[28px] leading-none">{v}</div><div className="text-[10.5px] sm:text-[12px] leading-tight text-slate2 mt-1">{l}</div></div>)}</div>
+        <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">{stats.map(([v, l, a]) => <div key={l} role={a ? "button" : undefined} tabIndex={a ? 0 : undefined} onClick={a ? () => window.__basis("score", "IDEA-FUSION-01") : undefined} onKeyDown={a ? (e) => e.key === "Enter" && window.__basis("score", "IDEA-FUSION-01") : undefined} title={a ? "Why this score?" : undefined} className={cx("rounded-[18px] tile px-1.5 sm:px-4 py-2.5 text-center sm:text-left min-w-0", a && "cursor-pointer lift hover:border-tangerine/50")}><div className="dot-font text-[22px] sm:text-[28px] leading-none">{v}</div><div className="text-[10.5px] sm:text-[12px] leading-tight text-slate2 mt-1">{l}</div></div>)}</div>
       </header>
-      <div className="space-y-4">
+      <div className="grid xl:grid-cols-2 gap-4 items-start">
+      <div className="space-y-4 min-w-0">
         {<Acc open title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : " · 3 to merge")}>
           <div className="rounded-[22px] tile overflow-hidden mb-4">{all.map((i) => <IdeaLine key={i.id} idea={i} s={s} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} />)}</div>
           <AddIdea me={me} set={set} openMeeting={openMeeting} />
@@ -150,9 +150,11 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           )}
         </Acc>}
 
+      </div>
+      <div className="space-y-4 min-w-0">
         {<Acc open title="Ranking" meta={s.fused ? "Top 3 by score" : "Merge first"}>
           {!s.fused ? <div className="rounded-[24px] tile border-dashed p-8 text-center dots-light"><div className="dot-font text-[36px] mb-1 text-silver">?</div><p className="text-slate2 text-[14.5px]">Merge the copies first. Then RABA 7 ranks every idea by score.</p></div> : (
-            <div className="grid md:grid-cols-3 gap-4">{topIds.map((id) => <RankCard key={id} id={id} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
+            <div className="grid md:grid-cols-3 gap-4">{topIds.map((id) => <RankCard key={id} id={id} s={s} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
           )}
         </Acc>}
 
@@ -165,6 +167,7 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
         {s.fused && <Acc title="More ideas" meta="2 smaller ideas"><div className="rounded-[24px] tile divide-y divide-ink/8 overflow-hidden">
               {others.map((id) => <div key={id} className="flex flex-wrap items-center gap-4 px-6 sm:px-8 py-6"><Avatar id={id === "IDEA-005" ? "priya" : "arjun"} size={44} /><div className="flex-1 min-w-[220px]"><div className="text-[19px] font-semibold tracking-tight">{P(id).title}</div><div className="text-[14px] text-slate2">{P(id).short}</div></div><Pill>{id === "IDEA-005" ? "Quick win" : "Facilities"}</Pill></div>)}
         </div></Acc>}
+      </div>
       </div>
     </Page>
   );
@@ -206,7 +209,7 @@ function Overview({ s, set, user, me, prefs, setPrefs, go }) {
   const originals = id === "IDEA-FUSION-01" ? DUP_IDS.map((d) => IDEAS.find((x) => x.id === d)) : [IDEAS.find((x) => x.id === id)];
   const [open, setOpen] = useState(null);
   const avg = Math.round(Object.values(t.brains).reduce((a, b) => a + b.score, 0) / 3);
-  const stats = [[t.confidence, "score / 100"], [avg, "AI models agree"], [t.futureProof + "/10", "future-proof"], [originals.length, originals.length > 1 ? "ideas merged" : "submission"]];
+  const sc = scoreFor(id, s); const stats = [[sc.shown, (s.incognito ? "general" : "company") + " score · why? ›", "score"], [avg, "AI models agree"], [t.futureProof + "/10", "future-proof · why? ›", "future"], [originals.length, originals.length > 1 ? "ideas merged" : "submission"]];
   return (
     <div className="space-y-5">
       <section className="rounded-[28px] glass p-6 sm:p-8 rise">
@@ -214,13 +217,14 @@ function Overview({ s, set, user, me, prefs, setPrefs, go }) {
         <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.12] mb-2">{p.title}</h1>
         <p className="text-slate2 text-[16px] max-w-[60ch]">{p.short}</p>
         <div className="flex items-center gap-3 text-[13.5px] text-slate2 mt-4"><AvatarStack ids={t.authors} size={28} /><span>{t.authors.map((a) => PEOPLE[a].name).join(", ")}</span></div>
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">{stats.map(([a, b], i) => <div key={b} className={cx("rounded-[20px] px-4 py-3.5", i === 0 ? "glass-dark dots-dark text-white" : "tile")}><div className={cx("dot-font text-[28px] leading-none", i === 0 && "text-tangerine")}>{a}</div><div className={cx("text-[12px] mt-1.5", i === 0 ? "text-white/60" : "text-slate2")}>{b}</div></div>)}</div>
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">{stats.map(([a, b, k], i) => <div key={b} role={k ? "button" : undefined} tabIndex={k ? 0 : undefined} onClick={k ? () => window.__basis(k, id) : undefined} onKeyDown={k ? (e) => e.key === "Enter" && window.__basis(k, id) : undefined} className={cx("rounded-[20px] px-4 py-3.5", i === 0 ? "glass-dark dots-dark text-white" : "tile", k && "cursor-pointer lift")}><div className={cx("dot-font text-[28px] leading-none", i === 0 && "text-tangerine")}>{a}</div><div className={cx("text-[12px] mt-1.5", i === 0 ? "text-white/60" : "text-slate2")}>{b}</div></div>)}</div>
       </section>
 
       <section className="grid sm:grid-cols-3 gap-3">
         {[["The problem", p.problem], ["The idea", p.fix], ["What you get", p.win]].map(([h, b], i) => <div key={h} className={cx("rounded-[24px] p-5", i === 1 ? "glass-dark dots-dark text-white" : "glass")}><Label className={cx("mb-2", i === 1 && "!text-white/50")}>{h}</Label><p className="text-[14px] leading-relaxed">{b}</p></div>)}
       </section>
 
+      <div className="grid xl:grid-cols-2 gap-5 items-start">
       <Acc open title="Why it scored this" meta={`3 AI models · ${avg} on average`}>
         <div className="space-y-4">{Object.entries(t.brains).map(([m, b]) => <div key={m}><div className="flex justify-between text-[13.5px] mb-1"><span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: MODELS[m].color }} />{BRAINS[m].name}<span className="text-silver font-normal text-[12px]">{BRAINS[m].lens}</span></span><b>{b.score}</b></div><div className="h-1.5 rounded bg-ink/[.07]"><div className="h-1.5 rounded" style={{ width: b.score + "%", background: MODELS[m].color }} /></div><p className="text-[13px] text-slate2 mt-1">{b.note}</p></div>)}</div>
         <div className="mt-5 rounded-xl bg-ink/[.04] px-4 py-3 text-[13.5px]"><b>In one line: </b>{t.brief.what}</div>
@@ -233,6 +237,7 @@ function Overview({ s, set, user, me, prefs, setPrefs, go }) {
         <Composer onSend={ask} busy={chat.busy} onStop={chat.stop} prefs={prefs} setPrefs={setPrefs} placeholder={`Ask about “${p.title}”…`} up compact />
         {!chat.msgs.length && <div className="flex flex-wrap gap-2 mt-4">{["Explain this in one minute", "What could go wrong with this?", "How long will this take?", "Who should build it?"].map((c) => <button key={c} onClick={() => ask(c)} className="text-[13px] px-4 py-2 rounded-full glass hover:bg-white">{c}</button>)}</div>}
       </Acc>
+      </div>
       <StageNav n={1} go={go} />
     </div>
   );

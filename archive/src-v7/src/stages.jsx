@@ -13,10 +13,10 @@ const audit = (set, who, text) => { toast(text); set((st) => ({ audit: [...st.au
 const SHORT = { "IDEA-FUSION-01": "Test-server booking", "IDEA-007": "Hide customer data", "IDEA-004": "Safer database changes" };
 
 function StageNav({ n, go, nextOk = true, hint }) {
-  return <div className="flex items-center justify-between gap-3 mt-16 pt-8 border-t border-ink/10">
+  return <><div className="mt-12"><StepWhy n={n} /></div><div className="flex items-center justify-between gap-3 mt-10 pt-8 border-t border-ink/10">
     <Btn kind="ghost" onClick={() => go(n - 1)}>← {n > 1 ? STEPS6[n - 2].short : "Dashboard"}</Btn>
     {n < 6 ? <div className="flex items-center gap-3">{!nextOk && <span className="text-[13px] text-slate2 hidden sm:inline">{hint}</span>}<Btn kind="orange" disabled={!nextOk} onClick={() => go(n + 1)}>Next: {STEPS6[n].short} →</Btn></div> : <Btn kind="orange" onClick={() => go(0)}>Back to dashboard</Btn>}
-  </div>;
+  </div></>;
 }
 
 /* ---------- 3 · Refine & score (with Rescue clinic) ---------- */
@@ -56,7 +56,7 @@ function SpecRow({ x, e, me, onChange }) {
 function Refine({ s, set, go, me }) {
   const tab = s.selected; const [runs, setRuns] = useState(200);
   const idea = TOP[tab]; const improved = idea && !!s.improved[idea.id];
-  const base = idea && (s.mode === "manual" ? idea.brains[s.brain].score : idea.confidence);
+  const sc0 = idea && scoreFor(idea.id, s); const base = idea && (s.mode === "manual" ? idea.brains[s.brain].score + (s.incognito ? 0 : sc0.adj) : sc0.shown);
   const conf = idea && Math.min(99, base + (improved ? idea.boosted - idea.confidence : 0));
   const edits = s.edits || {};
   const commit = (next) => { const any = idea.spec.some((_, k) => (next[idea.id + k] || {}).mode); set((st) => ({ edits: next, improved: { ...st.improved, [idea.id]: any } })); };
@@ -74,8 +74,8 @@ function Refine({ s, set, go, me }) {
             <h2 className="text-[22px] font-semibold tracking-tight mb-4">{P(idea.id).title}</h2>
             <div className="grid md:grid-cols-3 gap-6">{[["What it is", idea.brief.what], ["Why it wins", idea.brief.why], ["Target results", idea.brief.kpi]].map(([k, v]) => <div key={k}><Label className="!text-tangerine-hover mb-1">{k}</Label><p className="font-medium text-[14.5px]">{v}</p></div>)}</div></Card>
           <div className="grid md:grid-cols-3 gap-6">
-            <Card tone="dark" className="p-6 sm:p-8 sm:p-8 flex items-center gap-6"><Ring v={conf} size={96} sw={7} dark /><div><Label>Score</Label><div className="text-[13px] text-slate2 mt-1">{s.mode === "manual" ? `${BRAINS[s.brain].name} only` : "Blend of all three models"}</div>{improved && <Pill tone="orange" className="mt-2">+{idea.boosted - idea.confidence} boost</Pill>}</div></Card>
-            <Card className="p-6 sm:p-8"><Label>Still useful in 3 years</Label><div className="flex items-baseline gap-1 mt-2"><span className="dot-font text-[48px] leading-none">{idea.futureProof}</span><span className="text-silver">/ 10</span></div><div className="flex gap-1 mt-3">{Array.from({ length: 10 }, (_, i) => <span key={i} className={cx("h-2 flex-1 rounded-full", i < idea.futureProof ? "bg-tangerine" : "bg-ink/[.08]")} />)}</div></Card>
+            <Card tone="dark" className="p-6 sm:p-8 sm:p-8 flex items-center gap-6 cursor-pointer lift" onClick={() => window.__basis("score", idea.id)} role="button" tabIndex={0} title="Why this score?"><Ring v={conf} size={96} sw={7} dark /><div><Label>{s.incognito ? "General score" : "Company score"} · why? ›</Label><div className="text-[13px] text-slate2 mt-1">{s.mode === "manual" ? `${BRAINS[s.brain].name} only` : "Blend of all three models"}</div>{improved && <Pill tone="orange" className="mt-2">+{idea.boosted - idea.confidence} boost</Pill>}</div></Card>
+            <Card className="p-6 sm:p-8 cursor-pointer lift" onClick={() => window.__basis("future", idea.id)} role="button" tabIndex={0} title="Why this rating?"><Label>Still useful in 3 years · why? ›</Label><div className="flex items-baseline gap-1 mt-2"><span className="dot-font text-[48px] leading-none">{idea.futureProof}</span><span className="text-silver">/ 10</span></div><div className="flex gap-1 mt-3">{Array.from({ length: 10 }, (_, i) => <span key={i} className={cx("h-2 flex-1 rounded-full", i < idea.futureProof ? "bg-tangerine" : "bg-ink/[.08]")} />)}</div></Card>
             <Card className="p-6 sm:p-8"><Label>AI helpers & daily cost</Label><div className="font-semibold mt-2">{idea.compute.agents.length} helper{idea.compute.agents.length > 1 ? "s" : ""} · about <span className="text-tangerine-hover">${cost}</span>/day</div><div className="flex flex-wrap gap-1.5 mt-2">{idea.compute.agents.map((a) => <Pill key={a} tone="ink">{a}</Pill>)}</div>
               <div className="mt-4 flex items-center gap-3 text-[12.5px] text-slate2"><span className="whitespace-nowrap">{runs} runs/day</span><input type="range" min="50" max="1000" step="50" value={runs} onChange={(e) => setRuns(+e.target.value)} className="flex-1 min-w-0 accent-[#F26522]" aria-label="Runs per day" /></div></Card>
           </div>

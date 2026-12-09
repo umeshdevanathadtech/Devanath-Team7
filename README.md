@@ -14,3 +14,10 @@ Open `http://localhost:8000/` after `python3 server.py` (or `.venv/bin/python se
 The library sources are sample data for the demo.
 
 Older versions live in `archive/`. Editable sources are in `archive/src-v7/`: copy `src/`, `build.py`, `inline.py` and the vendor `assets/` (from git history) into a work folder, then run `python3 build.py && python3 inline.py`.
+
+## Scores, policies and the reasoning document
+- Click any **score** or **future-proof** figure (dashboard, ranking cards, Overview, Score step) to see how it was made.
+- **Policies** page: sample ADTECH policy documents, plus a place for the admin to add more (read a .txt/.md file or type the rules). Each rule an idea meets, partly meets or misses moves its **company score**.
+- **Incognito** (top bar): shows the general score and lists where an idea does not match company policy, with what can be done. The admin can mark a gap as fixed.
+- Every step has a "Why this step works this way" box. **Reasoning document** (Decide step or the link above the stepper): a downloadable / printable document with the reason for each step and what happened to the idea.
+- Layouts adapt from phones up to 1920px and wider (two-column dashboard on large screens).

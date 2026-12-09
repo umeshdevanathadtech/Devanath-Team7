@@ -67,14 +67,14 @@ const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?
 const INITIAL = {
   wstep: 0, riskOk: {}, reuseAdd: {}, extra: [], meeting: "idle", meetingLines: 0, mlink: "", mset: { transcript: true, ideas: true, notes: true, answer: true, simplify: true, research: true, prototype: true, muted: false },
   fused: false, opened: false, selected: "IDEA-FUSION-01", mode: "auto", brain: "claude",
-  improved: {}, edits: {}, hideLeft: false, hideRight: false, rescued: false, vaultRequested: false, vaultApproved: false, vaultSeen: false, usedPalette: false, podConfirmed: false, built: {}, exec: {}, ms: {}, audit: [],
+  improved: {}, edits: {}, policies: [], polFix: {}, incognito: false, hideLeft: false, hideRight: false, rescued: false, vaultRequested: false, vaultApproved: false, vaultSeen: false, usedPalette: false, podConfirmed: false, built: {}, exec: {}, ms: {}, audit: [],
   status: { "IDEA-FUSION-01": "Under Review", "IDEA-007": "Under Review", "IDEA-004": "Submitted", "IDEA-005": "Under Review", "IDEA-006": "Under Review", "IDEA-008": "Under Review" },
   comments: {
     "IDEA-FUSION-01": [{ who: "vikram", text: "Strong merge. Please make sure all three authors get co-credit.", tag: "Committee" }],
     "IDEA-007": [{ who: "divya", text: "SEC-AUDIT-109 is still open — this would close it for good.", tag: "Submitter note" }], "IDEA-004": [],
   },
 };
-const KEY = "raba7.v8.";
+const KEY = "raba7.v9.";
 
 function ChatPane({ thread, prefs, setPrefs, user, save, pending, clearPending, onIdea, onNav, onBatch }) {
   const chat = useChat(thread.msgs, (m) => save(thread.id, m)); const ran = useRef(false);
@@ -98,7 +98,8 @@ function App() {
   useEffect(() => { const h = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPal((p) => !p); } }; window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
   useEffect(() => { if (pal) setS((st) => st.usedPalette ? st : { ...st, usedPalette: true }); }, [pal]);
   const outline = useOutline(main, view + s.wstep + s.selected + tid + !!user);
-  useEffect(() => { window.__goLib = () => setView("library"); });
+  const [basis, setBasis] = useState(null);
+  useEffect(() => { window.__goLib = () => setView("library"); window.__basis = (k, id) => setBasis({ k, id }); window.__goReport = () => setView("report"); });
   if (!user) return <SignIn onLogin={(u) => { const x = { ...u, first: PEOPLE[u.id].name.split(" ")[0] }; LS.set(KEY + "user", x); setUser(x); setView("dashboard"); }} />;
 
   const me = user.id; const isAdmin = user.role === "admin";
@@ -114,7 +115,7 @@ function App() {
   const stepDone = [s.wstep > 1, !!s.improved[idea], s.vaultSeen, s.podConfirmed, !!s.built[idea], s.status[idea] === "Approved"];
   const topOpen = (id, n) => () => { set({ selected: id }); openIdea(id); if (n) go(n); };
   const cmds = [
-    { label: "Open Dashboard", hint: "Go", ic: "home", run: () => navTo("dashboard") }, { label: "Open Chat", hint: "Go", ic: "chat", run: () => navTo("chat") }, { label: "Open Meeting", hint: "Go", ic: "users", run: () => navTo("meeting") }, { label: "Open Library", hint: "Go", ic: "news", run: () => navTo("library") }, { label: "New chat", hint: "Chat", ic: "plus", run: () => newChat() },
+    { label: "Open Dashboard", hint: "Go", ic: "home", run: () => navTo("dashboard") }, { label: "Open Chat", hint: "Go", ic: "chat", run: () => navTo("chat") }, { label: "Open Meeting", hint: "Go", ic: "users", run: () => navTo("meeting") }, { label: "Open Library", hint: "Go", ic: "news", run: () => navTo("library") }, { label: "Open Policies", hint: "Go", ic: "check", run: () => navTo("policies") }, { label: s.incognito ? "Turn Incognito off" : "Turn Incognito on", hint: "Mode", ic: "x", run: () => set({ incognito: !s.incognito }) }, { label: "Open the reasoning document", hint: "Go", ic: "news", run: () => { setView("report"); } }, { label: "New chat", hint: "Chat", ic: "plus", run: () => newChat() },
     ...(s.fused ? topIds.map((i) => ({ label: P(i).title, hint: `Idea #${TOP[i].rank}`, ic: "bulb", run: () => openIdea(i) })) : []),
     ...(view === "idea" ? STEPS6.map((x, i) => ({ label: `Step ${i + 1} · ${x.short}`, hint: "This idea", ic: "spark", run: () => go(i + 1) })) : []),
     ...PERSONAS.filter((p) => p.id !== me).map((p) => ({ label: `Switch to ${p.label} (${PEOPLE[p.id].name})`, hint: "Person", ic: "users", run: () => { const x = { id: p.id, role: p.role, first: PEOPLE[p.id].name.split(" ")[0] }; LS.set(KEY + "user", x); setUser(x); } })),
@@ -134,7 +135,7 @@ function App() {
       <div className="flex items-center gap-2.5 pl-6 pr-3 h-16 shrink-0"><Logo h={22} /><span className="dot-font text-[22px] leading-none">RABA 7</span><button onClick={() => set({ hideLeft: true })} title="Hide the menu" aria-label="Hide the menu" className="hidden lg:grid ml-auto h-8 w-8 rounded-lg place-items-center text-slate2 hover:bg-ink/[.06]"><Icon n="side" s={17} /></button></div>
       <div className="px-3 space-y-1">
         <button onClick={() => newChat()} className="w-full flex items-center gap-3 h-11 px-4 rounded-full bg-tangerine text-white text-[14px] font-semibold hover:bg-tangerine-hover mb-3"><Icon n="plus" s={17} />New chat</button>
-        <Item ic="home" label="Dashboard" v="dashboard" active={view === "dashboard" || view === "idea"} /><Item ic="chat" label="Chat" v="chat" active={view === "chat"} /><Item ic="users" label="Meeting" v="meeting" active={view === "meeting"} /><Item ic="news" label="Library" v="library" active={view === "library"} />
+        <Item ic="home" label="Dashboard" v="dashboard" active={view === "dashboard" || view === "idea"} /><Item ic="chat" label="Chat" v="chat" active={view === "chat"} /><Item ic="users" label="Meeting" v="meeting" active={view === "meeting"} /><Item ic="news" label="Library" v="library" active={view === "library"} /><Item ic="check" label="Policies" v="policies" active={view === "policies"} />
       </div>
       <div className="px-6 pt-6 pb-2 text-[11px] font-semibold uppercase tracking-[.1em] text-silver">Top ideas</div>
       <div className="px-3 space-y-0.5">{s.fused ? topIds.map((i) => <button key={i} onClick={() => openIdea(i)} className={cx("w-full text-left px-3 py-2 rounded-xl text-[13.5px] truncate hover:bg-ink/[.05]", view === "idea" && idea === i ? "bg-ink/[.07] font-medium" : "text-slate2")}><span className="dot-font text-tangerine mr-2">#{TOP[i].rank}</span>{titleOf(i)}</button>) : <div className="px-3 text-[13px] text-silver leading-snug">Merge the copy ideas on the dashboard to see the ranking.</div>}</div>
@@ -156,17 +157,18 @@ function App() {
   );
   const sp = { s, set, me, isAdmin, go, user, prefs, setPrefs };
   const stepView = { 1: <Overview {...sp} />, 2: <Refine {...sp} />, 3: <RiskVault {...sp} />, 4: <Pipeline {...sp} />, 5: <Proto {...sp} />, 6: <Impact {...sp} /> }[s.wstep];
-  const title = view === "dashboard" ? "Dashboard" : view === "chat" ? "Chat" : view === "meeting" ? "Meeting" : view === "library" ? "Library" : "";
+  const title = view === "dashboard" ? "Dashboard" : view === "chat" ? "Chat" : view === "meeting" ? "Meeting" : view === "library" ? "Library" : view === "policies" ? "Policies" : view === "report" ? "Reasoning document" : "";
   return (
     <div className="h-screen flex overflow-hidden">
       {!s.hideLeft && <aside className="hidden lg:block shrink-0">{side}</aside>}
-      <Toasts /><Palette open={pal} onClose={() => setPal(false)} cmds={cmds} ask={(q) => newChat(q)} /><Guide tasks={tasks} />
+      {basis && <BasisModal basis={basis} s={s} set={set} me={me} isAdmin={isAdmin} onClose={() => setBasis(null)} goPolicies={() => { setView("policies"); setNav(false); }} />}<Toasts /><Palette open={pal} onClose={() => setPal(false)} cmds={cmds} ask={(q) => newChat(q)} /><Guide tasks={tasks} />
       {nav && <div className="lg:hidden fixed inset-0 z-40 flex"><div className="shadow-2xl">{side}</div><div className="flex-1 bg-ink/30" onClick={() => setNav(false)} /></div>}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-16 shrink-0 flex items-center gap-3 px-4 border-b border-white/60 glass">
           <button className="lg:hidden h-9 w-9 grid place-items-center rounded-lg hover:bg-ink/[.05]" onClick={() => setNav(true)} aria-label="Open menu"><Icon n="menu" s={20} /></button>
           {s.hideLeft && <button className="hidden lg:grid h-9 w-9 place-items-center rounded-lg hover:bg-ink/[.06] text-slate2" onClick={() => set({ hideLeft: false })} title="Show the menu" aria-label="Show the menu"><Icon n="side" s={18} /></button>}
           <div className="flex-1 min-w-0 text-[15px] font-semibold truncate">{view === "idea" ? <button onClick={() => go(0)} className="flex items-center gap-1 text-slate2 hover:text-ink font-medium"><Icon n="back" s={16} />Dashboard</button> : title}</div>
+          <button onClick={() => set({ incognito: !s.incognito })} aria-pressed={!!s.incognito} title="Incognito shows the general score and where an idea does not match company policy" className={cx("flex items-center gap-2 h-9 px-3 rounded-full text-[12.5px] font-medium transition", s.incognito ? "bg-ink text-white" : "bg-ink/[.06] text-slate2 hover:bg-ink/10")}><span className={cx("h-2 w-2 rounded-full", s.incognito ? "bg-tangerine live-dot" : "bg-silver")} /><span>Incognito</span>{s.incognito ? <span className="hidden sm:inline"> on</span> : null}</button>
           <button onClick={() => setPal(true)} className="hidden sm:flex items-center gap-2 h-10 px-4 rounded-full glass text-[13px] text-slate2 hover:text-ink" aria-label="Open command palette"><Icon n="search" s={14} />Search<kbd className="text-[10.5px] text-silver border border-ink/15 rounded px-1">⌘K</kbd></button>
           {s.hideRight && <button className="hidden xl:grid h-9 w-9 place-items-center rounded-lg hover:bg-ink/[.06] text-slate2" onClick={() => set({ hideRight: false })} title="Show the page outline" aria-label="Show the page outline"><span className="inline-block -scale-x-100"><Icon n="side" s={18} /></span></button>}
           <OutlineMenu o={outline} />
@@ -178,10 +180,13 @@ function App() {
               <div className="sticky top-0 z-20 glass-strong border-b border-white/60 px-5 sm:px-10 py-4 space-y-3">
                 <div className="flex gap-2 overflow-x-auto no-scrollbar">{topIds.map((id) => <button key={id} onClick={() => set({ selected: id })} className={cx("whitespace-nowrap rounded-full px-4 h-9 text-[13px] font-medium border transition", idea === id ? "bg-tangerine text-white border-tangerine" : "border-ink/12 text-slate2 hover:bg-ink/[.04]")}><span className="dot-font mr-1.5">#{TOP[id].rank}</span>{SHORT[id]}</button>)}</div>
                 <Stepper done={stepDone} cur={s.wstep} go={go} />
+                <div className="flex justify-end -mt-1"><button onClick={() => setView("report")} className="text-[12.5px] font-medium text-slate2 hover:text-ink underline underline-offset-2">Reasoning document ↗</button></div>
               </div>
               <Page wide><div key={idea + s.wstep}>{stepView}</div></Page>
             </>}
             {view === "chat" && thread && <div className="h-full"><ChatPane key={thread.id} thread={thread} prefs={prefs} setPrefs={setPrefs} user={user} save={save} pending={pending} clearPending={() => setPending(null)} onIdea={openIdea} onNav={navTo} onBatch={() => {}} /></div>}
+            {view === "policies" && <PoliciesPage s={s} set={set} me={me} isAdmin={isAdmin} />}
+            {view === "report" && <ReportPage s={s} user={user} id={idea} go={go} />}
             {view === "library" && <LibraryPage s={s} set={set} me={me} isAdmin={isAdmin} openIdea={openIdea} />}
             {view === "meeting" && <MeetingPage s={s} set={set} me={me} prefs={prefs} setPrefs={setPrefs} go={navTo} />}
           </main>

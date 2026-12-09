@@ -36,7 +36,7 @@ function Palette({ open, onClose, cmds, ask }) {
 function Guide({ tasks, go }) {
   const [open, setOpen] = useState(false); const n = tasks.filter((t) => t.done).length;
   return (
-    <div className="fixed bottom-5 right-5 z-[60]">
+    <div className="fixed bottom-5 right-5 z-[50]">
       {open && <div className="glass-dark dots-dark rounded-[28px] w-[min(340px,calc(100vw-40px))] p-6 mb-3 pop">
         <div className="flex items-center justify-between mb-1"><div className="font-semibold text-[16px]">Try it yourself</div><button onClick={() => setOpen(false)} aria-label="Close" className="text-white/50 hover:text-white"><Icon n="x" s={16} /></button></div>
         <p className="text-[13px] text-white/55 mb-4">Do each task once. They tick off by themselves.</p>
