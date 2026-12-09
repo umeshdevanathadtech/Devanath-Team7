@@ -42,3 +42,10 @@ Older versions live in `archive/`. Editable sources are in `archive/src-v7/`: co
 
 ## Chat behaviour and going live with Claude
 The chat answers only about the ideas, the workspace, ADTECH policies and needed adtech concepts. It asks up to two short questions when a request is unclear, says "I don't have that in the workspace" when unsure, and never approves or changes anything. The rules are in `knowledge/chat-behaviour.md` (read by `server.py`), with ten test dialogues at the end. To go live: set `ANTHROPIC_API_KEY`, run `python server.py`, and open http://localhost:8000. Attached files are read by the server (`/api/extract`) and sent to Claude: text, Markdown, CSV, Word `.docx` (built in) and PDF with selectable text (needs `pip install -r requirements.txt`). Old `.doc`, scanned PDFs and files over 15 MB are declined with a plain message, and the chat then asks for a text version.
+
+
+## Topics, Microsoft watch and sensitive data
+- **Topics and filters:** seven topics group the ideas; chips on the dashboard filter the list and the full ranking.
+- **Duplicate criteria:** word overlap plus a topic check give Likely copy, Related or Different. The rules are shown in the app ("How duplicates are found") and in `knowledge/duplicates-and-topics.md`.
+- **What Microsoft already offers:** a panel per idea (public pages, snapshot Dec 2026) with coverage, what stays ours and a suggested move. See `knowledge/market-watch.md`.
+- **Sensitive data:** chat, attachments and new ideas are scanned first. Redact, or hand off to an approved suite. The server redacts again. See `knowledge/sensitive-data.md`. The suite hand-off is a demo; no live connection yet.

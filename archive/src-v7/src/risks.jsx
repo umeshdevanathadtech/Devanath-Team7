@@ -30,12 +30,12 @@ function RiskHandling({ s, set, me, isAdmin, idea }) {
       <div className="space-y-3">{idea.risks.map((r, i) => { const h = hs[i]; const ok = done[idea.id + i];
         return (
           <div key={i} className="rounded-[20px] tile p-4 sm:p-5">
-            <div className="flex items-start gap-3"><span className={cx("mt-0.5 shrink-0 h-8 w-8 rounded-full grid place-items-center text-[14px] font-bold", h.by === "ai" ? "bg-ink text-white" : h.by === "human" ? "bg-ink/10 text-ink" : "bg-tangerine text-white")}>{h.by === "ai" ? "AI" : h.by === "human" ? "👤" : "★"}</span>
+            <div className="flex items-start gap-3"><span className={cx("mt-0.5 shrink-0 h-8 w-8 rounded-full grid place-items-center text-[14px] font-bold", h.by === "ai" ? "bg-ink text-white" : h.by === "human" ? "bg-ink/10 text-ink" : "bg-tangerine text-white")}>{h.by === "ai" ? "AI" : h.by === "human" ? "Person" : "Admin"}</span>
               <div className="min-w-0 flex-1"><div className="text-[14.5px] font-semibold text-[#D95314]">If: {r.risk}</div>
                 <div className="text-[13.5px] mt-1.5"><b>Safeguard: </b>{r.fix}</div>
                 <div className="mt-3 rounded-xl bg-ink/[.04] px-3.5 py-2.5 text-[13px]"><div className="flex items-center gap-2 mb-0.5"><Pill tone={h.by === "ai" ? "ink" : h.by === "admin" ? "orange" : "slate"}>{BY[h.by][0]}</Pill><span className="text-silver text-[12px]">{BY[h.by][1]}</span></div>{h.how}</div>
                 {h.ask && <div className="mt-3 flex flex-wrap items-center gap-3">
-                  {h.by === "admin" && !isAdmin ? <span className="text-[13px] text-slate2">{ok ? "✓ Decided by the admin" : "🔒 Waiting for the admin"}</span>
+                  {h.by === "admin" && !isAdmin ? <span className="text-[13px] text-slate2">{ok ? "✓ Decided by the admin" : "Waiting for the admin"}</span>
                     : <Btn kind={ok ? "ghost" : h.by === "admin" ? "orange" : "dark"} className="!h-9 !px-4 !text-[13px]" onClick={() => act(i, h)}>{ok ? "✓ " + (h.by === "admin" ? "Decided" : "Assigned") : h.ask}</Btn>}
                 </div>}
               </div></div>
@@ -90,7 +90,7 @@ function ReusePanel({ s, set, me, isAdmin, idea }) {
   return (
     <Card className="p-6 sm:p-8 mb-6 relative overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><Label>ADTECH library</Label><div data-sec className="text-[22px] font-semibold tracking-tight">Do we already have part of this?</div><p className="text-[14px] text-slate2 mt-1 max-w-[60ch]">Existing features, models, code and tickets from ADTECH’s own systems, and the ongoing projects this idea would help.</p></div>
-        {unlocked ? <Pill tone="green">🔓 {isAdmin ? "Leader access" : "Access granted"}</Pill> : <Pill>🔒 Restricted</Pill>}</div>
+        {unlocked ? <Pill tone="green">{isAdmin ? "Leader access" : "Access granted"}</Pill> : <Pill>Restricted</Pill>}</div>
       {!shown ? <div className="mt-6 rounded-[24px] tile p-6 flex flex-wrap items-center gap-4"><div className="flex-1 min-w-[220px]"><div className="font-semibold">{feats.length + models.length + code.length} matches found · {projs.length} projects it could help</div><div className="text-[13px] text-slate2 mt-0.5">Open only when you want to see them.</div></div><Btn kind="orange" onClick={() => setShown(true)}>Show what we already have</Btn></div> : (
         <div className="mt-6 relative">
           <div className={cx("transition-all duration-500", !unlocked && "blur-md select-none pointer-events-none opacity-70")} aria-hidden={!unlocked}>
@@ -107,7 +107,7 @@ function ReusePanel({ s, set, me, isAdmin, idea }) {
             </div> : <div className="grid sm:grid-cols-2 gap-3">{projs.map((p) => <Row key={p.name} k={"p" + p.name} label={p.name} extra={<div className="mt-3 flex gap-2"><button onClick={() => copyText(p.copy, "Project note copied")} className="h-8 px-3.5 rounded-full glass text-[12.5px] font-medium hover:bg-white">Copy project note</button></div>}><div className="flex items-center gap-2 flex-wrap"><b className="text-[14px]">{p.name}</b><Pill>{p.owner}</Pill></div><p className="text-[13px] mt-1.5">{p.helps}</p><p className="text-[12.5px] text-slate2 mt-1.5 italic">“{p.copy}”</p></Row>)}</div>}
           </div>
           {!unlocked && <div className="absolute inset-0 grid place-items-center p-4"><div className="rounded-[24px] bg-white border border-ink/10 shadow-[0_20px_50px_-15px_rgba(17,24,39,.35)] p-7 max-w-md text-center pop">
-            <div className="h-14 w-14 mx-auto rounded-[20px] glass-dark grid place-items-center text-[22px] mb-3">🔒</div><div data-sec className="text-[18px] font-semibold">Tickets and code are protected</div><p className="text-slate2 text-[14px] mt-1">Members need the leader’s approval to see internal tickets and source code.</p>
+            <div className="h-14 w-14 mx-auto rounded-[20px] glass-dark grid place-items-center mb-3"><Icon n="lock" s={22} c="#fff" /></div><div data-sec className="text-[18px] font-semibold">Tickets and code are protected</div><p className="text-slate2 text-[14px] mt-1">Members need the leader’s approval to see internal tickets and source code.</p>
             {!s.vaultRequested ? <Btn kind="dark" className="mt-5" onClick={() => { set({ vaultRequested: true }); audit(set, me, "Requested library access"); }}>Request library access</Btn>
               : <div className="mt-5 space-y-4"><div className="flex items-center justify-center gap-2 text-[13.5px]"><Avatar id="vikram" size={26} /><span>Request sent to <b>Rajesh Narayanan</b></span></div><div className="flex justify-center"><Switch on={false} onChange={() => { set({ vaultApproved: true }); audit(set, "vikram", `Granted library access to ${PEOPLE[me].name}`); }} label="Demo: approve as the leader" /></div></div>}</div></div>}
         </div>)}

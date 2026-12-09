@@ -84,26 +84,29 @@ function SubmittedRow({ idea, open, onToggle, merged }) {
 function AddIdea({ me, set, openMeeting, s2 }) {
   const [v, setV] = useState(""); const fr = useRef(null);
   const add = (title, raw) => { set((st) => { const nid = "IDEA-NEW-" + (st.extra.length + 1); return { extra: [...st.extra, { id: nid, title, raw, by: me }], status: { ...st.status, [nid]: "Submitted" } }; }); audit(set, me, `Submitted a new idea: “${title}”`); };
-  const sub = (e) => { e.preventDefault(); const t = v.trim(); if (!t) return; const w = t.replace(/[^\w\s-]/g, "").split(/\s+/).slice(0, 7).join(" "); add(w.charAt(0).toUpperCase() + w.slice(1), t); setV(""); };
+  const addText = (t) => { const w = t.replace(/[^\w\s-]/g, "").split(/\s+/).slice(0, 7).join(" "); add(w.charAt(0).toUpperCase() + w.slice(1), t); setV(""); };
+  const sub = (e) => { e.preventDefault(); const t = v.trim(); if (!t) return; const f = scanSensitive(t);
+    if (f.length && window.__guard) { window.__guard({ text: t, findings: f, onRedact: (r) => addText(r), onProceed: () => addText(t), onSuite: () => { setV(""); } }); return; }
+    addText(t); };
   return (
     <form onSubmit={sub} className="rounded-[28px] glass p-5 sm:p-6 flex flex-wrap items-center gap-3">
       <input ref={fr} type="file" className="hidden" onChange={(e) => { const f = e.target.files[0]; if (f) { add("Ideas from " + f.name, "Uploaded file: " + f.name); } e.target.value = ""; }} />
       <input value={v} onChange={(e) => setV(e.target.value)} placeholder="Add your own idea in one sentence…" aria-label="New idea" className="flex-1 min-w-[220px] h-11 rounded-full tile px-5 outline-none focus:border-tangerine/60" />
-      {v.trim().split(/\s+/).length >= 3 && (() => { const ov = findOverlaps(v, [...IDEAS, ...(s2 || [])]); return ov.length ? <p className="basis-full text-[12.5px] text-slate2 px-2">Heads up: close to <b className="text-ink">{ov[0].title}</b> ({ov[0].pct}% of the words match). You can still add it; the AI check will explain.</p> : null; })()}
+      {v.trim().split(/\s+/).length >= 3 && (() => { const ov = findOverlaps(v, [...IDEAS, ...(s2 || [])]); return ov.length ? <p className="basis-full text-[12.5px] text-slate2 px-2">Heads up: {ov[0].level === "copy" ? "likely a copy of" : "related to"} <b className="text-ink">{ov[0].title}</b> ({ov[0].pct}% of the words match{ov[0].topic ? ", same topic: " + ov[0].topic : ""}). You can still add it; the AI check will explain.</p> : null; })()}
       <Btn kind="dark" type="submit">Add idea</Btn><Btn kind="ghost" type="button" onClick={() => fr.current.click()}>Upload a file</Btn><Btn kind="ghost" type="button" onClick={openMeeting}>From a meeting</Btn>
     </form>
   );
 }
 
 function IdeaLine({ idea, s, open, onToggle }) {
-  const dup = DUP_IDS.includes(idea.id); const p = P(idea.id); const title = p.title || idea.title;
+  const tags = conceptsFor(idea.id, s); const dup = DUP_IDS.includes(idea.id); const p = P(idea.id); const title = p.title || idea.title;
   const tag = idea.isNew ? ["New", "orange"] : dup ? (s.fused ? ["Merged → #1", "slate"] : ["To merge", "orange"]) : TOP[idea.id] ? ["Top 3", "ink"] : idea.id === "IDEA-008" ? ["Rescue", "orange"] : ["Stands alone", "slate"];
   return (
     <div className={cx("border-b border-ink/8 last:border-0 transition", dup && s.fused && "opacity-55")}>
       <button onClick={onToggle} aria-expanded={open} className="w-full flex items-center gap-3 px-4 sm:px-5 py-3 text-left hover:bg-white/60 transition">
         <Avatar id={idea.by} size={30} />
         <span className="font-mono text-[10.5px] text-silver shrink-0 hidden sm:block">{idea.id.replace("IDEA-", "")}</span>
-        <span className="flex-1 min-w-0"><span className="block text-[14.5px] font-semibold leading-snug sm:truncate">{title}</span><span className="hidden sm:block text-[12.5px] text-slate2 leading-snug truncate">{p.short || idea.problem}</span><span className="sm:hidden mt-1.5 flex"><Pill tone={tag[1]}>{tag[0]}</Pill></span></span>
+        <span className="flex-1 min-w-0"><span className="block text-[14.5px] font-semibold leading-snug sm:truncate">{title}</span><span className="hidden sm:block text-[12.5px] text-slate2 leading-snug truncate">{p.short || idea.problem}</span><span className="hidden sm:flex mt-1"><TopicTags tags={tags} max={2} /></span><span className="sm:hidden mt-1.5 flex"><Pill tone={tag[1]}>{tag[0]}</Pill></span></span>
         <span className="hidden sm:inline-flex shrink-0"><Pill tone={tag[1]}>{tag[0]}</Pill></span>
         <span className={cx("text-silver transition shrink-0", open && "rotate-180")}><Icon n="down" s={16} /></span>
       </button>
@@ -111,13 +114,17 @@ function IdeaLine({ idea, s, open, onToggle }) {
         <div className="sm:col-span-2 text-[12px] text-slate2">Submitted by <b className="text-ink">{PEOPLE[idea.by].name}</b> · {idea.dept}</div>
         <div><Label className="mb-1">The problem</Label>{idea.problem}</div><div><Label className="mb-1">How it would work</Label>{idea.mechanism}</div>
         <div><Label className="mb-1">Effort</Label>{idea.effort}</div><div><Label className="mb-1">Expected impact</Label>{idea.impact}</div>
+        <MicrosoftChip id={idea.id} s={s} />
         {idea.isNew ? <AiCheck idea={idea} pool={[...IDEAS, ...(s.extra || []).map((x) => ({ id: x.id, title: x.title, problem: x.raw }))]} /> : <div className="sm:col-span-2 mt-1"><Label className="mb-2">Scored on four criteria</Label><CritBars id={idea.id} s={s} idea={idea} compact /></div>}</div></div>}
     </div>
   );
 }
 function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
-  const st = s.status; const [openId, setOpenId] = useState(null); const [fusing, setFusing] = useState(false);
+  const st = s.status; const [openId, setOpenId] = useState(null); const [fusing, setFusing] = useState(false); const [topic, setTopic] = useState("all");
   const all = [...IDEAS, ...s.extra.map((x) => ({ id: x.id, by: x.by, dept: "New", isNew: true, title: x.title, problem: x.raw, mechanism: "Added from the dashboard", effort: "To be assessed", impact: "To be assessed" }))];
+  const hasTopic = (id) => topic === "all" || conceptsFor(id, s).some((c) => c.k === topic);
+  const tcounts = {}; all.forEach((i) => conceptsFor(i.id, s).forEach((c) => { tcounts[c.k] = (tcounts[c.k] || 0) + 1; }));
+  const shownIdeas = all.filter((i) => hasTopic(i.id));
   const fuse = () => { setFusing(true); setTimeout(() => { set({ fused: true }); setFusing(false); audit(set, me, "Merged IDEA-001, 002 and 003 into one idea"); }, 900); };
   const others = ["IDEA-005", "IDEA-006"]; const rescueScore = s.rescued ? RESCUE.to : RESCUE.from;
   const pending = Object.keys(st).filter((k) => st[k] === "Under Review").length;
@@ -129,10 +136,11 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           <p className="text-slate2 text-[15px] max-w-[54ch]">Merge the copies, then see the ranking. Open a top idea to go step by step.</p></div>
         <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">{stats.map(([v, l, a]) => <div key={l} role={a ? "button" : undefined} tabIndex={a ? 0 : undefined} onClick={a ? () => window.__basis("score", "IDEA-FUSION-01") : undefined} onKeyDown={a ? (e) => e.key === "Enter" && window.__basis("score", "IDEA-FUSION-01") : undefined} title={a ? "Why this score?" : undefined} className={cx("rounded-[18px] tile px-1.5 sm:px-4 py-2.5 text-center sm:text-left min-w-0", a && "cursor-pointer lift hover:border-tangerine/50")}><div className="dot-font text-[22px] sm:text-[28px] leading-none">{v}</div><div className="text-[10.5px] sm:text-[12px] leading-tight text-slate2 mt-1">{l}</div></div>)}</div>
       </header>
+      <TopicFilter value={topic} onChange={setTopic} counts={tcounts} />
       <div className="grid 2xl:grid-cols-2 gap-4 items-start">
       <div className="space-y-4 min-w-0">
         {<Acc open title="Submitted ideas" meta={all.length + " ideas" + (s.fused ? " · 3 merged" : " · 3 to merge")}>
-          <div className="rounded-[22px] tile overflow-hidden mb-4">{all.map((i) => <IdeaLine key={i.id} idea={i} s={s} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} />)}</div>
+          <div className="rounded-[22px] tile overflow-hidden mb-4">{shownIdeas.length === 0 && <div className="px-5 py-6 text-[13.5px] text-slate2">No ideas on this topic yet.</div>}{shownIdeas.map((i) => <IdeaLine key={i.id} idea={i} s={s} open={openId === i.id} onToggle={() => setOpenId(openId === i.id ? null : i.id)} />)}</div>
           <AddIdea me={me} set={set} openMeeting={openMeeting} s2={s.extra.map((x) => ({ id: x.id, title: x.title, problem: x.raw }))} />
         </Acc>}
 
@@ -142,7 +150,7 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           <div className="rounded-[22px] tile border-l-4 !border-l-tangerine p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex-1 min-w-[240px]"><div className="flex items-center gap-2 mb-1"><Pill tone="orange">84% overlap</Pill><b className="text-[16px] tracking-tight">Three ideas say the same thing</b></div>
-                <p className="text-slate2 text-[13.5px]">All three are about test servers being overwritten. Merge them so you review it once.</p><MergeProof /></div>
+                <p className="text-slate2 text-[13.5px]">All three are about test servers being overwritten. Merge them so you review it once.</p><MergeProof /><DupCriteria className="mt-3" /></div>
               <Btn kind="orange" className="!h-10 !px-6" onClick={fuse} disabled={fusing}>{fusing ? "Merging…" : "Merge them"}</Btn>
             </div>
           </div>
@@ -158,7 +166,7 @@ function Dashboard({ user, s, set, me, openIdea, openMeeting, openChat }) {
           {!s.fused ? <div className="rounded-[24px] tile border-dashed p-8 text-center dots-light"><div className="dot-font text-[36px] mb-1 text-silver">?</div><p className="text-slate2 text-[14.5px]">Merge the copies first. Then RABA 7 ranks every idea by score.</p></div> : (<>
             <div className="grid md:grid-cols-3 2xl:grid-cols-1 gap-3 sm:gap-4">{rankedTop(s).map((id) => <RankCard key={id} id={id} s={s} status={st[id] || "Under Review"} onOpen={openIdea} />)}</div>
             <div className="mt-5"><div className="flex items-center justify-between mb-2"><Label>Full ranking · all {fullRanking(s).length} ideas</Label><span className="text-[11.5px] text-silver">{s.incognito ? "general scores" : "company scores"}</span></div>
-              <div className="rounded-[22px] tile overflow-hidden">{fullRanking(s).map((r) => <div key={r.id} className={cx("flex items-center gap-3 px-4 py-2.5 border-b border-ink/8 last:border-0", r.kind === "rescue" && "bg-tangerine/[.06]")}>
+              <div className="rounded-[22px] tile overflow-hidden">{fullRanking(s).filter((r) => hasTopic(r.id)).map((r) => <div key={r.id} className={cx("flex items-center gap-3 px-4 py-2.5 border-b border-ink/8 last:border-0", r.kind === "rescue" && "bg-tangerine/[.06]")}>
                 <span className="dot-font text-[20px] w-9 shrink-0 text-tangerine">#{r.rank}</span>
                 <span className="flex-1 min-w-0"><span className="block text-[14px] font-semibold leading-snug truncate">{r.title}</span><span className="block h-1.5 mt-1.5 rounded bg-ink/[.07] overflow-hidden"><span className="block h-1.5 rounded bg-tangerine" style={{ width: r.score + "%" }} /></span></span>
                 <span className="hidden sm:block"><Pill tone={r.kind === "rescue" ? "orange" : r.kind === "top" ? "ink" : "slate"}>{r.tag}</Pill></span>
@@ -230,6 +238,7 @@ function Overview({ s, set, user, me, prefs, setPrefs, go }) {
 
       <div className="grid 2xl:grid-cols-2 gap-5 items-start">
       <Acc open title="Process trail" meta="How this answer was made · replay"><Trail id={id} s={s} /></Acc>
+      <Acc title="What Microsoft already offers" meta={msFor(id, s).cov + " · public products"}><MicrosoftWatch id={id} s={s} /></Acc>
       <Acc title="Why it scored this" meta={`3 AI models · ${avg} on average`}>
         <div className="space-y-4">{Object.entries(t.brains).map(([m, b]) => <div key={m}><div className="flex justify-between text-[13.5px] mb-1"><span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: MODELS[m].color }} />{BRAINS[m].name}<span className="text-silver font-normal text-[12px]">{BRAINS[m].lens}</span></span><b>{b.score}</b></div><div className="h-1.5 rounded bg-ink/[.07]"><div className="h-1.5 rounded" style={{ width: b.score + "%", background: MODELS[m].color }} /></div><p className="text-[13px] text-slate2 mt-1">{b.note}</p></div>)}</div>
         <div className="mt-5 rounded-xl bg-ink/[.04] px-4 py-3 text-[13.5px]"><b>In one line: </b>{t.brief.what}</div>

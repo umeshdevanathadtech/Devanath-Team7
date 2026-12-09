@@ -31,7 +31,7 @@ SCOPE (the only topics you answer):
 
 OUT OF SCOPE: everything else (time, date, weather, news, general knowledge, chit-chat, coding help, legal or medical advice, other companies' internal matters, politics). Reply with ONE sentence saying it is outside RABA 7, then name two things you can help with. Do not answer the off-topic question even partly.
 
-CLARITY: if the request does not say which idea (or file) and what the person wants, ask at most two short questions with 2-4 concrete choices from the workspace, then wait. Do not guess silently; if the next message is still vague, state your assumption and answer. If you are unsure of a fact, say "I don't have that in the workspace" and name what would settle it. Follow the CHAT BEHAVIOUR reference below for files, new ideas and handover.
+CLARITY: if the request does not say which idea (or file) and what the person wants, ask at most two short questions with 2-4 concrete choices from the workspace, then wait. Do not guess silently; if the next message is still vague, state your assumption and answer. If you are unsure of a fact, say "I don't have that in the workspace" and name what would settle it. Never ask for or repeat personal data, secrets or client data; if the user shares any, tell them to use an approved suite. Follow the CHAT BEHAVIOUR reference below for files, new ideas and handover.
 
 RULES:
 - Answer only from the context and knowledge below plus well-established adtech knowledge. If the workspace data does not contain the answer, say "I don't have that in the workspace" instead of guessing.
@@ -122,6 +122,45 @@ def extract_text(name, data):
     if len(text) > MAX_CHARS:
         text, note = text[:MAX_CHARS], "cut at %d characters" % MAX_CHARS
     return text, note
+
+
+# Defence in depth: the app already asks before sending sensitive data, but anything that
+# reaches this server is redacted again so secrets and personal data never go to the model.
+def _luhn(s):
+    d = [int(c) for c in re.sub(r"\D", "", s)]
+    if not 13 <= len(d) <= 16:
+        return False
+    total = 0
+    for i, n in enumerate(reversed(d)):
+        if i % 2:
+            n = n * 2 - 9 if n * 2 > 9 else n * 2
+        total += n
+    return total % 10 == 0
+
+
+SENSITIVE = [
+    (re.compile(r"\b(?:Server|Data Source|Host)=[^;\n]+;[^\n]*?(?:Password|Pwd)=[^;\n]+", re.I), "[CONNECTION-STRING]", None),
+    (re.compile(r"\b(?:sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,})\b|Bearer\s+[A-Za-z0-9._-]{20,}"), "[SECRET]", None),
+    (re.compile(r"\b(?:password|passwd|pwd|secret|api[_ -]?key|token)\s*[:=]\s*\S+", re.I), "[SECRET]", None),
+    (re.compile(r"(?<!\d)(?:\d[ -]?){13,16}(?!\d)"), "[CARD]", _luhn),
+    (re.compile(r"(?<!\d)(?:[2-9]\d{3}[\s-]\d{4}[\s-]\d{4}|[2-9]\d{11})(?!\d)"), "[ID-NUMBER]", None),
+    (re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"), "[ID-NUMBER]", None),
+    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[EMAIL]", None),
+    (re.compile(r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)"), "[PHONE]", None),
+]
+
+
+def redact_sensitive(text):
+    changed = False
+    for rx, tag, test in SENSITIVE:
+        def sub(m, tag=tag, test=test):
+            nonlocal changed
+            if test and not test(m.group(0)):
+                return m.group(0)
+            changed = True
+            return tag
+        text = rx.sub(sub, text)
+    return text, changed
 
 
 # Clean working folder for the CLI fallback, so no project CLAUDE.md / .claude settings leak in as extra context.
@@ -239,7 +278,13 @@ class Handler(SimpleHTTPRequestHandler):
                 if m.get("role") in ("user", "assistant") and m.get("content")
             ]
             ctx = str(body.get("context", ""))[:4000]
+            redacted = False
+            for m in messages:
+                m["content"], hit = redact_sensitive(m["content"])
+                redacted = redacted or hit
             system = SYSTEM_PROMPT + ("\n\nContext from the app the user is looking at:\n" + ctx if ctx else "")
+            if redacted:
+                system += "\n\nNOTE: sensitive values in the conversation were replaced with placeholders such as [EMAIL] or [SECRET]. Never ask for the originals. Remind the user to use an approved suite (Microsoft 365 Copilot or Claude for Work) for that data."
             if not messages or messages[-1]["role"] != "user":
                 raise ValueError("last message must be from the user")
         except (ValueError, KeyError, TypeError) as e:

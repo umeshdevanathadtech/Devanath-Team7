@@ -51,7 +51,7 @@ const Icon = ({ n, s = 18, c = "currentColor" }) => {
     send: "M12 19V5M6 11l6-6 6 6", chev: "M9 6l6 6-6 6", down: "M6 9l6 6 6-6", check: "M5 12.5l4.5 4.5L19 7.5",
     side: "M4 5h16v14H4zM9 5v14", spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z", x: "M6 6l12 12M18 6L6 18",
     ext: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5", users: "M16 11a3 3 0 100-6M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M16 15c3 0 6 1.6 6 5",
-    play: "M8 5v14l11-7z", menu: "M4 7h16M4 12h16M4 17h16", back: "M15 6l-6 6 6 6", copy: "M9 9h10v10H9zM5 15V5h10",
+    lock: "M7 11V8a5 5 0 0110 0v3M5 11h14v9H5z", shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", doc: "M7 3h7l4 4v14H7zM14 3v4h4", play: "M8 5v14l11-7z", menu: "M4 7h16M4 12h16M4 17h16", back: "M15 6l-6 6 6 6", copy: "M9 9h10v10H9zM5 15V5h10",
   }[n];
   return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 };
@@ -241,7 +241,10 @@ function useChat(initial, onChange) {
   useEffect(() => { if (!busy && onChange) onChange(msgs); }, [msgs, busy]);
   const patch = (id, o) => set((m) => m.map((x) => (x.id === id ? { ...x, ...o } : x)));
   async function send(q, opt = {}) {
-    if (busy || !q.trim()) return; setBusy(true); stop.current = false;
+    if (busy || !q.trim()) return;
+    if (!opt.skipGuard && window.__guard) { const f = scanSensitive(q); if (f.length) { window.__guard({ text: q, findings: f, onRedact: (r) => send(r, { ...opt, skipGuard: true, label: undefined }), onProceed: () => send(q, { ...opt, skipGuard: true }),
+      onSuite: (name) => { const t = Date.now(); set((m) => [...m, { id: "u" + t, role: "user", text: "Message held back: sensitive data" }, { id: "a" + t, role: "assistant", done: true, src: "built-in", text: "I held this back because it contains **" + f.map((x) => x.label.toLowerCase()).join(", ") + "**. A hand-off note with the values removed is ready to continue in **" + name + "**. I have not sent the original anywhere." }]); } }); return; } }
+    setBusy(true); stop.current = false;
     const uid = "u" + Date.now(), aid = "a" + Date.now();
     const history = ref.current.filter((m) => m.text).map((m) => ({ role: m.role, content: m.full || m.text })).concat({ role: "user", content: q });
     set((m) => [...m, { id: uid, role: "user", text: opt.label || q, full: opt.label ? q : undefined }, { id: aid, role: "assistant", text: "", steps: [], thinking: true, t0: Date.now() }]);

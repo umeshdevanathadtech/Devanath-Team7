@@ -89,7 +89,7 @@ Rules: one home; same name, same place; summary first, detail on tap; every fact
 | File | What is in it |
 |---|---|
 | `agent/RABA-AGENT.md` | How the RABA agent behaves: mission, loop, autonomy levels, roles, safety, golden test cases, standards |
-| `SKILLS.md` + `.claude/skills/` | 14 skillsets, one file each (see section 10) |
+| `SKILLS.md` + `.claude/skills/` | 17 skillsets, one file each (see section 10) |
 | `knowledge/*.md` | Facts the live chat reads: scoring rules, risk playbook, glossary, ideas, agent rules, policy guide |
 | `policies/` | Policy template, how to write rules, ten starter policies |
 | `server.py` | Optional server for live Claude chat; loads `knowledge/` into the prompt |
@@ -97,7 +97,7 @@ Rules: one home; same name, same place; summary first, detail on tap; every fact
 | `docs/RABA7-Brain-File.docx` | This short version |
 | `CLAUDE.md` (parent folder) | Project rules: premium UI, no placeholder text, use only the 8 ideas |
 
-## 10. The 14 skillsets
+## 10. The 17 skillsets
 | Skillset | One line |
 |---|---|
 | Idea scoring | Four criteria with reasons, three models, weighted total |
@@ -132,3 +132,14 @@ Each file has: purpose, inputs, steps, output, guardrails, design rules, accepta
 3. Turn on **Incognito**: 91 and the policy gaps with fixes; mark one fixed.
 4. Plan: 13 vs 7 weeks. Decide: approve, show KPIs, open the reasoning document.
 5. Close: backup and restore, and the agent rules ("people decide").
+
+## Added: duplicates, topics, Microsoft watch, sensitive data
+**Duplicate criteria.** Four steps: clean the words, word overlap (shared / all different words), topic check (seven topics; same main topic counts even with different words), verdict. Likely copy: overlap 50%+, or same topic and 25%, or same topic with 3+ topic words each and 10%. Related: 14%+ with 2+ shared words, or same topic with 2+ topic words each. Different: lower. The three booking ideas each rate Likely copy against one another; the AI models read 84% on meaning. A person decides to merge.
+
+**Topics.** Seven topics (Environments and releases, Data and databases, Privacy and security, People and planning, Workplace, AI and automation, Testing and quality). Chips filter the idea list and the full ranking.
+
+**Microsoft watch (public pages, Dec 2026).** Booking: Partly covered (Azure Deployment Environments), Extend. PII masking: Mostly covered (static and dynamic masking, Purview), Reuse and extend. Migration reviewer: Partly covered, Extend. Holiday sync: Not covered, Build. Coffee: not a software idea, Route. App Idea: unclear, Rescue first. Not a procurement recommendation.
+
+**Sensitive data.** Chat, attachments and new ideas are scanned (emails, phones, ID numbers, cards, passwords, keys, confidential marks). Redact, or hand off to an approved suite (Microsoft 365 Copilot, Claude for Work, Azure OpenAI in ADTECH's tenant). High items are never sent as they are; the server redacts again. Demo only; nothing leaves the screen.
+
+**Skillsets now 17** (added sensitive-data routing, Microsoft market watch, topic grouping).

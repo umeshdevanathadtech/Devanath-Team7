@@ -17,6 +17,9 @@ Each skillset is a `SKILL.md` in `.claude/skills/<name>/`. Together they say how
 | [Meeting agent](.claude/skills/raba7-meeting-agent/SKILL.md) | Extra · Meeting agent | Join a meeting, spot ideas, explain in simple words, research and build a prototype. |
 | [Reasoning document and process trail](.claude/skills/raba7-reasoning-document/SKILL.md) | Extra · Show the work | Produce a document that explains why each step works the way it does and what happened to the idea. |
 | [RABA 7 design system](.claude/skills/raba7-design-system/SKILL.md) | Design · Look, feel and responsive rules | Keep every screen consistent, calm and readable from phone to wide screen. |
+| [Sensitive-data routing](.claude/skills/raba7-sensitive-data-routing/SKILL.md) | Extra · Protect company data | Detect personal, secret or client data, keep it out of the model and route the work to an approved suite (Microsoft 365 Copilot, Claude for Work). |
+| [Microsoft market watch](.claude/skills/raba7-microsoft-market-watch/SKILL.md) | Brownie points · Reuse before build | Compare an idea with what Microsoft already offers and suggest reuse, extend, build or route. |
+| [Topic grouping and filters](.claude/skills/raba7-idea-grouping/SKILL.md) | Extra · Group by concept | Tag ideas by topic, filter the lists and catch copies that use different words. |
 | [RABA agent operating rules](.claude/skills/raba7-agent-operations/SKILL.md) | Agent · How the RABA agent behaves | Define how the ADTECH agentic assistant thinks, acts, asks for approval and stays inside its limits. |
 
 See also: `agent/RABA-AGENT.md` (how the agent behaves), `policies/` (policy template and starter pack), `docs/RABA7-Product-Document.docx` (BRD, PRD, IA, strategy, scoring).

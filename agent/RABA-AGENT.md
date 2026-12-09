@@ -115,3 +115,9 @@ The full contract is `knowledge/chat-behaviour.md` (loaded into the live chat by
 4. **Handover.** Never approve, change status, grant access, mark gaps fixed or confirm a team; say who does it and offer a draft.
 **New file in chat:** read it, say what it is (one idea, several, a meeting, a policy, unrelated), then react: clear idea gets summary, overlap and a first-look band; incomplete idea gets two questions, not a score; policy file gets a rule list and an admin-only add; unrelated file is declined. Nothing is added or merged without a button press by a person.
 **Wiring:** when the server is live, an attached file's text is sent to Claude (up to 12,000 characters) while the chat bubble shows only the file name. Word `.docx` and PDF files are read by the server first (`/api/extract`, 15 MB limit); old `.doc` and scanned PDFs are reported as unreadable and the chat asks for a text version.
+
+
+## 18. Topics, Microsoft watch and sensitive data
+- **Topics.** Ideas are grouped into seven topics for filtering and to catch duplicates that use different words. Verdicts: Likely copy, Related, Different (criteria in `knowledge/duplicates-and-topics.md`).
+- **Microsoft watch.** Each idea shows what Microsoft already offers, what stays ADTECH's and a move (Reuse, Extend, Build, Route, Rescue first), with the snapshot date (`knowledge/market-watch.md`). Public pages only; never a procurement recommendation.
+- **Sensitive data.** Personal data, secrets and client data are detected before sending, redacted or handed off to an approved suite (Microsoft 365 Copilot, Claude for Work, Azure OpenAI in ADTECH's tenant). High items are never sent as they are, the choice is logged without the values, and the server redacts again (`knowledge/sensitive-data.md`).

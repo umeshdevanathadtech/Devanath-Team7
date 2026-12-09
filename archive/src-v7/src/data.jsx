@@ -236,29 +236,29 @@ const PLAIN = {
   "IDEA-FUSION-01": { title: "One booking system for test servers", short: "Three teams asked for almost the same thing. RABA 7 joined them into one idea.",
     problem: "Testers and developers share the same test server. When someone puts new code on it in the middle of a test, the test run is ruined.",
     fix: "A single ‘booking’ for the test server. Book it in Slack or Teams, and the deploy system refuses to touch it while it is booked.",
-    win: "About 5 hours a week of lost testing back, and roughly a quarter off the test-server bill.", emoji: "🗓️" },
+    win: "About 5 hours a week of lost testing back, and roughly a quarter off the test-server bill." },
   "IDEA-007": { title: "Hide customer personal data in test copies", short: "Test copies of the live database contain real customer details. Hide them automatically.",
     problem: "When the live database is copied for testers, real phone numbers, emails, PAN and Aadhaar numbers come along with it.",
     fix: "Every copy passes through a step that swaps real details for realistic fake ones. If a new, unknown column shows up, the copy stops until someone checks it.",
-    win: "Passes privacy audits, and testers get fresh data about 60% faster.", emoji: "🔒" },
+    win: "Passes privacy audits, and testers get fresh data about 60% faster." },
   "IDEA-004": { title: "Catch risky database changes before they go live", short: "A helper reads every database change in review and warns about the dangerous ones.",
     problem: "Some database changes quietly freeze the whole system for minutes, or make reports crawl. They are often noticed only after release.",
     fix: "A check on every code review that blocks the 5 most dangerous patterns, and drafts the ‘undo’ script for you.",
-    win: "Fewer emergency fixes and about 40% faster reviews.", emoji: "🛡️" },
+    win: "Fewer emergency fixes and about 40% faster reviews." },
   "IDEA-005": { title: "Match leave records with client bills", short: "Leave sheets and invoices disagree every month-end. Compare them early.",
     problem: "People’s leave is tracked in emails, while clients are billed from a sheet. The two rarely match.",
     fix: "Read leave emails and calendar invites, then flag differences before the invoice is sent.",
-    win: "Fewer invoice disputes and about 12 hours a month back for Finance.", emoji: "📅" },
+    win: "Fewer invoice disputes and about 12 hours a month back for Finance." },
   "IDEA-006": { title: "Coffee machine on the 3rd floor", short: "A nice-to-have for the office, not a software idea.",
     problem: "People walk downstairs for coffee.", fix: "Put an espresso machine in the east-wing pantry.",
-    win: "Better mood. This one belongs with Facilities, not the engineering plan.", emoji: "☕" },
+    win: "Better mood. This one belongs with Facilities, not the engineering plan." },
   "IDEA-008": { title: "Use AI to write tests for old code", short: "The first version was too vague. RABA 7 asked three questions and made it clear.",
     problem: "Old code has almost no automatic tests, so changing it feels risky.",
     fix: "AI writes the first draft of unit tests for the old billing service; the tech lead reviews every one.",
-    win: "Test coverage from about 12% to 60% in a quarter.", emoji: "🧪" },
-  "IDEA-001": { title: "Slack bot to book test servers", short: "Part of the booking idea above.", emoji: "💬" },
-  "IDEA-002": { title: "Teams calendar for test servers", short: "Part of the booking idea above.", emoji: "📆" },
-  "IDEA-003": { title: "Lock test servers and switch them off at night", short: "Part of the booking idea above.", emoji: "🌙" },
+    win: "Test coverage from about 12% to 60% in a quarter." },
+  "IDEA-001": { title: "Slack bot to book test servers", short: "Part of the booking idea above." },
+  "IDEA-002": { title: "Teams calendar for test servers", short: "Part of the booking idea above." },
+  "IDEA-003": { title: "Lock test servers and switch them off at night", short: "Part of the booking idea above." },
 };
 // Fallback copy for the ideas that were merged into FUSION-01
 const MERGED = ["IDEA-001", "IDEA-002", "IDEA-003"];
@@ -304,7 +304,7 @@ const VIDEOS = [
 
 const STARTERS = [
   { t: "Explain programmatic advertising in simple words", ic: "?" },
-  { t: "Which idea should we do first, and why?", ic: "★" },
+  { t: "Which idea should we do first, and why?", ic: "→" },
   { t: "Compare the top three ideas", ic: "⇄" },
   { t: "Show me news about customer data privacy", ic: "◎" },
 ];
@@ -347,11 +347,11 @@ Object.assign(window, { STEPS6, STAGES7, EXEC_STAGES, IMPACT, PERSONAS });
 
 /* ---------- ADTECH library: where every fact comes from ---------- */
 const SOURCES = [
-  { id: "jira", name: "Jira", kind: "Tickets", icon: "🎫", what: "Incidents, bugs, audits and cost tickets", count: "1,284 tickets", scope: "Projects OPS, JIRA-DB, SEC-AUDIT", sync: "12 min ago", how: "Read-only API token", usedIn: "Step 3 · Risks & library", feeds: ["IDEA-FUSION-01", "IDEA-007", "IDEA-004"] },
-  { id: "github", name: "GitHub", kind: "Source code", icon: "💻", what: "Working code, config and pipelines the company already runs", count: "6 repos · 212 files indexed", scope: "adtech/release-gate, opsbot, schemascout, snapclone, pr-lint-bot", sync: "35 min ago", how: "Read-only app, default branches only", usedIn: "Step 3 · Library, Step 4 · Plan (weeks saved)", feeds: ["IDEA-FUSION-01", "IDEA-007", "IDEA-004"] },
-  { id: "confluence", name: "Confluence", kind: "Docs & runbooks", icon: "📄", what: "Runbooks, privacy policy, architecture notes", count: "318 pages", scope: "Spaces ENG, DATA, SEC", sync: "1 h ago", how: "Read-only API token", usedIn: "Step 3 · Risks, Step 5 · Demo", feeds: ["IDEA-007", "IDEA-004"] },
-  { id: "catalog", name: "Data catalog", kind: "Database schemas", icon: "🗄️", what: "Table and column names. Never row data.", count: "47 databases · 2,940 columns", scope: "Metadata only, no customer rows", sync: "4 h ago", how: "Schema-only service account", usedIn: "Step 2 · Score, Step 5 · Demo (masking)", feeds: ["IDEA-007", "IDEA-004"] },
-  { id: "people", name: "People directory", kind: "Skills & workload", icon: "👥", what: "Skills, roles and free time of engineers", count: "86 people", scope: "Engineering and Data teams", sync: "Today 06:00", how: "HR sync, no personal data beyond work", usedIn: "Step 4 · Matched team", feeds: ["IDEA-FUSION-01", "IDEA-007", "IDEA-004"] },
+  { id: "jira", name: "Jira", kind: "Tickets", icon: "JI", what: "Incidents, bugs, audits and cost tickets", count: "1,284 tickets", scope: "Projects OPS, JIRA-DB, SEC-AUDIT", sync: "12 min ago", how: "Read-only API token", usedIn: "Step 3 · Risks & library", feeds: ["IDEA-FUSION-01", "IDEA-007", "IDEA-004"] },
+  { id: "github", name: "GitHub", kind: "Source code", icon: "GH", what: "Working code, config and pipelines the company already runs", count: "6 repos · 212 files indexed", scope: "adtech/release-gate, opsbot, schemascout, snapclone, pr-lint-bot", sync: "35 min ago", how: "Read-only app, default branches only", usedIn: "Step 3 · Library, Step 4 · Plan (weeks saved)", feeds: ["IDEA-FUSION-01", "IDEA-007", "IDEA-004"] },
+  { id: "confluence", name: "Confluence", kind: "Docs & runbooks", icon: "CF", what: "Runbooks, privacy policy, architecture notes", count: "318 pages", scope: "Spaces ENG, DATA, SEC", sync: "1 h ago", how: "Read-only API token", usedIn: "Step 3 · Risks, Step 5 · Demo", feeds: ["IDEA-007", "IDEA-004"] },
+  { id: "catalog", name: "Data catalog", kind: "Database schemas", icon: "DB", what: "Table and column names. Never row data.", count: "47 databases · 2,940 columns", scope: "Metadata only, no customer rows", sync: "4 h ago", how: "Schema-only service account", usedIn: "Step 2 · Score, Step 5 · Demo (masking)", feeds: ["IDEA-007", "IDEA-004"] },
+  { id: "people", name: "People directory", kind: "Skills & workload", icon: "HR", what: "Skills, roles and free time of engineers", count: "86 people", scope: "Engineering and Data teams", sync: "Today 06:00", how: "HR sync, no personal data beyond work", usedIn: "Step 4 · Matched team", feeds: ["IDEA-FUSION-01", "IDEA-007", "IDEA-004"] },
   { id: "cost", name: "Cost reports", kind: "Cloud spend", icon: "₹", what: "Monthly cloud bills by environment", count: "12 months", scope: "Staging, QA, Production", sync: "Yesterday", how: "Finance export (CSV)", usedIn: "Step 6 · Savings calculator", feeds: ["IDEA-FUSION-01"] },
 ];
 const FEATURES = [

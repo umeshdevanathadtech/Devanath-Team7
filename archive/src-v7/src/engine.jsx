@@ -26,7 +26,8 @@ function similarity(a, b) {
   return { pct: Math.round((sh.length / un) * 100), shared: sh };
 }
 function findOverlaps(text, pool, skipId) {
-  return pool.filter((i) => i.id !== skipId).map((i) => { const r = similarity(text, ideaText(i)); return { id: i.id, title: (window.P && P(i.id).title) || i.title, ...r }; }).filter((r) => r.pct >= 14 && r.shared.length >= 2).sort((a, b) => b.pct - a.pct).slice(0, 3);
+  const rank = { copy: 2, related: 1 };
+  return pool.filter((i) => i.id !== skipId).map((i) => { const r = dupCheck(text, ideaText(i)); return { id: i.id, title: (window.P && P(i.id).title) || i.title, ...r }; }).filter((r) => r.level !== "none").sort((a, b) => rank[b.level] - rank[a.level] || b.pct - a.pct).slice(0, 3);
 }
 const HAS = (ws, list) => list.filter((x) => ws.some((w) => w.startsWith(x)));
 function evaluateText(text) {
@@ -83,7 +84,7 @@ function AiCheck({ idea, pool }) {
       <div className="flex items-center gap-2 flex-wrap"><Pill tone="orange">AI check</Pill><span className="text-[12.5px] text-slate2">Scored just now from the idea's own words. No setup needed.</span><b className="dot-font text-[26px] text-tangerine ml-auto">{c.total}</b></div>
       <CritBars id={idea.id} idea={idea} />
       <div><Label className="mb-1.5">Overlap with other ideas</Label>
-        {ov.length === 0 ? <p className="text-[13px] text-slate2">Nothing close. This looks like a new idea.</p> : <div className="space-y-1.5">{ov.map((o) => <div key={o.id} className="rounded-[14px] tile px-3 py-2 text-[13px]"><b>{o.title}</b> <span className="text-silver">· {o.id}</span><div className="text-slate2 text-[12.5px]">{o.pct}% of the words match. Shared: {o.shared.slice(0, 6).join(", ")}. Consider linking or merging.</div></div>)}</div>}</div>
+        {ov.length === 0 ? <p className="text-[13px] text-slate2">Nothing close. This looks like a new idea.</p> : <div className="space-y-1.5">{ov.map((o) => <div key={o.id} className="rounded-[14px] tile px-3 py-2 text-[13px]"><b>{o.title}</b> <span className="text-silver">· {o.id}</span> <Pill tone={o.level === "copy" ? "orange" : "ink"} className="ml-1">{o.level === "copy" ? "Likely copy" : "Related"}</Pill><div className="text-slate2 text-[12.5px]">{o.pct}% of the words match{o.shared.length ? ". Shared: " + o.shared.slice(0, 6).join(", ") : ""}{o.topic ? ". Same topic: " + o.topic : ""}{o.byMeaning ? " (matched by meaning, not exact words)" : ""}. Consider linking or merging.</div></div>)}</div>}</div>
       <div><Label className="mb-1.5">How to make it stronger</Label><ul className="space-y-1.5">{sg.map((x) => <li key={x.t} className="text-[13px] leading-snug"><b>{x.t}.</b> <span className="text-slate2">{x.b}</span></li>)}</ul></div>
     </div>
   );
