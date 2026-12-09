@@ -23,6 +23,7 @@ function buildReport(id, s, user) {
   { const cr = critFor(id, s, null); h("**Four-criteria check.**"); cr.rows.forEach((r) => li(`${r.label}: ${r.score}/100 (${Math.round(r.w * 100)}% of the total). ${r.why}`)); li(`Weighted criteria score: ${cr.total}.`); }
   h("**Process trail.**"); if (TOP[id]) trailFor(id, s).forEach((n, i) => li(`${i + 1}. ${n.t}. Started by: ${n.trig} Went in: ${n.used}. Came out: ${n.out}.`));
   h("**Company policy checks.**"); sc.cs.forEach((c) => li(`${STATUS_LABEL[c.status]}: ${c.rule} (${polName(s, c.pol)})${c.status !== "meets" && c.fix ? ` · To fix: ${c.fix}` : ""}`));
+  { const fs = futureShown(id, s); li(`Future-proof: general ${fs.base}/10${fs.cut ? `, company ${fs.company}/10 after ${fs.cut} open regulation gap(s)` : ", no open regulation gaps"}.`); }
   h("**Future-proof basis.**"); FUTURE[id].forEach((x) => li(`${x.f}: ${x.got}/3. ${x.note}`));
   h("## Step 2 · Score and improve"); why(2);
   h("**What happened for this idea.**"); imp.forEach(({ x, e }, i) => { const mode = e && e.mode; li(`Slot ${i + 1}: ${mode === "human" ? `corrected by ${PEOPLE[e.by].name} to “${e.text}” (AI had suggested “${x.up}”)` : mode === "ai" ? `AI suggestion applied: “${x.up}” (original: “${x.base}”)` : `still the original: “${x.base}”. AI suggests “${x.up}”`}`); });

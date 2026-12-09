@@ -215,7 +215,7 @@ function Overview({ s, set, user, me, prefs, setPrefs, go }) {
   const originals = id === "IDEA-FUSION-01" ? DUP_IDS.map((d) => IDEAS.find((x) => x.id === d)) : [IDEAS.find((x) => x.id === id)];
   const [open, setOpen] = useState(null);
   const avg = Math.round(Object.values(t.brains).reduce((a, b) => a + b.score, 0) / 3);
-  const sc = scoreFor(id, s); const stats = [[sc.shown, (s.incognito ? "general" : "company") + " score · why? ›", "score"], [avg, "AI models agree"], [t.futureProof + "/10", "future-proof · why? ›", "future"], [originals.length, originals.length > 1 ? "ideas merged" : "submission"]];
+  const sc = scoreFor(id, s); const stats = [[sc.shown, (s.incognito ? "general" : "company") + " score · why? ›", "score"], [avg, "AI models agree"], [futureShown(id, s).shown + "/10", (s.incognito ? "general" : "company") + " future-proof · why? ›", "future"], [originals.length, originals.length > 1 ? "ideas merged" : "submission"]];
   return (
     <div className="space-y-5">
       <section className="rounded-[28px] glass p-6 sm:p-8 rise">

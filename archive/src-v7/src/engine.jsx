@@ -104,8 +104,16 @@ function futureFor(id, s, idea) {
   const sum = got.reduce((a, b) => a + b, 0);
   return { rows: FUT_NAMES.map((f, i) => ({ f, got: got[i], of: 3, note: note[i] })), sum, score: Math.round((sum / 12) * 10) };
 }
+const REG_POLS = ["POL-PII-03", "POL-RET-02", "POL-AI-01"];
+/* Future-proof with company rules: each open GAP on a regulation-type policy takes 1 point off the "Regulation and risk" factor (never below 0). Incognito shows the general rating. */
+function futureShown(id, s, idea) {
+  const f = futureFor(id, s, idea); const out = { ...f, base: f.score, company: f.score, cut: 0, gaps: [], shown: f.score };
+  if (!TOP[id]) return out;
+  const gaps = checksFor(id, s).filter((c) => REG_POLS.includes(c.pol) && c.status === "gap"); const cut = Math.min(f.rows[3].got, gaps.length);
+  out.gaps = gaps; out.cut = cut; out.company = Math.round(((f.sum - cut) / 12) * 10); out.shown = s && s.incognito ? out.base : out.company; return out;
+}
 function trailFor(id, s) {
-  const t = TOP[id]; const sc = scoreFor(id, s); const cr = critFor(id, s); const fu = futureFor(id, s); const b = t.brains; const fused = id === "IDEA-FUSION-01";
+  const t = TOP[id]; const sc = scoreFor(id, s); const cr = critFor(id, s); const fu = futureShown(id, s); const b = t.brains; const fused = id === "IDEA-FUSION-01";
   const avg = Math.round(Object.values(b).reduce((a, x) => a + x.score, 0) / 3); const rk = rankOf(id, s);
   return [
     { k: "in", t: "Idea comes in", trig: "Someone submits a one-line idea, or the meeting agent spots one.", used: fused ? "IDEA-001, IDEA-002, IDEA-003" : id, out: fused ? "3 submissions" : "1 submission" },
@@ -113,7 +121,7 @@ function trailFor(id, s) {
     { k: "mod", t: "Three AI models score it", trig: "Starts once the idea is clear and merged.", used: `Groq ${b.groq.score} · Gemini ${b.gemini.score} · Claude ${b.claude.score}`, out: `Average ${avg}` },
     { k: "crit", t: "Four criteria cross-check", trig: "Runs next to the models.", used: cr.rows.map((r) => `${r.label.split(" ")[0]} ${r.score}`).join(" · "), out: `Weighted ${cr.total} · within ${Math.abs(cr.total - avg)} of the models` },
     { k: "pol", t: "Company policies adjust it", trig: "Re-runs when a policy is added or a check changes.", used: `${sc.cs.length} rule checks`, out: `${sc.adj >= 0 ? "+" : ""}${sc.adj} points: company score ${sc.company}` },
-    { k: "fut", t: "Future-proof rating", trig: "Four factors, each 0 to 3.", used: fu.rows.map((r) => r.got).join(" + ") + " = " + fu.sum + " of 12", out: `${fu.score} out of 10` },
+    { k: "fut", t: "Future-proof rating", trig: "Four factors, each 0 to 3.", used: fu.rows.map((r) => r.got).join(" + ") + " = " + fu.sum + " of 12" + (fu.cut ? `, minus ${fu.cut} for open regulation gaps` : ""), out: `${fu.shown} out of 10${fu.cut && !(s && s.incognito) ? ` (general ${fu.base})` : ""}` },
     { k: "rank", t: "Ranked", trig: "Re-sorts whenever any score changes.", used: s && s.incognito ? "General scores of all ideas" : "Company scores of all ideas", out: `#${rk} of 6` },
   ];
 }
@@ -192,4 +200,4 @@ function BackupModal({ onClose }) {
     </div>
   );
 }
-Object.assign(window, { futureFor, trailFor, Trail, WhatIf, Story, Roadmap, BackupModal, FUT_REST, PHASE_WHY, CRITERIA, CRIT, critFor, evaluateText, findOverlaps, similarity, ideaText, CritBars, AiCheck, MergeProof });
+Object.assign(window, { futureShown, REG_POLS, futureFor, trailFor, Trail, WhatIf, Story, Roadmap, BackupModal, FUT_REST, PHASE_WHY, CRITERIA, CRIT, critFor, evaluateText, findOverlaps, similarity, ideaText, CritBars, AiCheck, MergeProof });

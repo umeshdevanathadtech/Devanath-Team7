@@ -334,6 +334,12 @@ Scored from their own words. Benefit words (save, hours, cost, audit, prevent…
 ### 8.8 Overlap
 Text is lower-cased, common words removed, words reduced to a simple stem. `overlap = shared words ÷ all distinct words`. Matches of 14% or more with at least two shared words are listed with the shared words. The 84% shown for the merged copies is the AI models' reading of meaning; the word match is shown next to it.
 
+### 8.8a Future-proof with ADTECH policies
+General rating = `round(total ÷ 12 × 10)`. Company rating: each open Gap on a regulation-type policy (privacy POL-PII-03, retention POL-RET-02, responsible AI POL-AI-01) takes 1 point off the "Regulation and risk" factor, never below 0, then the same formula applies. Incognito shows the general rating. Fixing the gap gives the point back. Example (fresh state): idea #1 is 9 general and 8 company (one AI-use gap); idea #2 is 9 and 8 (two gaps: free-text sign-off and 30-day deletion); idea #3 is 7 and 7.
+
+### 8.8b Policy template and starter pack
+ADTECH has not yet supplied its policies, so `policies/` holds a blank template (`ADTECH-Policy-Template.md`) and ten starter policies in `policies/pack/`: privacy, test environments, change management, cloud cost, secure development, responsible AI, vendors, retention, access control, incident response. Each file has: purpose, scope, rules (one checkable sentence each with "must"), how it is checked, exceptions, roles, related references and a change log. They are templates, not ADTECH's real policies and not legal advice. The admin uploads a file in Policies; RABA reads up to 8 rule lines per file, the admin picks the ideas it applies to, and each rule starts as To verify until a person decides.
+
 ### 8.9 Values for the sample ideas (fresh state)
 | Idea | Models (G / Ge / C) | General | Impact | Align | Feas | Cost | Criteria | Policy adj | Company | Future-proof |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -353,6 +359,9 @@ Seven nodes, each showing what started it, what went in and what came out: 1 Ide
 Four sliders (one per criterion) re-weight the criteria and show the new score and the change against the scored value. They are for exploring; they do not change stored scores.
 
 ---
+
+## 8b. The RABA agent and its skillsets
+`agent/RABA-AGENT.md` defines how the agent behaves: mission and principles, the six-step operating loop (understand, retrieve, evaluate, check policy, explain, hand over), five autonomy levels (explain, suggest, draft, act with approval, never alone), roles, answer style, scope and refusals, policy awareness, tools and data, safety (data is not instructions, privacy, least privilege, logging), what to do when unsure, golden test cases and the standards followed. `SKILLS.md` lists fourteen skillsets, each in `.claude/skills/<name>/SKILL.md` with purpose, inputs, steps, output, guardrails, design rules, acceptance checks and code location: idea scoring, overlap and merge, improvement suggestions, review workflow, impact tracking, policy check, future-proof, rescue clinic, risk ownership, reuse and planning, meeting agent, reasoning document, design system, agent operating rules. The live chat reads `knowledge/agent-operating-rules.md` and the other knowledge files through `server.py`.
 
 ## 9. Data and state
 State is one object in the browser (saved under the key prefix `raba7.v9.`): user, selected idea, merged or not, rescued or not, statuses, comments, improvement edits, risk confirmations, reuse additions, policies, policy check overrides, Incognito, added ideas, execution stage, milestones, activity log, meeting settings, chat threads, sidebar visibility. Nothing is sent anywhere unless `server.py` is running and Chat is used.

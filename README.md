@@ -31,3 +31,10 @@ Older versions live in `archive/`. Editable sources are in `archive/src-v7/`: co
 - Every top idea has a **process trail** (Overview and the score popup): seven steps showing what started each, what went in and what came out, with a Replay button.
 - The score popup has **what-if sliders** for the four criteria.
 - **Backup and restore** (user menu or command palette) downloads or restores everything saved in the browser.
+
+## Agent, skillsets and policy templates
+- **`agent/RABA-AGENT.md`**: how the RABA agentic AI for ADTECH should function: mission, principles, operating loop, autonomy levels (what it may do alone and what always needs a person), roles, answer style, scope, policy awareness, safety, golden test cases and standards.
+- **`SKILLS.md`** and **`.claude/skills/`**: fourteen skillsets (scoring, overlap and merge, improvements, review workflow, impact tracking, policy check, future-proof, rescue clinic, risk ownership, reuse and planning, meeting agent, reasoning document, design system, agent rules), each with steps, guardrails, design rules and acceptance checks.
+- **`policies/`**: a common ADTECH policy template and ten starter policies. Upload one in the Policies page (admin) and its rules become checks. They are templates, not ADTECH's real policies.
+- **Future-proof and policies**: open gaps on privacy, retention and AI-use policies take 1 point off the future-proof rating each; Incognito shows the general rating.
+- `knowledge/` files (including `agent-operating-rules.md`) are read by the live chat in `server.py`.
