@@ -59,3 +59,10 @@ Note: the slicer counts add up to 8 only because IDEA-008 (AI unit tests) is gro
 ## Page 1: Smart Merge Dashboard
 
 `raba7-page1.html` is a standalone single-file page. Header: Menu button, logo, RABA 7 badge, project dropdown, copyable intake link and email, global idea search and the Admin / User switch. A 300px drawer (Menu or any rail icon opens it; the same icon or Menu closes it) has four tabs: New Project, RABA 7 Chat, Meeting Bot and AdTech Library. A sticky strip keeps four live KPIs (Total Received, Duplicates Merged, Active Unique Concepts, Needs Human Attention), the topic filters and a Rank Top 3 Ideas switch in view. Ideas are a flat grid of cards in submission order with no rank numbers; switching Rank Top 3 Ideas on moves the three best eligible ideas in the current view to the top with #1 to #3 badges. IDEA-FUSION-01 (IDEA-001, 002, 003 merged, score 86) has a merged-ideas accordion and Undo Merge, with a banner to re-merge. IDEA-006 (Record Admin Decision, Admin only) and IDEA-008 (Rescue / Clarify) need a person and lower the attention count when resolved. Sample data and demo addresses only. Source: `archive/src-v7/page1/`.
+
+### Page 1 update: sidebar projects and Merged Ideas
+- One icon-only sidebar toggle (no "Menu" text). Account (Admin / User) switcher lives in the sidebar footer.
+- InnovateX 2026 is a project file: rename it in the header, and open Share for its intake link and email.
+- Ideas are expandable line items (Expand all / Collapse all).
+- "Rank Top N Ideas" only appears when more than 3 ideas are eligible (Top 3), or exactly 3 (Top 2); otherwise it is hidden.
+- New "Merged Ideas" topic: grouping by topic, step-by-step duplicate reasoning, similarity, per-person contribution, ideas kept separate, and a renamable merge file with Undo / Merge again.
