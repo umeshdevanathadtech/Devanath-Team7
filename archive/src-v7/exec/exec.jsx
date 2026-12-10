@@ -105,7 +105,7 @@ function Login({ onPick }) {
   const can = { admin: "Add ideas, run the executive review, approve, push to a project manager and send the kickoff." };
   return (<div className="min-h-screen grid place-items-center px-4 py-10" style={{ background: "#F7F6F2", backgroundImage: "radial-gradient(rgba(68,64,60,.10) 1px,transparent 1px)", backgroundSize: "22px 22px" }}>
     <main className="w-full max-w-[460px] rise">
-      <div className="flex items-center justify-center gap-3 mb-6"><img src="assets/adtech-logo.svg" alt="ADTECH" style={{ height: 26 }} /><span className="h-8 px-3.5 rounded-full bg-white border border-line grid place-items-center text-[14px] font-semibold">RABA 7</span></div>
+      <div className="flex items-center justify-center gap-3 mb-6"><img src="assets/adtech-logo.svg" alt="ADTECH" style={{ height: 26 }} /><span className="raba-badge lg" aria-label="RABA 7"><b>RABA</b><i>7</i></span></div>
       <div className="rounded-2xl bg-white border border-line shadow-card p-6 sm:p-7">
         <h1 className="text-[22px] font-semibold leading-tight">Sign in</h1>
         <p className="text-[13px] text-slate2 mt-1">Continue to open the idea workspace.</p>
@@ -483,7 +483,7 @@ function ExecApp() {
           <div className="h-16 flex items-center gap-2 sm:gap-3">
             <a href="index.html" className="h-9 px-2.5 sm:px-3 rounded-full hover:bg-ink/[.07] inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-slate2 hover:text-ink shrink-0" aria-label="Back to Page 1 (Idea Funnel)"><span className="rotate-180 inline-block"><Icon n="arrow" s={15} /></span><span className="hidden lg:inline">Back to Page 1 (Idea Funnel)</span><span className="lg:hidden hidden sm:inline">Page 1</span></a>
             <img src="assets/adtech-logo.svg" alt="ADTECH" className="shrink-0 hidden min-[460px]:block" style={{ height: 22 }} />
-            <span className="rounded-full bg-white border border-white/80 px-3 h-8 inline-flex items-center dot-font text-[15px] sm:text-[17px] leading-none shadow-sm whitespace-nowrap shrink-0">RABA 7</span>
+            <span className="raba-badge" aria-label="RABA 7"><b>RABA</b><i>7</i></span>
             <div className="relative min-w-0">
               <button onClick={() => setSwOpen(!swOpen)} aria-haspopup="listbox" aria-expanded={swOpen} className="h-10 px-3 rounded-full bg-white border border-white/90 hover:bg-white flex items-center gap-2 min-w-0 max-w-[40vw] sm:max-w-[360px]"><span className="font-mono text-[11px] font-medium bg-ink text-white rounded-full px-2 h-[22px] inline-flex items-center shrink-0">{id}</span><span className="truncate text-[13px] font-semibold hidden sm:block">{e.short}</span><Icon n="down" s={14} c="#8E8E8A" /></button>
               {swOpen && <><div className="fixed inset-0 z-40" onClick={() => setSwOpen(false)} /><div className="absolute left-0 top-12 w-[min(92vw,430px)] rounded-2xl glass-strong p-1.5 pop z-50 shadow-2xl" role="listbox" aria-label="Choose idea">{IDS.map((k) => <button key={k} role="option" aria-selected={k === id} onClick={() => { setId(k); setSwOpen(false); }} className={cx("w-full flex items-center gap-3 p-2.5 rounded-2xl text-left hover:bg-stone", k === id && "bg-stone")}><span className="font-mono text-[11px] bg-ink text-white rounded-full px-2 h-[22px] inline-flex items-center shrink-0">{k}</span><span className="flex-1 min-w-0 text-[13px] font-semibold leading-snug">{EX[k].short}</span>{k === id && <Icon n="check" s={16} c="#F26522" />}</button>)}</div></>}

@@ -105,7 +105,7 @@ function Login({ onPick }) {
   const can = { admin: "Add ideas, run the executive review, approve, push to a project manager and send the kickoff." };
   return (<div className="min-h-screen grid place-items-center px-4 py-10" style={{ background: "#F7F6F2", backgroundImage: "radial-gradient(rgba(68,64,60,.10) 1px,transparent 1px)", backgroundSize: "22px 22px" }}>
     <main className="w-full max-w-[460px] rise">
-      <div className="flex items-center justify-center gap-3 mb-6"><img src="assets/adtech-logo.svg" alt="ADTECH" style={{ height: 26 }} /><span className="h-8 px-3.5 rounded-full bg-white border border-line grid place-items-center text-[14px] font-semibold">RABA 7</span></div>
+      <div className="flex items-center justify-center gap-3 mb-6"><img src="assets/adtech-logo.svg" alt="ADTECH" style={{ height: 26 }} /><span className="raba-badge lg" aria-label="RABA 7"><b>RABA</b><i>7</i></span></div>
       <div className="rounded-2xl bg-white border border-line shadow-card p-6 sm:p-7">
         <h1 className="text-[22px] font-semibold leading-tight">Sign in</h1>
         <p className="text-[13px] text-slate2 mt-1">Continue to open the idea workspace.</p>
@@ -324,7 +324,7 @@ function Drawer({ open, tab, setTab, setOpen, children, account }) {
     {open && <div className="fixed inset-0 z-[39] bg-ink/25 md:bg-ink/10" onClick={() => setOpen(false)} />}
     <aside aria-label="Sidebar drawer" aria-hidden={!open} className={cx("fixed md:absolute inset-y-0 left-0 md:left-[56px] z-50 md:z-[40] shrink-0 overflow-hidden bg-[#FBFAF7] border-r border-line transition-[transform,visibility] duration-300 ease-out w-[300px] md:shadow-[10px_0_32px_-14px_rgba(68,64,60,.3)]", open ? "translate-x-0 visible" : "-translate-x-full invisible border-r-0")}>
       <div className="w-[300px] h-full flex flex-col">
-        <div className="md:hidden h-12 shrink-0 px-4 flex items-center justify-between border-b border-line"><span className="text-[13px] font-semibold">RABA 7</span><button onClick={() => setOpen(false)} aria-label="Close sidebar" className="h-8 w-8 rounded-lg hover:bg-ink/[.07] grid place-items-center"><Icon n="x" s={16} /></button></div>
+        <div className="md:hidden h-12 shrink-0 px-4 flex items-center justify-between border-b border-line"><span className="raba-badge" aria-label="RABA 7"><b>RABA</b><i>7</i></span><button onClick={() => setOpen(false)} aria-label="Close sidebar" className="h-8 w-8 rounded-lg hover:bg-ink/[.07] grid place-items-center"><Icon n="x" s={16} /></button></div>
         <div className="p-3 pb-0"><div className="flex rounded-full bg-stone p-1" role="tablist" aria-label="Sidebar tabs">{TABS.map(([k, , l, full]) => <button key={k} role="tab" aria-selected={tab === k} aria-label={full} title={full} onClick={() => setTab(k)} className={cx("flex-1 h-8 rounded-full text-[11.5px] font-semibold transition whitespace-nowrap", tab === k ? "bg-white shadow text-ink" : "text-slate2 hover:text-ink")}>{l}</button>)}</div><div className="text-[13px] font-semibold mt-3 px-0.5">{(TABS.find((t) => t[0] === tab) || [])[3]}</div></div>
         <div className="flex-1 min-h-0 overflow-y-auto p-3">{children}</div>
         <div className="shrink-0 border-t border-line p-2.5">{account}</div>
@@ -771,7 +771,7 @@ function App() {
         <div className="h-16 flex items-center gap-2 sm:gap-3 px-2 sm:px-4">
           {toggleBtn("md:hidden")}
           <img src="assets/adtech-logo.svg" alt="ADTECH" className="shrink-0 hidden min-[420px]:block" style={{ height: 22 }} />
-          <span className="rounded-full bg-white backdrop-blur-xl border border-white/80 px-3 h-8 inline-flex items-center dot-font text-[15px] sm:text-[17px] leading-none shadow-sm whitespace-nowrap shrink-0">RABA 7</span>
+          <span className="raba-badge" aria-label="RABA 7"><b>RABA</b><i>7</i></span>
           <span className="text-silver hidden sm:inline text-[18px] leading-none">/</span>
           <div className="relative min-w-0 flex items-center gap-1.5">
             <span className="h-8 w-8 rounded-lg bg-tangerine/12 text-tangerine-hover grid place-items-center shrink-0 hidden sm:grid"><Icon n="folder" s={16} /></span>

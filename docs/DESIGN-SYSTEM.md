@@ -23,3 +23,7 @@ Warm, calm, precise. Anthropic-style warmth, Nothing-style precision, ADTECH Tan
 
 ## Components
 Gauge, Ring, RiskGrid, LoopDiagram, Gantt, MergeFlow (all in `archive/src-v7/exec/viz.jsx`), Hitl badge, Pill, Avatar, Sec (numbered section card).
+
+
+## RABA 7 badge
+Orange glass pill (`.raba-badge` in `theme.css`): gradient `#F26522` to a light tangerine at 70-90% opacity, `backdrop-filter: blur(14px)`, a white top gloss, a 1px translucent white edge and a soft orange shadow. Text is white, "RABA" in 700 weight with wide letter-spacing, the "7" in a small glass circle. It is the one place the accent is used as a large fill.
