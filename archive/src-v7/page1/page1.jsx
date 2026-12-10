@@ -648,7 +648,7 @@ const short = (s, n = 70) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/
 function App() {
   const ws0 = useRef(loadWS()).current;
   const [role, setRoleS] = useState(() => localStorage.getItem("raba7.role") || "admin"); const setRole = (r) => { setRoleS(r); try { localStorage.setItem("raba7.role", r); } catch (x) {} }; const [protoId, setProtoId] = useState(null); const [tick, setTick] = useState(0);
-  useEffect(() => { const f = () => setTick((n) => n + 1); window.addEventListener("focus", f); window.addEventListener("storage", f); document.addEventListener("visibilitychange", f); return () => { window.removeEventListener("focus", f); window.removeEventListener("storage", f); document.removeEventListener("visibilitychange", f); }; }, []); const [roleOpen, setRoleOpen] = useState(false); const [newOpen, setNewOpen] = useState(false); const [mode, setMode] = useState("board"); const [chats, setChats] = useState(ws0 && ws0.chats ? ws0.chats : {});
+  useEffect(() => { const f = () => setTick((n) => n + 1); window.addEventListener("focus", f); window.addEventListener("storage", f); document.addEventListener("visibilitychange", f); return () => { window.removeEventListener("focus", f); window.removeEventListener("storage", f); document.removeEventListener("visibilitychange", f); }; }, []); const [roleOpen, setRoleOpen] = useState(false); const [newOpen, setNewOpen] = useState(false); const [lim, setLim] = useState(100); const [mode, setMode] = useState("board"); const [chats, setChats] = useState(ws0 && ws0.chats ? ws0.chats : {});
   const [open, setOpen] = useState(false); const [tab, setTab] = useState("chat");
   const [projects, setProjects] = useState(ws0 ? ws0.projects : [DEFAULT_PROJECT]); const [pid, setPid] = useState(ws0 && ws0.projects.some((x) => x.id === ws0.pid) ? ws0.pid : "p1"); const [created, setCreated] = useState(null);
   const [shareOpen, setShareOpen] = useState(false); const [renamingP, setRenamingP] = useState(false); const [pName, setPName] = useState("");
@@ -704,6 +704,7 @@ function App() {
   const heldList = ideas.filter(isHeld);
 
   // FLIP
+  useEffect(() => { setLim(100); }, [topic, q, view, pid, rankOn]);
   const orderKey = order.map((c) => c.id).join("|") + "|" + rankLive + "|" + view;
   React.useLayoutEffect(() => { const g = gridRef.current; if (!g) return; const gr = g.getBoundingClientRect(); const now = {}; [...g.querySelectorAll("[data-cell]")].forEach((el) => { const r = el.getBoundingClientRect(); now[el.dataset.cell] = { x: r.left - gr.left, y: r.top - gr.top }; const p = prevPos.current[el.dataset.cell]; if (p && (Math.abs(p.x - now[el.dataset.cell].x) > 2 || Math.abs(p.y - now[el.dataset.cell].y) > 2) && el.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{ transform: "translate(" + (p.x - now[el.dataset.cell].x) + "px," + (p.y - now[el.dataset.cell].y) + "px)" }, { transform: "none" }], { duration: 460, easing: "cubic-bezier(.2,.8,.2,1)" }); }); prevPos.current = now; }, [orderKey]);
   useEffect(() => { if (!fresh) return; const el = document.querySelector('[data-cell="' + fresh + '"]'); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); const t = setTimeout(() => setFresh(null), 3500); return () => clearTimeout(t); }, [fresh]);
@@ -727,7 +728,7 @@ function App() {
     const id = "IDEA-" + String(idc.current++).padStart(3, "0"); const title = clean.replace(/\s+/g, " ").trim().replace(/^./, (m) => m.toUpperCase()); const t = title.length > 78 ? title.slice(0, 76) + "..." : title;
     const vague = !joins && est.vague; const score = person && person.score ? person.score : joins ? Math.min(est.score, 70) : est.score;
     const idea = { id, t: tc.current++, who: who.who, city: who.city, ini: who.ini, title: t, topic: joins ? "Environments" : est.group, src: srcOf(via), score, cluster: !!joins, keep: person && person.keep, desc: person && person.desc ? person.desc : clean, problem: joins ? undefined : clean, solution: joins ? undefined : "Quick keyword estimate only; a fuller AI review is pending.", status: "Submitted", ...(vague ? { attention: "clarify", note: "Input too vague for autonomous scoring. A person needs to clarify the spec." } : {}), badge: !joins && !vague && near && near.j.pct >= 0.3 ? "Possible match " + near.c.id : undefined };
-    const idea2 = extra ? { ...idea, title: redact(extra.title).slice(0, 90), desc: redact(extra.desc), problem: joins ? undefined : redact(extra.desc), kind: extra.kind, files: extra.files, topic: joins ? idea.topic : (extra.topic || idea.topic) } : idea; setP((p) => ({ ...p, ideas: [...p.ideas, idea2] })); if (view) setTopic("All"); setQ("");
+    const idea2 = extra ? { ...idea, title: redact(extra.title).slice(0, 90), desc: redact(extra.desc), problem: joins ? undefined : redact(extra.desc), kind: extra.kind, files: extra.files, topic: joins ? idea.topic : (extra.topic || idea.topic) } : idea; setP((p) => ({ ...p, ideas: [...p.ideas, idea2] })); setLim(1e9); if (view) setTopic("All"); setQ("");
     if (vague) openRow(id);
     const msg = joins ? (isMerged ? "Duplicate match: joined " + FID + "." : "Duplicate match with the booking cluster: " + (cluster.length + 1) + " overlaps.") : vague ? id + " is too vague to rank. It needs a person." : id + " added (quick estimate " + score + ").";
     say(msg); setFresh(joins && isMerged ? FID : id); if (mobile()) setOpen(false);
@@ -826,7 +827,7 @@ function App() {
               <div className="flex items-center justify-between mb-1.5"><button onClick={() => setNewOpen(true)} className="h-9 pl-3 pr-4 rounded-full bg-ink text-white text-[12.5px] font-semibold hover:bg-ink/85 inline-flex items-center gap-1.5"><Icon n="plus" s={14} c="#fff" />New idea</button><button onClick={() => setOpenIds(allOpen ? new Set() : new Set(order.map((c) => c.id)))} className="text-[12px] text-slate2 underline underline-offset-2">{allOpen ? "Collapse all" : "Expand all"}</button></div>
               <div ref={gridRef} className="space-y-3">
                 {rankLive && <div className="flex items-center gap-2 text-[12px] font-semibold text-slate2 uppercase tracking-[.08em] pt-1" data-label="1"><span className="h-px flex-1 bg-ink/10" /><span>Top {topN.length} in {topic === "All" ? "all topics" : topic}</span><span className="h-px flex-1 bg-ink/10" /></div>}
-                {order.map((c, i) => {
+                {order.slice(0, lim).map((c, i) => {
                   const overlap = !isMerged && c.cluster;
                   const cls = c.fusion ? (fx === "in" ? "fuse-in" : fx === "split" ? "split-out" : "") : overlap && fx === "out" ? "fuse-out" : overlap && fx === "apart" ? "row-in" : "";
                   const style = overlap && fx === "out" ? { "--dx": (dys[c.id] || { x: 0 }).x + "px", "--dy": (dys[c.id] || { y: 0 }).y + "px", animationDelay: i * 30 + "ms" } : overlap && fx === "apart" ? { animationDelay: i * 90 + "ms" } : undefined;
@@ -837,6 +838,7 @@ function App() {
                     <div data-cell={c.id} className="min-w-0"><Row c={c} rank={rankOf[c.id]} rankOn={rankLive} open={openIds.has(c.id)} toggle={() => toggleRow(c.id)} x={x} /></div>
                   </React.Fragment>);
                 })}
+              {order.length > lim && <div className="flex justify-center pt-2"><button onClick={() => setLim(lim + 100)} className="h-10 px-5 rounded-full bg-white border border-ink/15 text-[13px] font-semibold hover:border-tangerine">Show {Math.min(100, order.length - lim)} more <span className="text-silver font-normal">({order.length - lim} left)</span></button></div>}
               </div></div>}</>}
           </div>
           <div className="sticky bottom-0 z-20 border-t border-line bg-[#F7F6F2]/90 backdrop-blur-md px-4 sm:px-6 lg:px-10 py-3"><p className="mx-auto max-w-[1440px] text-center text-[12px] text-slate2 leading-snug">Generated by RABA 7 AI — scores, external matches, and suggestions may contain inaccuracies and require human verification. <span className="font-mono">POL-AI-01</span></p></div>
