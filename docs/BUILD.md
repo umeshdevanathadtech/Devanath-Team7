@@ -3,7 +3,7 @@
 The pages are single HTML files generated from React sources.
 
 ## Sources
-- `archive/src-v7/page1/page1.jsx` → `raba7-page1.html`
+- `archive/src-v7/page1/page1.jsx` → `index.html`
 - `archive/src-v7/exec/` → `executive-dashboard.html`
   - `exec_app.jsx` (Page 2 app), `proto.jsx` (prototype simulator), `viz.jsx` (graphics)
   - `exec.jsx` = the shared head of `page1.jsx` (everything before `function CopyRow`) + `proto.jsx` + `viz.jsx` + `exec_app.jsx`

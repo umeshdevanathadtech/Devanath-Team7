@@ -7,4 +7,4 @@ h=h.replace("leading-relaxed","leading-normal")
 i=h.index("</style>\n  <script"); h=h[:i]+css+h[i:]
 js=open("exec/page1.jsx").read(); assert "</script>" not in js
 out=h.split('<script src="assets/vendor/babel.min.js"></script>')[0]+'<script src="assets/vendor/babel.min.js"></script>\n  <script type="text/babel" data-presets="react">\n'+js+"\n  </script>\n</body>\n</html>\n"
-open("raba7-page1.html","w").write(out)
+open("index.html","w").write(out)

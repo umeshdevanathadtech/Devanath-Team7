@@ -1,5 +1,5 @@
 import re,base64,urllib.request,os
-h=open('raba7-page1.html').read()
+h=open('index.html').read()
 for tag in ['tailwind','react.min','react-dom.min','babel.min']:
     p=f'assets/vendor/{tag}.js'; js=open(p,encoding='utf-8').read().replace('</script','<\\/script')
     pat=f'<script src="{p}"></script>'; assert pat in h,p
@@ -14,4 +14,4 @@ else:
     css=re.sub(r'url\((https://[^)]+)\)',lambda m:'url(data:font/woff2;base64,'+base64.b64encode(urllib.request.urlopen(m.group(1),timeout=20).read()).decode()+')',css)
     open('fonts.css','w').write(css)
 h=h.replace(url.group(0),'<style id="fonts">\n'+css+'\n</style>'); h=re.sub(r'\s*<link rel="preconnect"[^>]*>','',h)
-open('raba7-page1.html','w').write(h); print(len(h))
+open('index.html','w').write(h); print(len(h))

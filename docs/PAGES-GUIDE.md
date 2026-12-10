@@ -1,6 +1,6 @@
 # Pages guide
 
-## Page 1 · `raba7-page1.html`
+## Page 1 · `index.html`
 - **Top bar:** sidebar toggle, ADTECH logo, RABA 7, project name (click to rename, `InnovateX 2026`), Share (intake link and email, copy buttons), search.
 - **Sidebar:** Projects (+ New Project), RABA 7 Chat, MS Teams Meeting (join by link or start a call with the pod), AdTech Database & Library (conversational search over code, tickets, meetings). Account switcher at the bottom.
 - **KPI cards:** Received 8, Merged 3, Active Unique 6, Needs Attention 2. Clicking Needs Attention filters to IDEA-006 and IDEA-008.

@@ -14,7 +14,7 @@ Principal Product Designer and UI Architect for ADTECH's RABA 7. Build calm, pro
 8. **Merge, don't delete** existing work unless told to.
 
 ## Where things are
-- Pages: `raba7-page1.html`, `executive-dashboard.html` (built, self-contained).
+- Pages: `index.html`, `executive-dashboard.html` (built, self-contained).
 - Sources: `archive/src-v7/page1/page1.jsx`, `archive/src-v7/exec/{exec_app,proto,viz}.jsx` and `exec.jsx` (assembled).
 - Guides: `docs/PAGES-GUIDE.md`, `docs/DESIGN-SYSTEM.md`, `docs/BUILD.md`.
 - Skills: `SKILLS.md`, `.claude/skills/`.

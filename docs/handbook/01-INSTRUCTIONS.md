@@ -3,8 +3,8 @@
 How to run, use and maintain RABA 7 (Page 1 and Page 2).
 
 ## Run it
-- Double-click `raba7-page1.html` (Page 1) or `executive-dashboard.html` (Page 2). Both are single files that work offline.
-- Or serve the folder: `python3 -m http.server 8140`, then open `http://localhost:8140/raba7-page1.html`.
+- Double-click `index.html` (Page 1) or `executive-dashboard.html` (Page 2). Both are single files that work offline.
+- Or serve the folder: `python3 -m http.server 8140`, then open `http://localhost:8140/index.html`.
 
 ## Use it
 1. Sign in as **Admin: Vikram** (the only profile).

@@ -1,6 +1,6 @@
 ---
 name: raba7-executive-review
-description: Build or change Page 1 (idea funnel) and Page 2 (four-step executive review). Use for any edit to raba7-page1.html or executive-dashboard.html.
+description: Build or change Page 1 (idea funnel) and Page 2 (four-step executive review). Use for any edit to index.html or executive-dashboard.html.
 ---
 
 # RABA 7 executive review pages

@@ -7,9 +7,8 @@ Double-click either file. Each is a single self-contained page (React, Tailwind,
 
 | Page | File | What it is |
 |---|---|---|
-| Page 1 | `raba7-page1.html` | Idea funnel: all ideas, topics, merged ideas, ideas needing a person, library, Teams meeting. |
+| Page 1 (homepage) | `index.html` | Idea funnel: all ideas, topics, merged ideas, ideas needing a person, library, Teams meeting. |
 | Page 2 | `executive-dashboard.html` | Four-step review of one idea, then approval and Teams kickoff. |
-| Workspace | `index.html` (`python3 server.py`) | The earlier full workspace with live chat. See `docs/WORKSPACE-LEGACY.md`. |
 
 Start on Page 1, click **Open Idea →** on a row, then **Start Evaluation →**.
 
@@ -49,6 +48,7 @@ Sources are in `archive/src-v7/` (`page1/`, `exec/`). See `docs/BUILD.md`.
 - `policies/`, `knowledge/`, `docs/`: policy templates, reference notes, product documents.
 
 ## Change log
+- **v8.15** `index.html` is now the new homepage (Page 1). The older workspace that used to be `index.html` is removed, along with its legacy document. `raba7-page1.html` stays only as a redirect to `index.html`, so old links still work.
 - **v8.14** IDEA-005's status is now plain **Review pending** (no orange). "Quick Win" was a label typed into the sample data, not a computed result. If you ask the chat about a quick win it explains this. Saved workspace key moved to `raba7.ws.v2` so older saved data with the old label is dropped.
 - **v8.13** Short screens: on windows under 700 px tall (small laptops, phones turned sideways) the filter bar and footer now scroll with the page instead of staying pinned, so the idea list keeps room. Checked 812x375, 1366x560 and a 1080x1920 portrait monitor.
 - **v8.12** Scale check: 600 ideas in one project and 42 projects with 12 chats each. The idea list now shows 100 rows at a time with "Show 100 more" (page nodes fell from about 15,000 to 2,900). Search, topic filters and the sidebar stay fast (about 10 to 120 ms). Limits: data lives in one browser (about 5 MB), so a shared database is needed for teams.
@@ -64,4 +64,4 @@ Sources are in `archive/src-v7/` (`page1/`, `exec/`). See `docs/BUILD.md`.
 - **v8.2** Warm grey ink, no sparklines or dot numerals, simpler improvisation cards, redesigned delivery pipeline.
 - **v8.1** Pre-flight prompt on Page 1, routing mode, Step 3B prototype card.
 - **v8** Monotone palette, Database Loop, push to project manager, editable improvisations, gauges, risk grid, pod rings, merge-flow graphic.
-- **v7** Four-step Page 2, Teams kickoff, prototype simulator, library chat. Earlier: `docs/WORKSPACE-LEGACY.md`.
+- **v7** Four-step Page 2, Teams kickoff, prototype simulator, library chat.
