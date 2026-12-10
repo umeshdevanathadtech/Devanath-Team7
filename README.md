@@ -50,6 +50,7 @@ Sources are in `archive/src-v7/` (`page1/`, `exec/`). See `docs/BUILD.md`.
 - `policies/`, `knowledge/`, `docs/`: policy templates, reference notes, product documents.
 
 ## Change log
+- **v8.3** Full audit: no console errors, no overflow at 375, 768, 1280 and 1920 px; fixed small text, phone controls row, missing button names; clearer merged-idea panel (fused score explained, unsourced savings pill removed).
 - **v8.2** Warm grey ink, no sparklines or dot numerals, simpler improvisation cards, redesigned delivery pipeline.
 - **v8.1** Pre-flight prompt on Page 1, routing mode, Step 3B prototype card.
 - **v8** Monotone palette, Database Loop, push to project manager, editable improvisations, gauges, risk grid, pod rings, merge-flow graphic.
