@@ -18,10 +18,10 @@ function LockSim({ me }) {
   const deploy = (x) => { if (x.by && x.by !== first) add("bad", "CI/CD guard blocked the deploy: " + x.n + " is locked by " + x.by + " for " + x.left + " more minutes."); else if (!x.by) add("warn", "No booking found for " + x.n + ". Book it first, then deploy."); else add("ok", "Deploy to " + x.n + " allowed. Lock holder is " + first + "."); };
   const lose = (x) => { set(x.n, { by: null, left: 0 }); add("warn", "Heartbeat lost for 30 minutes on " + x.n + ". Lock released automatically so nobody is stuck."); };
   const teardown = () => { const idle = srv.filter((x) => x.idle && !x.by); if (!idle.length) { add("info", "Nothing idle to stop right now."); return; } setSrv((s) => s.map((x) => (x.idle && !x.by ? { ...x, idle: false } : x))); add("ok", "Nightly teardown stopped " + idle.length + " idle container set" + (idle.length > 1 ? "s" : "") + " (" + idle.map((x) => x.n).join(", ") + "). Cloud spend drops."); };
-  const tone = { ok: "text-[#15803D]", bad: "text-[#B42318]", warn: "text-[#B45309]", info: "text-slate2" };
+  const tone = { ok: "text-[#111111]", bad: "text-[#C2410C]", warn: "text-[#C2410C]", info: "text-slate2" };
   return (<div className="space-y-3">
     <div className="grid sm:grid-cols-3 gap-2.5">{srv.map((x) => <div key={x.n} className={cx("rounded-xl border p-3.5 bg-white", x.by ? "border-tangerine/40" : "border-line")}>
-      <div className="flex items-center gap-2"><Icon n="server" s={16} c={x.by ? "#F26522" : "#6B7280"} /><span className="font-mono text-[12.5px] font-semibold flex-1">{x.n}</span><span className={cx("h-2.5 w-2.5 rounded-full", x.by ? "bg-tangerine" : "bg-[#15803D]")} /></div>
+      <div className="flex items-center gap-2"><Icon n="server" s={16} c={x.by ? "#F26522" : "#57534E"} /><span className="font-mono text-[12.5px] font-semibold flex-1">{x.n}</span><span className={cx("h-2.5 w-2.5 rounded-full", x.by ? "bg-tangerine" : "bg-[#111111]")} /></div>
       <div className="text-[12px] text-slate2 mt-1.5 min-h-[34px] leading-snug">{x.by ? <><b className="text-ink">Locked by {x.by}</b><br />{x.left} min left</> : x.idle ? "Free, but containers are idle" : "Free"}</div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {!x.by && <button onClick={() => book(x.n)} className="h-8 px-3 rounded-full bg-tangerine text-white text-[12px] font-semibold hover:bg-tangerine-hover">Book 2h</button>}
@@ -39,7 +39,7 @@ function MaskSim() {
   const heads = ["Name", "Email", "Phone", "PAN", "Aadhaar"];
   return (<div className="space-y-3">
     <div className="flex items-center gap-3 flex-wrap"><button role="switch" aria-checked={on} onClick={() => setOn(!on)} className={cx("h-10 pl-4 pr-1.5 rounded-full border text-[13px] font-semibold inline-flex items-center gap-3 transition", on ? "bg-ink text-white border-ink" : "bg-white border-ink/15 hover:border-tangerine")}>Mask private data<span className={cx("h-7 min-w-[50px] px-2.5 rounded-full grid place-items-center text-[11px] font-bold", on ? "bg-tangerine text-white" : "bg-ink/[.08] text-slate2")}>{on ? "ON" : "OFF"}</span></button><span className="text-[12.5px] text-slate2">{on ? "15 of 15 private values replaced. Row shapes are kept so tests still run." : "5 private columns found in this copy. Sample data only."}</span></div>
-    <div className="overflow-x-auto rounded-xl border border-line bg-white"><table className="w-full text-[12.5px] min-w-[560px]"><thead><tr className="text-left text-silver text-[10.5px] uppercase tracking-[.08em]">{heads.map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-t border-line">{(on ? fake(i) : r).map((v, j) => <td key={j} className={cx("px-3 py-2 font-mono whitespace-nowrap", on ? "text-[#15803D]" : "text-ink")}>{v}</td>)}</tr>)}</tbody></table></div>
+    <div className="overflow-x-auto rounded-xl border border-line bg-white"><table className="w-full text-[12.5px] min-w-[560px]"><thead><tr className="text-left text-silver text-[10.5px] uppercase tracking-[.08em]">{heads.map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-t border-line">{(on ? fake(i) : r).map((v, j) => <td key={j} className={cx("px-3 py-2 font-mono whitespace-nowrap", on ? "text-[#111111]" : "text-ink")}>{v}</td>)}</tr>)}</tbody></table></div>
   </div>);
 }
 function SqlSim() {
@@ -52,7 +52,7 @@ function SqlSim() {
   return (<div className="space-y-3">
     <div className="space-y-1.5" role="radiogroup" aria-label="Database change">{Q.map((x, k) => <button key={k} role="radio" aria-checked={i === k} onClick={() => { setI(k); setDone(false); }} className={cx("w-full text-left rounded-xl border px-3.5 py-2.5 font-mono text-[12px] transition", i === k ? "border-tangerine bg-tangerine/[.06]" : "border-line bg-white hover:border-ink/30")}>{x.sql}</button>)}</div>
     <button onClick={() => setDone(true)} className="h-10 px-5 rounded-full bg-tangerine text-white text-[13px] font-semibold hover:bg-tangerine-hover">Scan this change</button>
-    {done && <div className={cx("rounded-xl border p-3.5 pop", q.risk === "High" ? "border-[#D92D20]/35 bg-[#FEF3F2]" : "border-[#15803D]/35 bg-[#F0FDF4]")}><div className="text-[13px] font-semibold">Risk: {q.risk}</div><ul className="mt-1.5 space-y-1">{q.f.map((t, k) => <li key={k} className="text-[12.5px] leading-snug text-slate2">• {t}</li>)}</ul></div>}
+    {done && <div className={cx("rounded-xl border p-3.5 pop", q.risk === "High" ? "border-[#F26522]/35 bg-[#FFF3EC]" : "border-[#111111]/35 bg-[#F1EFEA]")}><div className="text-[13px] font-semibold">Risk: {q.risk}</div><ul className="mt-1.5 space-y-1">{q.f.map((t, k) => <li key={k} className="text-[12.5px] leading-snug text-slate2">• {t}</li>)}</ul></div>}
   </div>);
 }
 function Prototype({ ideaId, me, onClose }) {

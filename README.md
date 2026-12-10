@@ -75,3 +75,10 @@ Overview (problem, solution, locked policies, Groq Market Pulse) → Scoring & F
 
 ### Visual system: Claude Warmth x Nothing OS x AdTech
 Alabaster canvas `#F7F6F2` with a dot grid, white cards with `1px #E4E2DD` borders and a grounded shadow, stone `#F1EFEA` wells, obsidian `#111111` pills and CTAs, Tangerine `#F26522` for AI actions and the merged card, amber/red only for attention and gaps, emerald only for aligned/approved. Dot-matrix numerals are used for KPIs, scores and IDs only. Tokens live in `archive/src-v7/*/theme.css` plus the Tailwind config in the build scripts. Checked with no horizontal overflow from 1280px to 2560px.
+
+## v8 — Monotone polish, Database Loop, editable improvisations
+- Strict mono + tangerine palette on both pages (no green/amber/red/purple; status via icons, fills and labels).
+- Step 3 renamed **Database Loop** with an animated loop graphic; Delivery pipeline is its own Gantt-style section (also used as the Step 4 tracker).
+- Push Idea now goes to a project manager chosen by the Admin (project + PM list), with Sent → Seen → Accepted status; never a vendor thread.
+- AI improvisations are human-editable: reword, switch on/off, add your own; scores, policy gaps and risks recalculate; edit log kept.
+- New visuals: score gauges, KPI sparklines, risk heat grid, pod match rings, approval ladder, merge-flow graphic on Page 1; HITL badges added to merge, pod, Teams send.
