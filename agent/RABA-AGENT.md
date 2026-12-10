@@ -122,3 +122,12 @@ The full contract is `knowledge/chat-behaviour.md` (loaded into the live chat by
 - **Topics.** Ideas are grouped into seven topics for filtering and to catch duplicates that use different words. Verdicts: Likely copy, Related, Different (criteria in `knowledge/duplicates-and-topics.md`).
 - **Microsoft watch.** Each idea shows what Microsoft already offers, what stays ADTECH's and a move (Reuse, Extend, Build, Route, Rescue first), with the snapshot date (`knowledge/market-watch.md`). Public pages only; never a procurement recommendation.
 - **Sensitive data.** Personal data, secrets and client data are detected before sending, redacted or handed off to an approved suite (Microsoft 365 Copilot, Claude for Work, Azure OpenAI in ADTECH's tenant). High items are never sent as they are, the choice is logged without the values, and the server redacts again (`knowledge/sensitive-data.md`).
+
+## 19. Pasted data becomes a project
+When a person pastes several ideas, sample data or a prompt with structured ideas into a project chat (or attaches a .txt, .md or .csv file), RABA 7 does not just answer. It pulls out each idea (title and input), runs the checks below on each, shows the result in the chat, and offers **Create a new project with these N** or **Add to this project**. The new project opens on a dashboard built from those ideas. Nothing is created until a person clicks.
+Checks per idea (rules, offline; sample in `knowledge/sample-data.md`):
+- **Smart Merge:** staging or test-server ideas with a meaning overlap of 80% or more with IDEA-FUSION-01 get a reversible merge suggestion with co-author credit, plus POL-ENV-02 and, for cloud cost, POL-FIN-01.
+- **Restricted mode:** customer personal data (Aadhaar, PAN, production database, billing records) locks the idea to AdTech Copilot Suite only. Public models are cut off and nothing from the idea is sent to the live chat. POL-PII-03 and POL-ACC-04 apply; adtech-pii-masker and SEC-AUDIT-109 are pulled from the AdTech Database.
+- **Reuse:** SQL, schema or migration ideas match ci-cd-guard-hook and POL-CHG-05, show about 55% shorter delivery and Impact Out to ERPLens Core.
+- **Honest escalation:** a facilities request (desks, booths, floors) gets no invented software score. It goes to Needs Human Attention • Admin/HR Decision and raises that counter.
+Anything else is scored with the quick estimate and listed as a normal idea.

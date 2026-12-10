@@ -13,6 +13,8 @@ Every project has **two views**, and they are linked:
 - **InnovateX 2026** is the sample project and already has its dashboard filled in.
 - In the sidebar (Projects tab) each project shows **Dashboard** and **Chat**, with its chats listed under Chat. Inside a chat, **Open dashboard** jumps to the dashboard; on an empty dashboard, **Open chat** jumps back.
 
+- **Paste data:** in any chat, paste several ideas (or click **Try the sample data**). RABA 7 checks each one and offers **Create a new project with these N**. That project opens on a dashboard built from them. See `knowledge/sample-data.md`.
+
 ## Use it
 1. Sign in as **Vikram (Admin, Hyderabad)**. It is the only profile.
 2. Open the sidebar, choose **Projects**, and pick a project's **Dashboard** or **Chat**, or click **New Project** (it opens in Chat).

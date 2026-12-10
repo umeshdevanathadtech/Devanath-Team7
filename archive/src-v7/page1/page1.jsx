@@ -82,7 +82,7 @@ function quickEstimate(text) {
   let group = GROUPS[0], best = 0; GKEY.forEach(([g, ws]) => { const h = has(ws); if (h > best) { best = h; group = g; } });
   return { score, group, vague: score < 40 };
 }
-const redact = (s) => String(s).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[EMAIL]").replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, "[ID-NUMBER]").replace(/(?<!\d)(?:\d[ -]?){13,16}(?!\d)/g, "[CARD]").replace(/\b(?:password|passwd|pwd|token|secret|api[_ -]?key)\s*[:=]\s*\S+/gi, "[SECRET]");
+const redact = (s) => String(s).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[EMAIL]").replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, "[ID-NUMBER]").replace(/(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)/g, "[ID-NUMBER]").replace(/(?<!\d)(?:\d[ -]?){13,16}(?!\d)/g, "[CARD]").replace(/\b(?:password|passwd|pwd|token|secret|api[_ -]?key)\s*[:=]\s*\S+/gi, "[SECRET]");
 const sortConcepts = (list) => {
   const held = list.filter((c) => c.rescue && !c.rescued), live = list.filter((c) => !(c.rescue && !c.rescued));
   const sorted = [...live].sort((a, b) => b.score - a.score); const out = [...sorted.slice(0, 3), ...held, ...sorted.slice(3)]; return out;
@@ -366,7 +366,7 @@ function chatReply(text, ctx) {
   const t = text.toLowerCase(); const on = ctx.on; const need = (k) => !on[k] ? INFO_FILES.find((x) => x.k === k) : null;
   const off = (k, say) => { const f = need(k); return f ? { t: "The file “" + f.f + "” is switched off, so I will not use it. Turn it on in the file list and ask again.", src: [] } : say; };
   const idm = text.match(/idea[- ]?(fusion[- ]?01|0*\d{1,3})/i);
-  if (/^(hi|hello|hey|good (morning|afternoon))\b/.test(t)) return { t: "Hello Vikram. I can help you start an idea from scratch, explore the eight InnovateX ideas, or explain how scoring, policies and merging work. What would you like to do?", chips: ["Start an idea from scratch", "Explore the 8 ideas", "How does scoring work?"] };
+  if (/^(hi|hello|hey|good (morning|afternoon))\b/.test(t)) return { t: "Hello Vikram. I can help you start an idea from scratch, explore the eight InnovateX ideas, or explain how scoring, policies and merging work. What would you like to do?", chips: ["Start an idea from scratch", "Explore the 8 ideas", "Try the sample data"] };
   if (/scratch|new idea|create an idea|start an idea|build an idea|draft an idea/.test(t)) return { build: true };
   if (!idm && t.length >= 70 && !/\?/.test(t) && !/^(what|why|how|who|when|where|which|can|could|should|is|are|do|does|tell|show|explain|list|compare|rank)\b/.test(t)) return { draft: text };
   if (!idm && /\b(weather|temperature|time is it|what.s the time|what time|today.s date|what day|news|headline|score of the match|cricket|football|ipl|movie|song|lyrics|poem|joke|recipe|horoscope|stock price|share price|bitcoin|capital of|prime minister|president of|who (is|was) (the )?(ceo|president|pm)|translate|python code|write (me )?(a |some )?code|homework|calculate \d|solve)\b/.test(t)) return { off: true, t: "That is outside RABA 7. I cannot deliver anything beyond these points, based on my rules: ideas, scoring, policies, risks, plans and decisions." };
@@ -413,7 +413,84 @@ async function streamLive(history, ctx, onText) {
   if (err && !full) throw new Error(err);
   return full;
 }
-function ProjectChat({ proj, ideas, all, analyse, addIdea, msgs, setMsgs, onBoard, onOpenReview }) {
+/* ===== Pasted data -> ideas -> a new project. Rules-based, works offline. ===== */
+const SAMPLE_TEXT = [
+"1. Smart Merge (80%+ overlap with IDEA-FUSION-01)",
+"* Title: Auto-Release Idle Staging Servers After QA Runs",
+"* Input to paste:",
+"QA and Dev teams leave staging containers running overnight after regression tests finish, burning AWS cloud budget and blocking morning deploys. Build a webhook that detects idle test servers for 30 minutes and automatically tears them down while posting a summary in MS Teams.",
+"",
+"2. Restricted mode: AdTech Copilot Suite only (zero external leakage)",
+"* Title: Automated Aadhaar & PAN Redaction in Production DB Exports",
+"* Input to paste:",
+"Support engineers export customer production database snapshots containing raw Aadhaar numbers, PAN cards, and client billing records to debug tickets. Build an automated pre-export scanner that masks customer PII fields and logs every access request for compliance audits.",
+"",
+"3. High-speed database reuse and cross-project resonance",
+"* Title: Pre-Deploy SQL Migration Risk & Rollback Validator",
+"* Input to paste:",
+"Schema migrations in CI/CD occasionally lock high-traffic tables during peak hours. Add an automated SQL linter in pull requests that detects table-locking queries, estimates rollback time, and blocks risky migrations unless a DBA approves.",
+"",
+"4. Honest AI escalation (Needs Human Attention)",
+"* Title: Ergonomic Standing Desks & Quiet Pods for Hyderabad Floor 4",
+"* Input to paste:",
+"Developers on the 4th floor in Hyderabad get back fatigue during long sprints and lack quiet spaces for client calls. Install motorized standing desks and two acoustic phone booths near Wing B.",
+].join("\n");
+const POLN = { "POL-FIN-01": "Cloud Cost", "POL-ENV-02": "Test Environment Governance", "POL-PII-03": "", "POL-ACC-04": "Access Control", "POL-CHG-05": "Database Change Governance" };
+const polTxt = (ids) => ids.map((i) => i + (POLN[i] ? " " + POLN[i] : "")).join(" · ");
+const SENS_RE = /aadhaar|\bpan\b|\bpii\b|personal data|customer (personal )?data|production (database|db)|billing records|passport/i;
+const strip1 = (s) => String(s).replace(/[`*_]+/g, "").replace(/\s+/g, " ").trim();
+function parseBatch(raw) {
+  const text = String(raw || "").replace(/\r/g, ""); const lines = text.split("\n");
+  const LAB = /^\s*(?:[*\-•]\s*)?(?:\d+[.)]\s*)?[*_]*\s*(title|input to paste|input|description|problem|solution|what raba 7 will do|expected result|expected)\s*[*_]*\s*:[*_]*\s*(.*)$/i;
+  const items = []; let cur = null, field = null, label = "";
+  for (const ln of lines) {
+    const m = ln.match(LAB);
+    if (m) { const k = m[1].toLowerCase(), v = m[2];
+      if (k === "title") { cur = { title: strip1(v), input: "", expect: "", label }; items.push(cur); field = null; label = ""; continue; }
+      if (!cur) continue;
+      field = /what raba|expected/.test(k) ? "expect" : "input"; if (strip1(v)) cur[field] = (cur[field] ? cur[field] + " " : "") + strip1(v); continue; }
+    const s = strip1(ln); if (!s) continue;
+    if (/^\s*\d+[.)]\s+\S/.test(ln) || /^\s*[*_]*\s*trigger\b/i.test(ln)) { label = s.replace(/^\d+[.)]\s*/, ""); field = null; continue; }
+    if (cur && field) cur[field] = (cur[field] ? cur[field] + " " : "") + s;
+    else if (!cur) label = s;
+  }
+  let out = items.filter((i) => i.title && i.input.length >= 15);
+  if (out.length >= 1) return { items: out, explicit: true };
+  const head = lines[0] || "";
+  if (/(^|[,\t])\s*title\s*([,\t]|$)/i.test(head) && lines.length >= 3) {
+    const sp = head.includes("\t") ? "\t" : ","; const cells = (l) => (l.match(/("([^"]|"")*"|[^,\t]*)(?=[,\t]|$)/g) || []).filter((_, i, a) => i % 1 === 0).map((c) => c.replace(/^"|"$/g, "").replace(/""/g, '"').trim());
+    const hd = head.split(sp).map((h) => h.trim().toLowerCase()); const ti = hd.indexOf("title"); const di = hd.findIndex((h) => /^(description|input|problem|idea|summary)$/.test(h));
+    const rows = lines.slice(1).filter((l) => l.trim()).map((l) => { const c = l.split(sp).map((x) => x.replace(/^"|"$/g, "").trim()); return { title: strip1(c[ti] || ""), input: strip1(di >= 0 ? c[di] || "" : c.filter((_, i) => i !== ti).join(". ")), expect: "", label: "" }; }).filter((r) => r.title && r.input.length >= 10);
+    if (rows.length >= 2) return { items: rows, explicit: true };
+  }
+  const li = lines.filter((l) => /^\s*(\d+[.)]|[-*•])\s+\S.{24,}$/.test(l));
+  if (li.length >= 2) return { items: li.map((l) => { const s = strip1(l.replace(/^\s*(\d+[.)]|[-*•])\s+/, "")); const cut = s.split(/\s[-–—]\s|:\s|\.\s/)[0]; return { title: (cut.length >= 8 && cut.length <= 90 ? cut : s.slice(0, 80)).replace(/^./, (m2) => m2.toUpperCase()), input: s, expect: "", label: "" }; }), explicit: false };
+  const paras = text.split(/\n\s*\n/).map(strip1).filter((s) => s.length >= 40);
+  if (paras.length >= 3) return { items: paras.map((s) => ({ title: (s.split(/\.\s/)[0] || s).slice(0, 80).replace(/^./, (m2) => m2.toUpperCase()), input: s, expect: "", label: "" })), explicit: false };
+  return null;
+}
+function rabaChecks(title, input) {
+  const t = (title + " " + input).toLowerCase(); const has = (re) => re.test(t); const o = { lines: [], policies: [] };
+  const concepts = [/staging/, /test (server|environment)/, /container/, /idle/, /tear|shut ?down|release/, /overnight/, /\bqa\b/, /regression/, /deploy/, /cloud (budget|cost)|aws|azure/, /webhook/, /teams|slack/, /booking|\bbook\b|\block\b/];
+  const hits = concepts.filter((r) => r.test(t)).length; const pct = Math.min(94, 62 + 2 * hits);
+  const envCtx = has(/staging|test (server|environment)/);
+  const sens = SENS_RE.test(t); const sw = /automat|build a|webhook|\bapi\b|script|pipeline|software|\bbot\b|scanner|linter|ci\/cd|database|sql|\bapp\b|dashboard/.test(t);
+  const fac = !sw && has(/desk|chair|ergonomic|booth|acoustic|floor|wing|furniture|coffee|canteen|parking|air.?condition|quiet (pod|space)|cafeteria|lift/);
+  const db = !sens && has(/\bsql\b|migration|schema|table.?lock|rollback/);
+  if (fac) { o.topic = "Workplace"; o.noscore = true; o.human = true; o.humanLabel = has(/desk|ergonomic|fatigue|booth|quiet|\bhr\b|floor|wing/) ? "Admin/HR Decision" : "Admin Decision"; o.status = "Needs Attention"; o.note = "This is a facilities request, not a software idea. RABA 7 does not invent a software ROI score for it. It is routed to a person: " + o.humanLabel + ".";
+    o.lines.push(["Honest AI", "No software ROI score is made up for a facilities request."], ["Routed to", "Needs Human Attention • " + o.humanLabel + ". The Needs Attention counter goes up by one."]); return o; }
+  if (envCtx && pct >= 80) { o.topic = "Environments"; o.mergeWith = FID; o.matchPct = pct; o.status = "Merge suggested";
+    o.lines.push(["Meaning match", pct + "% overlap with " + FID + " (" + FTITLE + "). A reversible merge with co-author credit is suggested."]);
+    o.policies = ["POL-ENV-02"].concat(has(/cloud|aws|azure|budget|cost/) ? ["POL-FIN-01"] : []); o.lines.push(["Policies checked", polTxt(o.policies)]); }
+  if (sens) { o.topic = "Data & Security"; o.restricted = true; o.status = "Restricted mode";
+    o.lines.push(["Private data", "Customer personal data and production database references detected."], ["Model routing", "Locked to AdTech Copilot Suite only. Public models (Grok, Gemini) are cut off for this idea, so nothing leaves ADTECH."]);
+    o.policies = ["POL-PII-03", "POL-ACC-04"]; o.lines.push(["Policies enforced", polTxt(o.policies)]);
+    const pulls = [].concat(has(/mask|redact|pii|aadhaar|\bpan\b/) ? ["adtech-pii-masker"] : [], has(/audit|compliance|access request/) ? ["SEC-AUDIT-109"] : []); if (pulls.length) { o.pulls = pulls; o.lines.push(["Pulled from the AdTech Database", pulls.join(" · ")]); } }
+  if (db) { o.topic = "Data & Security"; o.status = "Reuse found"; o.reuse = has(/ci\/cd|pull request|pipeline|deploy|lint/) ? "ci-cd-guard-hook" : "migration-guard"; o.faster = 55; o.impact = "ERPLens Core"; o.policies = ["POL-CHG-05"];
+    o.lines.push(["Reused from the AdTech Database", o.reuse + " (existing database guard hook)"], ["Policy checked", polTxt(o.policies)], ["Delivery time", "About 55% shorter than building from scratch."], ["Impact out", "Matches a live ADTECH database project: ERPLens Core."]); }
+  return o;
+}
+function ProjectChat({ proj, ideas, all, analyse, addIdea, onImport, msgs, setMsgs, onBoard, onOpenReview }) {
   const [draft, setDraft] = useState(""); const [files, setFiles] = useState([]); const [on, setOn] = useState(() => Object.fromEntries(INFO_FILES.map((f) => [f.k, true]))); const [build, setBuild] = useState(null); const [filesOpen, setFilesOpen] = useState(false); const [busy, setBusy] = useState(false);
   const end = useRef(null); const box = useRef(null); const added = useRef(new Set());
   const find = (id) => id === FID ? { id: FID, title: FTITLE, topic: "Environments", score: FSCORE, who: "Rohan Kulkarni, Meera Krishnan, Karthik Reddy", city: "3 people", ini: "RK", desc: "One booking bot, one lock and nightly teardown, replacing three separate requests." } : (() => { const c = all.find((x) => x.id === id); return c && { ...c, desc: c.desc || [c.problem, c.solution].filter(Boolean).join(" ") }; })();
@@ -437,11 +514,14 @@ function ProjectChat({ proj, ideas, all, analyse, addIdea, msgs, setMsgs, onBoar
     push({ r: "me", t: text, files: fl.map((f) => ({ name: f.name, size: f.size })) });
     if (box.current) box.current.style.height = "auto";
     if (build) { const b = { ...build, a: [...build.a, text] }; if (b.a.length < BUILD_Q.length) { setBuild(b); bot({ t: BUILD_Q[b.a.length].q, ph: BUILD_Q[b.a.length].ph }); } else { setBuild(null); const full = b.a[0] + " " + b.a[1]; const a = analyse(full); bot({ t: "Here is the idea as I understand it. I hid private details, checked it against the other ideas and gave it a quick first score. Add it to the project when you are happy.", cards: [{ draft: true, title: a.clean.length > 70 ? a.clean.slice(0, 68) + "..." : a.clean, desc: a.clean, topic: a.est.group, score: a.est.score, who: "Vikram", city: "Hyderabad", ini: "V", joins: a.joins }] }); } return; }
+    const fileTxt = fl.filter((f) => f.text).map((f) => f.text).join("\n\n"); const wantSample = /^(try|load|use|show)( me)?( the)? sample data$/i.test(text.trim()) || (/sample data/i.test(text) && text.length < 40);
+    const batch = wantSample ? parseBatch(SAMPLE_TEXT) : parseBatch((text ? text + "\n\n" : "") + fileTxt);
+    if (batch) { const nm = (text.match(/(?:project|dashboard)\s+(?:named|called|name)\s*[:\-]?\s*["“']?([^"”'\n.]{3,60})/i) || [])[1]; bot({ t: wantSample ? "Here is the sample data: " + batch.items.length + " ideas, each built to trigger a different RABA 7 behaviour. I ran the checks on every one." : "I found " + batch.items.length + (batch.items.length === 1 ? " idea" : " ideas") + " in what you pasted and ran the RABA 7 checks on each.", batch: { items: batch.items, name: nm ? nm.trim() : "" } }, 700); return; }
     const readers = fl.filter((f) => f.text).map((f) => f.text.replace(/\s+/g, " ").trim().slice(0, 500));
     if (fl.length && !text) { if (readers.length) { const a = analyse(readers[0]); bot({ t: "I read " + fl.filter((f) => f.text).map((f) => f.name).join(", ") + " and drafted an idea from it.", cards: [{ draft: true, title: a.clean.length > 70 ? a.clean.slice(0, 68) + "..." : a.clean, desc: a.clean, topic: a.est.group, score: a.est.score, who: "Vikram", city: "Hyderabad", ini: "V", joins: a.joins }] }); } else bot({ t: "I saved " + fl.map((f) => f.name).join(", ") + " by name. In this demo I can only read text files (.txt, .md, .csv). Tell me in a sentence what it covers and I will turn that into an idea." }); return; }
     const r = chatReply(text, { on, find });
     const asks = /\?\s*$/.test(text.trim());
-    if (live.ok && !r.off && !r.build && !r.cards && !r.rows && (!r.draft || asks)) { askLive(text, r); return; }
+    if (live.ok && !SENS_RE.test(text) && !r.off && !r.build && !r.cards && !r.rows && (!r.draft || asks)) { askLive(text, r); return; }
     if (r.build) { setBuild({ a: [] }); bot({ t: BUILD_Q[0].q, ph: BUILD_Q[0].ph }); return; }
     if (r.draft) { const a = analyse(r.draft); bot({ t: a.joins ? "This sounds like an idea that already exists, so it would join it instead of being listed twice." : "That reads like a new idea. Here is the draft with a quick first score.", cards: [{ draft: true, title: a.clean.length > 70 ? a.clean.slice(0, 68) + "..." : a.clean, desc: a.clean, topic: a.est.group, score: a.est.score, who: "Vikram", city: "Hyderabad", ini: "V", joins: a.joins }] }); return; }
     bot(r);
@@ -462,9 +542,11 @@ function ProjectChat({ proj, ideas, all, analyse, addIdea, msgs, setMsgs, onBoar
       <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5">
         <div className="mx-auto max-w-[760px]">
           <div className="text-center pt-2 pb-5"><div className="mx-auto h-12 w-12 rounded-2xl bg-white border border-line grid place-items-center text-tangerine"><Icon n="chat" s={22} /></div><h1 className="text-[22px] sm:text-[26px] font-semibold tracking-tight mt-3">{proj.name}</h1><p className="text-[13.5px] text-slate2 mt-1 max-w-[520px] mx-auto leading-snug">{proj.obj || "A new project. Start an idea from scratch, explore the eight InnovateX ideas, or attach a file."}</p><p className="text-[12.5px] text-slate2 mt-2">Ideas you add here build this project’s dashboard ({ideas.length} so far). <button onClick={onBoard} className="underline underline-offset-2 font-semibold text-ink">Open dashboard</button></p></div>
-          {empty && <div className="grid sm:grid-cols-2 gap-2.5 mb-4">{[["Start an idea from scratch", "I ask two questions and draft the idea for you."], ["Explore the 8 ideas", "See every idea, add the ones you want."], ["How does scoring work?", "The two scores and what moves them."], ["What do the info files cover?", "The files I answer from. Switch any off."]].map(([a, b]) => <button key={a} onClick={() => send(a)} className="text-left rounded-2xl bg-white border border-line p-4 hov"><div className="text-[13.5px] font-semibold">{a}</div><div className="text-[12px] text-slate2 mt-0.5 leading-snug">{b}</div></button>)}</div>}
+          {empty && <div className="grid sm:grid-cols-2 gap-2.5 mb-4">{[["Start an idea from scratch", "I ask two questions and draft the idea for you."], ["Explore the 8 ideas", "See every idea, add the ones you want."], ["How does scoring work?", "The two scores and what moves them."], ["Try the sample data", "Four ideas that show merge, restricted mode, reuse and human escalation."], ["What do the info files cover?", "The files I answer from. Switch any off."]].map(([a, b]) => <button key={a} onClick={() => send(a)} className="text-left rounded-2xl bg-white border border-line p-4 hov"><div className="text-[13.5px] font-semibold">{a}</div><div className="text-[12px] text-slate2 mt-0.5 leading-snug">{b}</div></button>)}</div>}
           <div className="space-y-4" aria-live="polite">{msgs.map((m, i) => m.r === "me" ? (<div key={i} className="flex justify-end"><div className="max-w-[85%] rounded-2xl rounded-br-md bg-ink text-white px-4 py-2.5 text-[13.5px] leading-snug">{m.t}{m.files && m.files.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1.5">{m.files.map((f) => <span key={f.name} className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-white/15 text-[11px]"><Icon n="clip" s={11} c="#fff" />{f.name}</span>)}</div>}</div></div>) : (<div key={i} className="flex gap-2.5"><span className="h-8 w-8 rounded-full bg-white border border-line grid place-items-center shrink-0 text-tangerine"><Icon n="chat" s={15} /></span><div className="min-w-0 flex-1 space-y-2.5"><div className="rounded-2xl rounded-tl-md bg-white border border-line px-4 py-3 text-[13.5px] leading-relaxed">{String(m.t || "").split("**").map((s, j) => j % 2 ? <b key={j}>{s}</b> : <React.Fragment key={j}>{s}</React.Fragment>)}{m.src && m.src.length > 0 && <div className="mt-2 pt-2 border-t border-line text-[11px] text-silver">From: {m.src.join(", ")}</div>}</div>
             {m.rows && <div className="space-y-2">{m.rows.map((r) => <div key={r[0]} className="rounded-2xl bg-white border border-line p-3.5"><div className="flex flex-wrap items-center gap-1.5"><span className="font-mono text-[11px] text-silver">{r[0]}</span><Pill tone="slate">{r[1]}</Pill><Pill tone="slate">{r[2]}</Pill></div><p className="text-[12.5px] text-slate2 leading-snug mt-1.5">{r[3]}</p></div>)}</div>}
+            {m.batch && <div className="space-y-2 mt-1">{m.batch.items.map((it, j) => { const k = rabaChecks(it.title, it.input); return <div key={j} className="rounded-2xl bg-white border border-line p-3.5 w-full"><div className="flex flex-wrap items-center gap-1.5"><span className="font-mono text-[11px] text-silver">Idea {j + 1}</span>{k.mergeWith && <Pill tone="amber">{k.matchPct}% overlap with {k.mergeWith}</Pill>}{k.restricted && <Pill tone="ink"><Icon n="lock" s={11} c="#fff" />Copilot Suite only</Pill>}{k.reuse && <Pill tone="slate">Reuses {k.reuse}</Pill>}{k.faster && <Pill tone="slate">~{k.faster}% faster</Pill>}{k.human && <Pill tone="amber"><Icon n="flag" s={11} />Needs Attention • {k.humanLabel}</Pill>}</div><div className="text-[14px] font-semibold leading-snug mt-1.5">{it.title}</div><ul className="mt-1.5 space-y-0.5">{k.lines.map(([a, b]) => <li key={a} className="text-[12px] leading-snug text-slate2"><b className="text-ink font-semibold">{a}: </b>{b}</li>)}{!k.lines.length && <li className="text-[12px] text-slate2">No special rule applies. It is scored with a quick estimate and joins the dashboard as a normal idea.</li>}</ul></div>; })}
+              {!added.current.has("batch" + i) ? <div className="flex flex-wrap gap-2 pt-1"><button onClick={() => { added.current.add("batch" + i); const nm = onImport(m.batch.items, "new", m.batch.name); push({ r: "bot", t: "Created the project “" + nm + "” with " + m.batch.items.length + " ideas. It is open on its dashboard now." }); setMsgs((a) => [...a]); }} className="h-10 px-5 rounded-full bg-tangerine text-white text-[13px] font-semibold hover:bg-tangerine-hover">Create a new project with these {m.batch.items.length}</button><button onClick={() => { added.current.add("batch" + i); onImport(m.batch.items, "here"); push({ r: "bot", t: "Added " + m.batch.items.length + " ideas to " + proj.name + "." }); setMsgs((a) => [...a]); }} className="h-10 px-5 rounded-full border border-ink/15 bg-white text-[13px] font-semibold hover:border-tangerine">Add to this project</button></div> : <div className="text-[12px] text-slate2">Done.</div>}</div>}
             {m.cards && <div className="space-y-2">{m.cards.map((c, j) => card(typeof c === "string" ? find(c) : c, j)).filter(Boolean)}</div>}
             {m.chips && m.chips.length > 0 && i === msgs.length - 1 && <div className="flex flex-wrap gap-2">{chipsFor(m)}</div>}</div></div>))}
             {busy && <div className="flex gap-2.5"><span className="h-8 w-8 rounded-full bg-white border border-line grid place-items-center shrink-0 text-tangerine"><Icon n="chat" s={15} /></span><div className="rounded-2xl bg-white border border-line px-4 py-3 text-[13px] text-silver">Thinking…</div></div>}
@@ -520,7 +602,10 @@ function ListHead({ rankOn, allOpen, toggleAll }) {
   return <div className={cx("hidden xl:grid gap-3 px-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[.08em] text-silver items-center", rankOn ? COLS_R : COLS)}>{rankOn && <span>Rank</span>}<span>ID</span><span>Idea</span><span>Topic</span><span>Source</span><span>Status</span><span className="text-right">Score</span><span /></div>;
 }
 function statusPill(c, overlap, held) {
-  if (held) return <Pill tone="amber"><Icon n="flag" s={12} />Needs Attention • {c.attention === "admin" ? "Human Decision" : "Clarify Spec"}</Pill>;
+  if (held) return <Pill tone="amber"><Icon n="flag" s={12} />Needs Attention • {c.attention === "admin" ? (c.humanLabel || "Human Decision") : "Clarify Spec"}</Pill>;
+  if (c.mergedInto) return <Pill tone="ink">Merged into {c.mergedInto}</Pill>;
+  if (c.mergeWith) return <Pill tone="amber">Overlap {c.matchPct}% · merge suggested</Pill>;
+  if (c.restricted) return <Pill tone="ink"><Icon n="lock" s={11} c="#fff" />Copilot Suite only</Pill>;
   if (overlap) return <Pill tone="amber">Overlap · can be merged</Pill>;
   return <Pill tone={/Approved/.test(c.status || "") ? "orange" : /Ready/.test(c.status || "") ? "ink" : "line"}>{c.status || "Submitted"}</Pill>;
 }
@@ -551,6 +636,8 @@ function IdeaBody({ c, x, held, overlap }) {
   return (<div className="pt-3">
     <div className="grid md:grid-cols-2 gap-3 max-w-[900px]"><PS k="Problem" v={c.problem || c.desc} />{(c.solution || overlap) && <PS k="Solution" v={c.solution || "Part of the booking cluster; it can be merged with the overlapping ideas."} />}</div>
     {(c.kind || (c.files && c.files.length > 0)) && <div className="mt-3 flex flex-wrap items-center gap-1.5 max-w-[900px]">{c.kind && <Pill tone="slate">{c.kind}</Pill>}{(c.files || []).map((f) => <span key={f.name} className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-white border border-line text-[11.5px]"><Icon n="clip" s={12} />{f.name}<span className="text-silver">{f.size}</span></span>)}</div>}
+    {c.checks && c.checks.length > 0 && <div className="mt-3 max-w-[900px] rounded-xl bg-white border border-line"><div className="px-3.5 pt-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[.08em] text-silver">What RABA 7 checked</div><ul className="divide-y divide-line">{c.checks.map(([a, b]) => <li key={a} className="px-3.5 py-2 grid sm:grid-cols-[170px_1fr] gap-x-3 gap-y-0.5 text-[12.5px] leading-snug"><span className="font-semibold">{a}</span><span className="text-slate2">{b}</span></li>)}</ul>
+      {c.mergeWith && <div className="px-3.5 py-2.5 border-t border-line flex flex-wrap items-center gap-2">{c.mergedInto ? <><span className="text-[12.5px] text-slate2">Merged into {c.mergedInto}. Co-author credit: {c.who}.</span><button onClick={() => x.patch(c.id, { mergedInto: null })} className="h-9 px-4 rounded-full border border-ink/15 bg-white text-[12.5px] font-semibold hover:border-tangerine">Undo merge</button></> : <><button onClick={() => x.patch(c.id, { mergedInto: c.mergeWith })} className="h-9 px-4 rounded-full bg-tangerine text-white text-[12.5px] font-semibold hover:bg-tangerine-hover">Merge into {c.mergeWith}</button><span className="text-[12px] text-silver">Reversible. {c.who} keeps co-author credit.</span></>}</div>}</div>}
     {held && <div className="mt-3 max-w-[900px] rounded-xl bg-stone border border-line px-3.5 py-2.5 text-[12.5px] leading-snug text-slate2"><b className="text-ink">AI note:</b> {c.note}</div>}
     {c.decision && <div className="mt-3 max-w-[900px] rounded-xl bg-[#F1EFEA] border border-[#44403C]/25 px-3.5 py-2.5 text-[12.5px] text-[#44403C]"><b>Decision recorded:</b> {c.decision}, by {c.decidedBy}.</div>}
     <Related c={c} openLib={x.openLib} />
@@ -787,6 +874,16 @@ function App() {
   const clarify = (id, a) => { const c = ideas.find((i) => i.id === id); const sc = c.id === "IDEA-008" ? 78 : Math.min(78, c.score + 36); patch(id, { resolved: true, attention: null, score: sc, status: "Ready for Review", ...(c.id === "IDEA-008" ? { problem: "Legacy billing and release-gate code has about 12% test coverage, so regressions reach QA late.", solution: "AI drafts first-version unit tests for the " + a[1] + "; " + a[0] + " review each one. Target: " + a[2] + "." } : { solution: "Clarified: for " + a[0] + ", starting with " + a[1] + "; success is " + a[2] + "." }) }); setPanel(null); say("Clarified. " + id + " now has a score of " + sc + "."); };
   const decide = (id, d) => { patch(id, { resolved: true, decision: d, decidedBy: me.name, status: "Decision recorded" }); setPanel(null); say("Decision recorded: " + d + "."); };
   const record = (id) => { const c = ideas.find((i) => i.id === id); if (c.attention === "admin" && !isAdmin) { say("Only the Admin can record this decision. Switch the account in the sidebar."); return; } setPanel(panel === id ? null : id); };
+  const mkIdea = (it) => { const k = rabaChecks(it.title, it.input); const a = analyse(it.input); const id = "IDEA-" + String(idc.current++).padStart(3, "0"); const sc = k.noscore ? 0 : Math.max(8, Math.min(82, k.reuse ? a.est.score + 8 : a.est.score));
+    return { id, t: tc.current++, who: me.name, city: me.city, ini: me.ini, title: redact(it.title).slice(0, 90), topic: k.topic || a.est.group, src: "Chat", score: sc, noscore: !!k.noscore, desc: a.clean, problem: a.clean, solution: k.reuse ? "Reuse " + k.reuse + " from the AdTech Database and extend it." : k.restricted ? "Mask private fields before export and log every access request, inside AdTech Copilot Suite only." : k.mergeWith ? "Detect idle test servers and tear them down automatically. Overlaps " + FID + "." : "Quick keyword estimate only; a fuller AI review is pending.", status: k.status || "Submitted", ...(k.human ? { attention: "admin", humanLabel: k.humanLabel, note: k.note } : {}), restricted: k.restricted, mergeWith: k.mergeWith, matchPct: k.matchPct, checks: k.lines }; };
+  const importBatch = (items, how, hint) => {
+    const built = items.map(mkIdea);
+    if (how === "here") { setP((p) => ({ ...p, ideas: [...p.ideas, ...built] })); setLim(1e9); setTopic("All"); setQ(""); setMode("board"); setOpen(false); setFresh(built[0].id); say("Added " + built.length + " ideas to " + proj.name + "."); return proj.name; }
+    let nm = (hint || "Sample data project").slice(0, 60), n = 2; while (projects.some((p) => p.name === nm)) nm = (hint || "Sample data project") + " " + n++;
+    const id = "p" + Date.now(), slug = slugOf(nm); const np = { id, name: nm, obj: "Built from pasted data: " + built.length + " ideas checked by RABA 7.", slug, link: "raba7.adtechcorp.io/" + slug, email: slug.replace(/-/g, "") + "@ideas.adtechcorp.io" };
+    const th0 = { id: "c" + Date.now(), title: "Built from pasted data", t: Date.now(), msgs: [{ r: "bot", t: "This project was built from the data you pasted: " + built.length + " ideas, each checked by RABA 7. Open the dashboard to review them, or keep chatting here to add more.", chips: ["Open dashboard"] }] };
+    setProjects((ps) => [...ps, np]); setBank((b) => ({ ...b, [id]: { ideas: built, merged: false, mergeName: FTITLE } })); setChats((c) => ({ ...c, [id]: { list: [th0], active: th0.id } }));
+    setPid(id); setTopic("All"); setQ(""); setPreview(false); setMeetDone(false); setCreated(np); setShareOpen(false); setLim(1e9); setMode("board"); setOpen(false); setFresh(built[0].id); say("Project created from your data: " + nm + " (" + built.length + " ideas)."); return nm; };
   const makeProject = (name, obj) => { const id = "p" + Date.now(), slug = slugOf(name); const np = { id, name, obj, slug, link: "raba7.adtechcorp.io/" + slug, email: slug.replace(/-/g, "") + "@ideas.adtechcorp.io" }; setProjects((p) => [...p, np]); setBank((b) => ({ ...b, [id]: { ideas: [], merged: false, mergeName: FTITLE } })); setPid(id); setTopic("All"); setQ(""); setPreview(false); setMeetDone(false); setCreated(np); setShareOpen(false); setChats((c) => { const n = mkThread(); return { ...c, [id]: { list: [n], active: n.id } }; }); setMode("chat"); setOpen(false); say("Project created and open: " + name + "."); };
   const switchProject = (id, quiet) => { setPid(id); setTopic("All"); setQ(""); setPreview(false); setPanel(null); setShareOpen(false); setCreated(null); if (!quiet) { setMode("board"); say("Opened " + projects.find((p) => p.id === id).name + "."); } };
   const saveProjName = () => { const v = pName.trim(); if (v && v !== proj.name) { setProjects((ps) => ps.map((p) => (p.id === pid ? { ...p, name: v } : p))); say("Project renamed to “" + v + "”."); } setRenamingP(false); };
@@ -847,7 +944,7 @@ function App() {
           <div className={tab === "lib" ? "" : "hidden"}><LibraryTab q={libQ} setQ={setLibQ} showIdea={showIdea} /></div>
         </Drawer>
         <main className={cx("flex-1 min-w-0 scroll-smooth relative", mode === "chat" ? "overflow-hidden" : "overflow-y-auto")}>
-          {mode === "chat" ? <ProjectChat key={pid + "/" + (th.active || "new")} proj={proj} ideas={ideas} all={IDEAS0} analyse={analyse} addIdea={addIdea} msgs={curChat ? curChat.msgs : []} setMsgs={setMsgs} onBoard={() => setMode("board")} onOpenReview={(id) => { location.href = "executive-dashboard.html#" + id; }} /> : <>
+          {mode === "chat" ? <ProjectChat key={pid + "/" + (th.active || "new")} proj={proj} ideas={ideas} all={IDEAS0} analyse={analyse} addIdea={addIdea} onImport={importBatch} msgs={curChat ? curChat.msgs : []} setMsgs={setMsgs} onBoard={() => setMode("board")} onOpenReview={(id) => { location.href = "executive-dashboard.html#" + id; }} /> : <>
           <div className="sticky top-0 z-30 bg-[#F7F6F2]/90 backdrop-blur-md border-b border-line" role="region" aria-label="Live figures and controls">
             <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-2 sm:py-3 space-y-2 sm:space-y-2.5">
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
@@ -880,7 +977,7 @@ function App() {
                   const overlap = !isMerged && c.cluster;
                   const cls = c.fusion ? (fx === "in" ? "fuse-in" : fx === "split" ? "split-out" : "") : overlap && fx === "out" ? "fuse-out" : overlap && fx === "apart" ? "row-in" : "";
                   const style = overlap && fx === "out" ? { "--dx": (dys[c.id] || { x: 0 }).x + "px", "--dy": (dys[c.id] || { y: 0 }).y + "px", animationDelay: i * 30 + "ms" } : overlap && fx === "apart" ? { animationDelay: i * 90 + "ms" } : undefined;
-                  const x = { isMerged, cls, style, panel, isAdmin, busy: !!fx, fresh: fresh === c.id, flash: flash.includes(c.id), openLib, record, decide, clarify, merge: doMerge, undo, clusterN: cluster.length, openFile: () => setTopic("Merged"), proto: setProtoId };
+                  const x = { isMerged, cls, style, panel, isAdmin, busy: !!fx, fresh: fresh === c.id, flash: flash.includes(c.id), openLib, record, decide, clarify, merge: doMerge, undo, clusterN: cluster.length, openFile: () => setTopic("Merged"), proto: setProtoId, patch };
                   const lead = rankLive && topN.length < visible.length && i === topN.length;
                   return (<React.Fragment key={c.id}>
                     {lead && <div className="flex items-center gap-2 text-[12px] font-semibold text-slate2 uppercase tracking-[.08em] pt-2" data-label="2"><span className="h-px flex-1 bg-ink/10" /><span>Other ideas</span><span className="h-px flex-1 bg-ink/10" /></div>}
