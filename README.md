@@ -86,3 +86,9 @@ Alabaster canvas `#F7F6F2` with a dot grid, white cards with `1px #E4E2DD` borde
 ## v8.1 — Pre-flight and prototype step
 - Page 1: **Open Idea →** on each scored row opens a pre-flight prompt ("Ready to Evaluate … ~3 Minutes", four steps with times) and **Start Evaluation →** opens Page 2.
 - Page 2: **Routing Mode** toggle (Public Council vs AdTech Copilot Suite only) and a **Step 3B: Test the refined concept live** card with **Launch Sample Prototype**, placed right after the improvisations.
+
+## v8.2 — Professional pass
+- No pure black: ink is now warm charcoal grey (#44403C) on both pages.
+- Removed KPI sparklines and the dot-matrix numerals; clean tabular numbers instead.
+- Improvisation cards simplified (white cards, small impact chips).
+- Delivery pipeline redesigned: summary tiles, week axis, graded phase bars with progress fill, go-live and today markers, owners, scratch comparison, and a clickable phase detail panel.
