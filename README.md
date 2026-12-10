@@ -48,6 +48,7 @@ Sources are in `archive/src-v7/` (`page1/`, `exec/`). See `docs/BUILD.md`.
 - `policies/`, `knowledge/`, `docs/`: policy templates, reference notes, product documents.
 
 ## Change log
+- **v8.19** Live Claude is back in the project chat. It was lost when the old workspace (the only code that called `/api/chat`) was removed in v8.15. Free-form questions now stream from `server.py` (API key or signed-in Claude CLI), marked "From: Live Claude"; ideas, scoring and other built-in answers with cards stay as they were, and the built-in answer is the fallback if the server is offline. Run the app through `server.py`, not `http.server`.
 - **v8.18** Avatars go back to letter initials (the illustrated portraits tried in an earlier build were removed at the user's request).
 - **v8.17** The RABA 7 badge is now orange glass: a gradient with blur, a soft gloss and a light edge, with "RABA" in spaced capitals and the 7 in its own glass dot. Used on the sign-in screen, both headers and the mobile sidebar. Responsiveness rechecked on Page 1 at 400, 768, 812x375, 1280, 1440, 1920 and 3840 px (dashboard, sidebar, chat, New idea form, empty project dashboard): no overflow or clipping.
 - **v8.16** Projects have two views, **Dashboard** and **Chat**, both listed in the sidebar under each project. A new project opens in Chat first; its dashboard is built from the ideas added in its chats (empty until then, with an Open chat button). Chats confirm each added idea and link to the dashboard. The rule is written in `docs/handbook/01-INSTRUCTIONS.md` and `CLAUDE.md`.

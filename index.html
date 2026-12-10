@@ -1269,6 +1269,23 @@ const BUILD_Q = [
   { q: "Let us build it step by step. First: who is affected, and what goes wrong for them today?", ph: "For example: QA leads lose half a day when two squads deploy to the same staging server." },
   { q: "Good. What is your idea to fix it?", ph: "For example: a bot that books the server in 2-hour slots and locks deploys while it is booked." },
 ];
+const live = { ok: null };
+fetch("/api/status").then((r) => r.json()).then((j) => { live.ok = !!j.live; window.dispatchEvent(new Event("r7live")); }).catch(() => { live.ok = false; });
+async function streamLive(history, ctx, onText) {
+  const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history, context: ctx }) });
+  if (!res.ok || !res.body) throw new Error("server " + res.status);
+  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", full = "", err = null;
+  for (;;) {
+    const { value, done } = await rd.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }); const evs = buf.split("\n\n"); buf = evs.pop();
+    for (const e of evs) {
+      const ty = (e.match(/^event: (.*)$/m) || [])[1], dl = (e.match(/^data: (.*)$/m) || [])[1]; if (!dl) continue;
+      const d = JSON.parse(dl); if (ty === "delta") { full += d.text; onText(full); } else if (ty === "error") err = d.message;
+    }
+  }
+  if (err && !full) throw new Error(err);
+  return full;
+}
 function ProjectChat({ proj, ideas, all, analyse, addIdea, msgs, setMsgs, onBoard, onOpenReview }) {
   const [draft, setDraft] = useState(""); const [files, setFiles] = useState([]); const [on, setOn] = useState(() => Object.fromEntries(INFO_FILES.map((f) => [f.k, true]))); const [build, setBuild] = useState(null); const [filesOpen, setFilesOpen] = useState(false); const [busy, setBusy] = useState(false);
   const end = useRef(null); const box = useRef(null); const added = useRef(new Set());
@@ -1276,6 +1293,16 @@ function ProjectChat({ proj, ideas, all, analyse, addIdea, msgs, setMsgs, onBoar
   const inProj = (id, title) => ideas.some((c) => c.id === id || c.title === title) || added.current.has(id);
   useEffect(() => { end.current && end.current.scrollIntoView({ block: "end", behavior: "smooth" }); }, [msgs.length, busy]);
   const push = (m) => setMsgs((a) => [...a, m]);
+  const [liveOn, setLiveOn] = useState(live.ok); useEffect(() => { const f = () => setLiveOn(live.ok); window.addEventListener("r7live", f); return () => window.removeEventListener("r7live", f); }, []);
+  const askLive = async (text, r) => {
+    setBusy(true); const ctx = "The user (Vikram, Admin, Hyderabad) is in RABA 7, project \"" + proj.name + "\". The ideas: " + all.map((c) => c.id + ": " + c.title + " (score " + c.score + ")").join("; ") + ". Answer in plain, simple, short paragraphs. A person confirms every decision.";
+    const history = msgs.filter((m) => m.t).map((m) => ({ role: m.r === "me" ? "user" : "assistant", content: m.t })).concat({ role: "user", content: text });
+    push({ r: "bot", t: "", live: true });
+    const set = (t, extra) => setMsgs((a) => a.map((m, i) => i === a.length - 1 ? { ...m, t, ...extra } : m));
+    try { const full = await streamLive(history, ctx, (t) => set(t)); set(full, { chips: r.chips, src: ["Live Claude"] }); }
+    catch (e) { set(r.t || "I could not reach live Claude just now, so here is the built-in answer.", { chips: r.chips, src: r.src, live: false }); }
+    setBusy(false);
+  };
   const bot = (m, delay = 450) => { setBusy(true); setTimeout(() => { setBusy(false); push({ r: "bot", ...m }); }, delay); };
   const addCard = (c) => { const person = c.draft ? null : { ini: c.ini, who: c.who, city: c.city, score: c.score, desc: c.desc }; addIdea(c.title + ". " + c.desc, "Chat", person, { title: c.title, desc: c.desc, kind: null, files: [], topic: c.topic }); added.current.add(c.id || c.title); push({ r: "bot", t: "Added “" + c.title + "” to the dashboard of " + proj.name + ".", chips: ["Open dashboard"] }); };
   const send = async (raw) => {
@@ -1286,6 +1313,8 @@ function ProjectChat({ proj, ideas, all, analyse, addIdea, msgs, setMsgs, onBoar
     const readers = fl.filter((f) => f.text).map((f) => f.text.replace(/\s+/g, " ").trim().slice(0, 500));
     if (fl.length && !text) { if (readers.length) { const a = analyse(readers[0]); bot({ t: "I read " + fl.filter((f) => f.text).map((f) => f.name).join(", ") + " and drafted an idea from it.", cards: [{ draft: true, title: a.clean.length > 70 ? a.clean.slice(0, 68) + "..." : a.clean, desc: a.clean, topic: a.est.group, score: a.est.score, who: "Vikram", city: "Hyderabad", ini: "V", joins: a.joins }] }); } else bot({ t: "I saved " + fl.map((f) => f.name).join(", ") + " by name. In this demo I can only read text files (.txt, .md, .csv). Tell me in a sentence what it covers and I will turn that into an idea." }); return; }
     const r = chatReply(text, { on, find });
+    const asks = /\?\s*$/.test(text.trim());
+    if (live.ok && !r.build && !r.cards && !r.rows && (!r.draft || asks)) { askLive(text, r); return; }
     if (r.build) { setBuild({ a: [] }); bot({ t: BUILD_Q[0].q, ph: BUILD_Q[0].ph }); return; }
     if (r.draft) { const a = analyse(r.draft); bot({ t: a.joins ? "This sounds like an idea that already exists, so it would join it instead of being listed twice." : "That reads like a new idea. Here is the draft with a quick first score.", cards: [{ draft: true, title: a.clean.length > 70 ? a.clean.slice(0, 68) + "..." : a.clean, desc: a.clean, topic: a.est.group, score: a.est.score, who: "Vikram", city: "Hyderabad", ini: "V", joins: a.joins }] }); return; }
     bot(r);
@@ -1323,7 +1352,7 @@ function ProjectChat({ proj, ideas, all, analyse, addIdea, msgs, setMsgs, onBoar
             <textarea ref={box} value={draft} onChange={(e) => { setDraft(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 140) + "px"; }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} rows={1} aria-label="Message RABA 7" placeholder={ph} className="flex-1 min-w-0 resize-none bg-transparent outline-none text-[14px] leading-snug py-2.5 px-1 max-h-[140px]" />
             <button onClick={() => send()} disabled={!draft.trim() && !files.length} aria-label="Send" className="h-10 w-10 rounded-full bg-ink text-white grid place-items-center hover:bg-ink/85 disabled:opacity-30 shrink-0"><Icon n="send" s={17} c="#fff" /></button>
           </div>
-          <div className="flex items-center justify-between gap-3 mt-2 text-[11px] text-silver"><span className="leading-snug">Answers come from the information files, not a live AI model. A person confirms every decision.</span><div className="flex items-center gap-3 shrink-0"><button onClick={() => setFilesOpen(!filesOpen)} className="lg:hidden underline underline-offset-2">Info files ({Object.values(on).filter(Boolean).length})</button><button onClick={onBoard} className="underline underline-offset-2">Open dashboard</button></div></div>
+          <div className="flex items-center justify-between gap-3 mt-2 text-[11px] text-silver"><span className="leading-snug">{liveOn ? "Live Claude answers your questions, and the information files guide the built-in answers. " : "Live Claude is offline, so answers come from the information files. "}A person confirms every decision.</span><div className="flex items-center gap-3 shrink-0"><button onClick={() => setFilesOpen(!filesOpen)} className="lg:hidden underline underline-offset-2">Info files ({Object.values(on).filter(Boolean).length})</button><button onClick={onBoard} className="underline underline-offset-2">Open dashboard</button></div></div>
           {filesOpen && <div className="lg:hidden mt-2 max-h-[40vh] overflow-y-auto rounded-2xl bg-stone/60 border border-line p-2">{filesPanel}</div>}
         </div>
       </div>
