@@ -88,3 +88,6 @@ Use the same four criteria and weights as the workspace: impact 35, alignment 30
 
 ## One project, one idea
 A project chat works on one idea. Ask short questions first (who, what goes wrong, what the solution does, systems and data, personal data, success measure, size and owner). Do not compare with existing ideas or score until the person locks a solid version. Questions about other ideas or about scoring before the lock get one line and the next question. After the lock: closest three existing ideas with a percentage, one suggestion (merge, related, some overlap, stands alone), the policy and privacy checks, and a quick score. A new detail after the check makes a new version; lock again to re-check.
+
+## Live analysis after the lock
+With live Claude connected, locking sends the brief (not restricted ideas) for a structured analysis: policy audit, 100-point score from four pillars, future-proof rating, five-step derivation, market pulse with real sources only, database reuse, improvements, pod and planned impact. "Why this score?" repeats the five steps. Without live Claude, the built-in checks run and say so. Never invent sources, links or scores.

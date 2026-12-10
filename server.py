@@ -235,6 +235,78 @@ def stream_cli(system, messages, send):
         send("error", {"message": "Claude CLI failed: " + (err or "not signed in? run `claude` once to log in.")})
 
 
+# ---- Structured idea analysis (agent/RABA-ANALYSIS-PROMPT.md + agent/analysis-schema.json) ----
+def _read(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        return f.read()
+
+
+ANALYSIS_PROMPT = _read("agent/RABA-ANALYSIS-PROMPT.md")
+ANALYSIS_SCHEMA = json.loads(_read("agent/analysis-schema.json"))
+# Same idea as the app's own rule: customer personal data / production data never goes to a public model.
+RESTRICTED_RE = re.compile(r"aadhaar|\bpan\b|\bpii\b|\bssn\b|personal data|customer (personal )?(data|records)|production (database|db)|billing records|passport|credential|password", re.I)
+RUNTIME_NOTES = """
+
+RUNTIME RULES FOR THIS APP (they add to the rules above and never weaken them):
+- The submission is ONE idea that the creator built up by answering questions and then locked. Analyse only this idea.
+- This request was already screened and is Safe / General, so routing_mode must be "Public Council + Live Web Search". Use the web search tool if you have it. Never invent articles, sources or URLs. If you did not search or found nothing, set search_performed to false and return empty arrays and empty strings for recommended_video. Search only the generic problem; never put ADTECH confidential details in a search query.
+- Use ticket_id exactly as given in ticket_id_to_use.
+- For people in recommended_pod use only names from known_people; if none fits, use a role title as the name.
+- Keep it compact: breakdown at most 4 items, rationale_5_steps exactly 5 short sentences, at most 4 improvisations, at most 2 articles.
+- idea_score must equal the rounded sum of the four pillar points. If scorable is false, idea_score and future_proof_score are null.
+- Output only the JSON object, nothing else.
+"""
+
+
+def parse_json_object(text):
+    t = text.strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
+    i, j = t.find("{"), t.rfind("}")
+    if i < 0 or j <= i:
+        raise ValueError("no JSON object in the reply")
+    return json.loads(t[i:j + 1])
+
+
+def run_analysis(system, user):
+    """Ask Claude for the analysis JSON. Uses the signed-in CLI when there is no API key."""
+    if (not has_api_key() or client is None) and CLAUDE_CLI:
+        prompt = "Instructions (follow them):\n" + system + "\n\n" + user
+        proc = subprocess.run([CLAUDE_CLI, "-p", "--tools", "WebSearch", "--allowedTools", "WebSearch"],
+                              input=prompt.encode(), capture_output=True, timeout=170, cwd=CLI_SANDBOX)
+        if proc.returncode != 0:
+            raise RuntimeError("Claude CLI failed: " + (proc.stderr.decode(errors="replace").strip() or "not signed in?"))
+        return parse_json_object(proc.stdout.decode(errors="replace")), "Claude CLI"
+    if client is None:
+        raise RuntimeError("Install the anthropic package or sign in with the Claude CLI.")
+    msgs = [{"role": "user", "content": user}]
+    try:
+        resp = client.messages.create(model=MODEL, max_tokens=8000, system=system, messages=msgs,
+                                      tools=[{"type": "web_search_20260209", "name": "web_search", "max_uses": 3}])
+    except anthropic.APIStatusError:
+        resp = client.messages.create(model=MODEL, max_tokens=8000, system=system, messages=msgs)
+    text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
+    return parse_json_object(text), "Anthropic API"
+
+
+def clean_analysis(a):
+    """Make sure the reply is usable: keep only what the schema promises, drop made-up links."""
+    if not isinstance(a, dict) or "scorable" not in a or not isinstance(a.get("scoring"), dict) or not isinstance(a.get("idea"), dict):
+        raise ValueError("the reply did not match the schema")
+    pulse = a.get("live_market_pulse") if isinstance(a.get("live_market_pulse"), dict) else {}
+    arts = [x for x in (pulse.get("articles") or []) if isinstance(x, dict) and str(x.get("url", "")).startswith("http")]
+    pulse["articles"] = arts[:2] if pulse.get("search_performed") else []
+    vid = pulse.get("recommended_video") if isinstance(pulse.get("recommended_video"), dict) else {}
+    if not str(vid.get("url", "")).startswith("http"):
+        vid = {}
+    pulse["recommended_video"] = vid
+    pulse["search_performed"] = bool(pulse.get("search_performed")) and bool(arts or vid)
+    a["live_market_pulse"] = pulse
+    if a.get("scorable") is False:
+        a["scoring"]["idea_score"] = None
+        a["scoring"]["future_proof_score"] = None
+    return a
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
@@ -282,7 +354,51 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             reply(200, {"error": "That file could not be read."})
 
+    def handle_analyse(self):
+        """POST /api/analyse: structured analysis of one locked idea. Restricted ideas are never sent."""
+        def reply(code, obj):
+            body = json.dumps(obj).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length) or b"{}")
+            raw = str(body.get("raw_submission", ""))[:8000]
+            if len(raw.strip()) < 20:
+                return reply(400, {"ok": False, "error": "raw_submission is too short"})
+            if body.get("force_adtech_suite") or RESTRICTED_RE.search(raw):
+                return reply(200, {"ok": False, "restricted": True, "routing_mode": "AdTech Copilot Suite Only",
+                                   "error": "Restricted idea: not sent to a public model."})
+            raw, _ = redact_sensitive(raw)
+            catalog = []
+            for c in (body.get("existing_catalog_ideas") or [])[:25]:
+                if isinstance(c, dict):
+                    catalog.append({k: redact_sensitive(str(c.get(k, ""))[:300])[0] for k in ("id", "title", "topic", "problem", "solution", "submitted_by")})
+            payload = json.loads(json.dumps(ANALYSIS_SCHEMA))
+            payload["raw_submission"] = raw
+            payload["submission_metadata"].update({
+                "submitted_by": str(body.get("submitted_by", "Vikram"))[:60], "role": str(body.get("role", "Admin"))[:40],
+                "location": str(body.get("location", "Hyderabad"))[:40], "channel": "Chat", "force_adtech_suite": False})
+            payload["existing_catalog_ideas"] = catalog
+            payload["ticket_id_to_use"] = str(body.get("ticket_id", "IDEA-NEW"))[:30]
+            payload["known_people"] = sorted({c["submitted_by"] for c in catalog if c.get("submitted_by")})[:20]
+            system = ANALYSIS_PROMPT + RUNTIME_NOTES + "\nCurrent date: " + datetime.now().astimezone().strftime("%A, %d %B %Y") + "."
+            user = "Analyse this submission. Return only the JSON object that matches required_output_schema.\n\n" + json.dumps(payload, ensure_ascii=False, indent=1)
+            data, via = run_analysis(system, user)
+            return reply(200, {"ok": True, "via": via, "data": clean_analysis(data)})
+        except subprocess.TimeoutExpired:
+            return reply(200, {"ok": False, "error": "The analysis took too long."})
+        except (ValueError, KeyError, TypeError, RuntimeError) as e:
+            return reply(200, {"ok": False, "error": str(e)[:300]})
+        except Exception as e:  # keep the server alive whatever the model returned
+            return reply(200, {"ok": False, "error": "Analysis failed: " + type(e).__name__})
+
     def do_POST(self):
+        if self.path == "/api/analyse":
+            return self.handle_analyse()
         if self.path == "/api/extract":
             return self.handle_extract()
         if self.path != "/api/chat":
