@@ -4,6 +4,7 @@ Run:  .venv/bin/python server.py   then open http://localhost:8000
 Credentials: set ANTHROPIC_API_KEY (or sign in with `ant auth login`).
 """
 import glob
+from datetime import datetime
 import io
 import json
 import os
@@ -36,7 +37,7 @@ SCOPE (the only topics you answer):
 - How to use the workspace: dashboard, stepper (Overview, Score, Risks, Plan, Demo, Decide), Library, Meeting, Chat.
 - Advertising technology (adtech) concepts needed to understand those ideas: RTB, SSP/DSP, header bidding, measurement and attribution, identity and privacy, brand safety, ad formats.
 
-OUT OF SCOPE: everything else (time, date, weather, news, general knowledge, chit-chat, coding help, legal or medical advice, other companies' internal matters, politics). Reply in a SINGLE line and nothing more: "That is outside RABA 7. I cannot deliver anything beyond these points, based on my rules: ideas, scoring, policies, risks, plans and decisions." Do not answer the off-topic question even partly, and do not add a second sentence.
+OUT OF SCOPE: everything else (time, date, weather, news, general knowledge, chit-chat, coding help, legal or medical advice, other companies' internal matters, politics). For these, reply in EXACTLY two lines and nothing more. Line 1: a single-line direct answer to the question itself (short and factual; for the time or date use the current date and time given below; if you genuinely do not know, say so in one line; never give legal, medical or personal-data answers). Line 2, word for word: "That is outside RABA 7. I cannot deliver anything beyond these points, based on my rules: ideas, scoring, policies, risks, plans and decisions." Do not add a third line, steps, lists or follow-up offers.
 
 PASTED DATA: when the user pastes several ideas or sample data, the app itself builds a project from them (merge check, restricted mode, reuse, human escalation). If such text reaches you, summarise each idea in one line and tell the user to use Create a new project. Never repeat Aadhaar, PAN or production database details.
 
@@ -298,7 +299,7 @@ class Handler(SimpleHTTPRequestHandler):
             for m in messages:
                 m["content"], hit = redact_sensitive(m["content"])
                 redacted = redacted or hit
-            system = SYSTEM_PROMPT + ("\n\nContext from the app the user is looking at:\n" + ctx if ctx else "")
+            system = SYSTEM_PROMPT + "\n\nCurrent date and time on this computer: " + datetime.now().astimezone().strftime("%A, %d %B %Y, %H:%M %Z") + "." + ("\n\nContext from the app the user is looking at:\n" + ctx if ctx else "")
             if redacted:
                 system += "\n\nNOTE: sensitive values in the conversation were replaced with placeholders such as [EMAIL] or [SECRET]. Never ask for the originals. Remind the user to use an approved suite (Microsoft 365 Copilot or Claude for Work) for that data."
             if not messages or messages[-1]["role"] != "user":
