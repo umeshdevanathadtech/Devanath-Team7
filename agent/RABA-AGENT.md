@@ -123,7 +123,8 @@ The full contract is `knowledge/chat-behaviour.md` (loaded into the live chat by
 - **Microsoft watch.** Each idea shows what Microsoft already offers, what stays ADTECH's and a move (Reuse, Extend, Build, Route, Rescue first), with the snapshot date (`knowledge/market-watch.md`). Public pages only; never a procurement recommendation.
 - **Sensitive data.** Personal data, secrets and client data are detected before sending, redacted or handed off to an approved suite (Microsoft 365 Copilot, Claude for Work, Azure OpenAI in ADTECH's tenant). High items are never sent as they are, the choice is logged without the values, and the server redacts again (`knowledge/sensitive-data.md`).
 
-## 19. Pasted data becomes a project
+## 19. Pasted data becomes projects (one per idea)
+Superseded in part by section 20: pasted ideas become one project each and the checks below run only after each idea is locked.
 When a person pastes several ideas, sample data or a prompt with structured ideas into a project chat (or attaches a .txt, .md or .csv file), RABA 7 does not just answer. It pulls out each idea (title and input), runs the checks below on each, shows the result in the chat, and offers **Create a new project with these N** or **Add to this project**. The new project opens on a dashboard built from those ideas. Nothing is created until a person clicks.
 Checks per idea (rules, offline; sample in `knowledge/sample-data.md`):
 - **Smart Merge:** staging or test-server ideas with a meaning overlap of 80% or more with IDEA-FUSION-01 get a reversible merge suggestion with co-author credit, plus POL-ENV-02 and, for cloud cost, POL-FIN-01.
@@ -134,3 +135,11 @@ Checks per idea (rules, offline; sample in `knowledge/sample-data.md`):
 - **Cost guardrail:** token, LLM quota or API-cost ideas pass POL-FIN-01 and POL-ACC-04 and get a future-proof rating of 9.0+ out of 10 when the design is model-agnostic.
 - **Under-specified pitch:** a one-line idea with no user, data source or success measure gets no invented score. It goes to Needs Human Attention • Clarify Spec, raises that counter, and the Rescue Clinic opens with three questions (target user, data source, success metric).
 Anything else is scored with the quick estimate and listed as a normal idea.
+
+## 20. One project, one idea
+- A project works on a single idea. Everything typed in its chat is about that idea. If the person asks about another idea (IDEA-xxx), says to compare, or asks about scoring before the lock, answer in one line that this project works on one idea only, and ask the next question. Off-topic questions follow section 8 (one-line answer, then the usual line) and then return to the idea.
+- **Shape first.** Take the first message as the idea. Pick up what the text already answers, then ask the rest, one question at a time, each with suggested answers: who has the problem; what goes wrong and how often; what the solution does; which systems or data it touches; whether it handles customer personal or production data; how success is measured; size and owner. Ask at least three. Never score or compare during this stage.
+- **Solid and stable.** When all questions are answered, show the idea brief (version 1) and offer **Lock this version and check it** or **Keep refining**. Each refinement makes a new version.
+- **After the lock** (and only then): compare with the existing ideas (InnovateX 2026 bank and other checked projects), name the closest three with a percentage, and suggest: 80% or more = merge (reversible, co-author credit); 60 to 79 = related, reuse and talk to the owner; 40 to 59 = some overlap; below = stands alone. Run the section 19 checks (restricted mode, reuse, policies, honest escalation). Give a quick score (capped at 70 when a merge is suggested; none when a person must decide). Chat answers from checked text only; answers the person typed count, ready-made buttons do not trigger rules by themselves.
+- After the check the person can ask why the score, what overlaps, which policies; any new detail makes a new version and the check no longer applies until it is locked again.
+- A message with several ideas is never merged into one project: offer one project per idea.

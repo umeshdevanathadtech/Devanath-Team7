@@ -47,6 +47,7 @@ Input to paste: Make an AI dashboard for the sales team so they can close deals 
 RABA 7 does: refuses to invent an ROI score, routes it to Needs Human Attention • Clarify Spec, raises the Needs Attention counter by one and opens the Rescue Clinic with three questions: Who is the target user? Which CRM data source is used? What is the measurable success metric?
 
 ## How pasted data is read
+- **One project per idea.** Each idea becomes its own project and starts with questions. The checks described above run after that idea is locked, not when the data is pasted.
 - Lines such as "Expected RABA 7 Output:" and "What RABA 7 will do:" are read as notes and never become part of the idea.
 - Blocks with "Title:" and "Input to paste:" (or "Description:") are one idea each. Numbered or bulleted lists, CSV with a title column, and three or more separate paragraphs also work.
 - A project name can be given in the message ("project called X"); otherwise it is "Sample data project".

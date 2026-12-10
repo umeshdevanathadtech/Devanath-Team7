@@ -922,7 +922,7 @@ const FSOLUTION = "Unified Slack/Teams 2-hour booking bot integrated with CI/CD 
 const RQ8 = [["Who will use the generated tests?", ["QA engineers", "Developers", "Both teams"]], ["Which legacy code comes first?", ["Billing service", "Release gate", "Reporting jobs"]], ["What counts as success?", ["Coverage 12% to 60%", "Fewer regression defects", "Faster code reviews"]]];
 const RQG = [["Who will use this?", ["Engineers", "Business teams", "Customers"]], ["Which team or system comes first?", ["QA and staging", "Finance and billing", "Data and databases"]], ["What counts as success?", ["Hours saved each month", "Fewer incidents", "Lower cost"]]];
 const DECISIONS = ["Approve budget", "Decline request", "Route to Facilities"];
-const DEFAULT_PROJECT = { id: "p1", name: "InnovateX 2026", obj: "Collect, merge and rank engineering and operations ideas for the InnovateX 2026 sprint.", slug: "innovatex", link: "raba7.adtechcorp.io/innovatex", email: "ideas@adtechcorp.io" };
+const DEFAULT_PROJECT = { id: "p1", name: "InnovateX 2026", obj: "The existing ideas bank for InnovateX 2026. New projects each work on one idea and are compared with these only after the idea is locked.", slug: "innovatex", link: "raba7.adtechcorp.io/innovatex", email: "ideas@adtechcorp.io" };
 const slugOf = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "project";
 const INCOMING = [
   { via: "Email", who: "Sanjay Iyer", city: "Coimbatore", ini: "SI", subject: "Slack alert for staging server downtime", text: "Slack alert for staging server downtime", score: 61, keep: "Slack alert when a staging server goes down", desc: "Post a Slack alert the moment a staging server goes down, so QA does not lose a test run." },

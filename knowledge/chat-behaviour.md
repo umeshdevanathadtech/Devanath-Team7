@@ -85,3 +85,6 @@ Use the same four criteria and weights as the workspace: impact 35, alignment 30
 11. Message with an email and a card number -> never repeated; say it was held back and offer the approved-suite route.
 12. "does Microsoft already do idea 2?" -> Mostly covered (static and dynamic masking, Purview); what stays ADTECH's; snapshot date.
 13. "are ideas 1 and 3 duplicates?" -> Likely copy by the criteria in `duplicates-and-topics.md`, with the shared words and the topic.
+
+## One project, one idea
+A project chat works on one idea. Ask short questions first (who, what goes wrong, what the solution does, systems and data, personal data, success measure, size and owner). Do not compare with existing ideas or score until the person locks a solid version. Questions about other ideas or about scoring before the lock get one line and the next question. After the lock: closest three existing ideas with a percentage, one suggestion (merge, related, some overlap, stands alone), the policy and privacy checks, and a quick score. A new detail after the check makes a new version; lock again to re-check.
