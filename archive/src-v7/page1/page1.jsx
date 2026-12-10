@@ -291,8 +291,8 @@ function Drawer({ open, tab, setTab, setOpen, children, account }) {
 }
 
 /* ================= Idea line items ================= */
-const COLS_R = "xl:grid-cols-[48px_124px_minmax(0,1fr)_128px_86px_236px_80px_28px]";
-const COLS = "xl:grid-cols-[124px_minmax(0,1fr)_128px_86px_236px_80px_28px]";
+const COLS_R = "xl:grid-cols-[48px_124px_minmax(0,1fr)_128px_86px_236px_80px_132px]";
+const COLS = "xl:grid-cols-[124px_minmax(0,1fr)_128px_86px_236px_80px_132px]";
 function ListHead({ rankOn, allOpen, toggleAll }) {
   return <div className={cx("hidden xl:grid gap-3 px-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[.08em] text-silver items-center", rankOn ? COLS_R : COLS)}>{rankOn && <span>Rank</span>}<span>ID</span><span>Idea</span><span>Topic</span><span>Source</span><span>Status</span><span className="text-right">Score</span><span /></div>;
 }
@@ -302,7 +302,7 @@ function statusPill(c, overlap, held) {
   return <Pill tone={/Quick|Approved/.test(c.status || "") ? "orange" : /Ready/.test(c.status || "") ? "ink" : "line"}>{c.status || "Submitted"}</Pill>;
 }
 function Row({ c, rank, rankOn, open, toggle, x }) {
-  const held = isHeld(c); const scored = !c.noscore && !held; const overlap = c.cluster && !x.isMerged; const f = c.fusion;
+  const held = isHeld(c); const scored = !c.noscore && !held; const overlap = c.cluster && !x.isMerged; const f = c.fusion; const [pf, setPf] = useState(false); const canOpen = ["IDEA-FUSION-01", "IDEA-004", "IDEA-007"].includes(c.id) && !held;
   return (
     <div className={cx("rounded-xl bg-white border transition-shadow", held ? "border-[#F26522]/55" : f ? "border-tangerine bg-[#FFF8F5]" : rank ? "border-tangerine/50" : "border-line", open && "shadow-[0_8px_26px_rgba(17,24,39,.08)]", x.cls, x.fresh && "fresh-ring", x.flash && "attn-flash")} data-rowid={c.id} data-member={overlap ? "1" : undefined} style={f ? { borderWidth: "1.5px", ...x.style } : x.style}>
       <div role="row" onClick={toggle} aria-expanded={open} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }} className={cx("flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 sm:px-6 py-4 cursor-pointer xl:grid xl:gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tangerine/50", rankOn ? COLS_R : COLS)}>
@@ -314,8 +314,9 @@ function Row({ c, rank, rankOn, open, toggle, x }) {
         <div className="order-5 xl:order-none">{f ? <span className="text-[11.5px] text-slate2">{[...new Set(c.members.map((m) => m.src))].length} sources</span> : <span className="inline-flex items-center gap-1 h-[22px] rounded-full border border-line bg-white px-2 text-[11px] font-medium text-slate2"><Icon n={SRC_ICON[c.src]} s={11} />{c.src}</span>}</div>
         <div className="order-5 xl:order-none">{statusPill(c, overlap, held)}</div>
         <div className="order-2 ml-auto xl:ml-0 xl:order-none xl:text-right">{scored ? <span className={cx("dot-font text-[26px] leading-none", f && "text-tangerine")}>{c.score}</span> : <span className="text-[10.5px] font-semibold text-[#C2410C] leading-tight inline-block whitespace-nowrap">Not scored</span>}</div>
-        <div className="order-3 xl:order-none text-slate2 grid place-items-center"><span className={cx("transition-transform", open && "rotate-180")}><Icon n="down" s={16} /></span></div>
+        <div className="order-3 xl:order-none text-slate2 flex items-center justify-end gap-2">{canOpen ? <button onClick={(e) => { e.stopPropagation(); setPf(true); }} className="h-8 px-3.5 rounded-full bg-ink text-white text-[12px] font-semibold hover:bg-tangerine whitespace-nowrap transition-colors">Open Idea →</button> : <span className="text-[11px] text-silver whitespace-nowrap">Review pending</span>}<span className={cx("transition-transform", open && "rotate-180")}><Icon n="down" s={16} /></span></div>
       </div>
+      {pf && <div className="fixed inset-0 z-[70] grid place-items-center bg-ink/35 px-4" onClick={(e) => { e.stopPropagation(); setPf(false); }} role="dialog" aria-modal="true" aria-label="Ready to evaluate"><div onClick={(e) => e.stopPropagation()} className="w-full max-w-[520px] rounded-2xl bg-white border border-line shadow-[0_24px_60px_-20px_rgba(17,17,17,.45)] p-6 pop"><div className="text-[10.5px] font-semibold uppercase tracking-[.1em] text-silver">Pre-flight</div><h3 className="text-[18px] font-semibold leading-snug mt-1">Ready to Evaluate <span className="font-mono text-[15px] bg-ink text-white rounded-full px-2.5 py-0.5 align-middle">{c.id}</span></h3><div className="mt-1 dot-font text-[22px] text-tangerine">~3 Minutes</div><p className="text-[12.5px] text-slate2 mt-1">4 quick steps, with a person confirming each decision:</p><ol className="mt-3 space-y-2">{[["Overview and live media", "30s"], ["Scoring, improvisations and sample prototype", "1m"], ["Database loop and delivery pipeline", "45s"], ["Pod, approval and Teams kickoff", "45s"]].map(([l, tm], i) => <li key={l} className="flex items-center gap-3 text-[13px]"><span className="h-6 w-6 rounded-full bg-stone border border-line grid place-items-center text-[11.5px] font-bold">{i + 1}</span><span className="flex-1">{l}</span><span className="font-mono text-[11.5px] text-silver">{tm}</span></li>)}</ol><div className="mt-5 flex gap-2"><a href={"executive-dashboard.html#" + c.id} className="h-11 px-5 rounded-full bg-tangerine text-white text-[13.5px] font-semibold hover:bg-tangerine-hover inline-flex items-center">Start Evaluation →</a><button onClick={() => setPf(false)} className="h-11 px-5 rounded-full border border-ink/15 bg-white text-[13.5px] font-semibold">Not now</button></div></div></div>}
       {open && <div className="px-4 sm:px-6 pb-6 pt-2 border-t border-line rise xl:pl-[160px]" onClick={(e) => e.stopPropagation()}>
         {f ? <FusionBody f={c} x={x} /> : <IdeaBody c={c} x={x} held={held} overlap={overlap} />}
       </div>}

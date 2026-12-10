@@ -82,3 +82,7 @@ Alabaster canvas `#F7F6F2` with a dot grid, white cards with `1px #E4E2DD` borde
 - Push Idea now goes to a project manager chosen by the Admin (project + PM list), with Sent → Seen → Accepted status; never a vendor thread.
 - AI improvisations are human-editable: reword, switch on/off, add your own; scores, policy gaps and risks recalculate; edit log kept.
 - New visuals: score gauges, KPI sparklines, risk heat grid, pod match rings, approval ladder, merge-flow graphic on Page 1; HITL badges added to merge, pod, Teams send.
+
+## v8.1 — Pre-flight and prototype step
+- Page 1: **Open Idea →** on each scored row opens a pre-flight prompt ("Ready to Evaluate … ~3 Minutes", four steps with times) and **Start Evaluation →** opens Page 2.
+- Page 2: **Routing Mode** toggle (Public Council vs AdTech Copilot Suite only) and a **Step 3B: Test the refined concept live** card with **Launch Sample Prototype**, placed right after the improvisations.
