@@ -58,3 +58,6 @@ Saving and scale: everything is saved in the browser (**Reset demo data** clears
 
 ## Teams tab (Page 1 sidebar)
 The top card lists what RABA 7 can do in a Microsoft Teams call, each with an on/off switch: **Join a call from a link**, **Start a call with the pod**, **Spot ideas as people speak** and **Write a meeting summary**. A master switch, **RABA 7 in Teams calls**, turns all of it off; RABA 7 then leaves any call and shows no join or start buttons. Switches are saved in the browser (`raba7.teams`). RABA 7 only listens while it is in a call, never records audio, and a person adds every idea.
+
+## Competitive analysis (Page 2, step 1)
+A general comparison with tools already on the market (commercial and open source) and what ADTECH already uses, per reviewed idea: tool group, what it does today, where it falls short for us, then what stays ADTECH's and the move (Extend, or Reuse and extend). It is a snapshot (Dec 2026); a person confirms current availability. `knowledge/market-watch.md` holds the Microsoft-specific notes used as one source among others.
