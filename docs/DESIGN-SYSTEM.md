@@ -1,0 +1,25 @@
+# Design system
+
+Warm, calm, precise. Anthropic-style warmth, Nothing-style precision, ADTECH Tangerine as the one accent.
+
+| Token | Value | Use |
+|---|---|---|
+| Canvas | `#F7F6F2` + faint dot grid | Page background |
+| Card | `#FFFFFF`, `1px #E4E2DD`, soft shadow | Sections, tiles |
+| Stone | `#F1EFEA` | Wells, inputs, chips |
+| Ink | `#44403C` | Text, filled buttons, gauges |
+| Slate | `#57534E` | Secondary text |
+| Silver | `#857F78` | Labels, axes |
+| Tangerine | `#F26522` (hover `#D95314`, text on tint `#C2410C`, tint `#FFF3EC`) | Primary action, progress, attention |
+
+## Rules
+- No pure black. No green, red, amber or purple. Status is shown with icons, fills and words.
+- Radii: cards `rounded-2xl`, inner tiles `rounded-xl`, buttons and pills fully round.
+- Numbers use tabular numerals in the page font. No dot-matrix fonts, no sparklines.
+- Motion is short and meaningful: staggered fade-in, animated gauges and bars, dashed flow lines. Respect `prefers-reduced-motion`.
+- Layout: content max width 1360 to 1440 px, side padding 16, 24, 40 px. Check 375, 768, 1280, 1920 and 2560 px; no horizontal scroll.
+- Every control has a visible focus ring and an accessible name.
+- Copy is plain and short. No jargon, no placeholder text.
+
+## Components
+Gauge, Ring, RiskGrid, LoopDiagram, Gantt, MergeFlow (all in `archive/src-v7/exec/viz.jsx`), Hitl badge, Pill, Avatar, Sec (numbered section card).

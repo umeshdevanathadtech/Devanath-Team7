@@ -21,5 +21,7 @@ Each skillset is a `SKILL.md` in `.claude/skills/<name>/`. Together they say how
 | [Microsoft market watch](.claude/skills/raba7-microsoft-market-watch/SKILL.md) | Brownie points · Reuse before build | Compare an idea with what Microsoft already offers and suggest reuse, extend, build or route. |
 | [Topic grouping and filters](.claude/skills/raba7-idea-grouping/SKILL.md) | Extra · Group by concept | Tag ideas by topic, filter the lists and catch copies that use different words. |
 | [RABA agent operating rules](.claude/skills/raba7-agent-operations/SKILL.md) | Agent · How the RABA agent behaves | Define how the ADTECH agentic assistant thinks, acts, asks for approval and stays inside its limits. |
+| [Executive review pages](.claude/skills/raba7-executive-review/SKILL.md) | Review · Funnel to approved plan | Build or change Page 1 and the four-step Page 2 in the current look. |
+| [Human in the loop](.claude/skills/raba7-human-in-the-loop/SKILL.md) | Trust · Person decides | Keep every score, merge, push, approval and send under human control. |
 
-See also: `agent/RABA-AGENT.md` (how the agent behaves), `policies/` (policy template and starter pack), `docs/RABA7-Product-Document.docx` (BRD, PRD, IA, strategy, scoring).
+See also: `CLAUDE.md`, `docs/PAGES-GUIDE.md`, `docs/DESIGN-SYSTEM.md`, `agent/RABA-AGENT.md` (how the agent behaves), `policies/` (policy template and starter pack), `docs/RABA7-Product-Document.docx` (BRD, PRD, IA, strategy, scoring).

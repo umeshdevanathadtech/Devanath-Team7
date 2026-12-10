@@ -47,3 +47,6 @@ src/head.html (Tailwind tokens); src/pages.jsx; src/app.jsx
 - **AI standard:** transparency (say what the AI did and why), human oversight (a person can override and decides anything consequential), accountability (an owner for every output), privacy (sample data only, no personal data to outside services), record-keeping (log inputs, outputs and who changed what). Principles drawn from NIST AI RMF 1.0, ISO/IEC 42001 and Microsoft's Guidelines for Human-AI Interaction.
 - **Professional standard:** requirements traceable to the InnovateX brief (ISO/IEC/IEEE 29148 practice), human-centred design (ISO 9241-210), accessibility target WCAG 2.2 AA, software quality (ISO/IEC 25010).
 - Alignment is by intent. No certification is claimed.
+
+## Current pages (v8.2)
+For Page 1 and Page 2 the palette is warm alabaster, white cards, charcoal grey ink `#44403C` and one Tangerine `#F26522` accent. No pure black, no sparklines, no dot-matrix numerals. Full tokens are in `docs/DESIGN-SYSTEM.md`.
