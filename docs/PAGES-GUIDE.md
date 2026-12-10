@@ -46,6 +46,12 @@ Browser `localStorage`: `raba7.exec` (decisions and edits per idea), `raba7.role
 - Delivery weeks = base weeks, plus 0.75 per missing pod member, minus 0.25 per extra (floor base minus 1). Compared with the from-scratch estimate.
 
 
-## Project chat (Page 1)
+## Projects: Dashboard and Chat (Page 1)
 
-Creating a project opens **Chat** inside it. Every project and its chats are listed in the sidebar (Projects tab): click a project for its ideas, click a chat to open it, use **New chat in this project** for another one, and the search box finds projects and chats. Inside a chat, **Go to ideas** returns to the board. Everything is saved in the browser; **Reset demo data** clears it. Scale notes: the list scrolls, shows 5 chats per project with "Show all", and saves at most 40 chats per project and 120 messages per chat. In the chat you can: start an idea from scratch (two questions, then a draft with a quick score); explore the eight ideas and click **Add to project**; ask about scoring, policies, competitors, merging, risks, the database loop, pods or decisions; attach files (.txt, .md and .csv are read and drafted into an idea; other types are saved by name). The right-hand list shows the information files the answers come from; unticking one stops the chat using it. Answers are rules-based over those files, not a live AI model, and a person decides.
+Each project has two views. **Chat** is where work starts: a new project opens in Chat first. **Dashboard** is built from the chats: every idea added to the project in a chat appears there. A new project's dashboard is empty and says "This dashboard builds itself from your chats", with an **Open chat** button. InnovateX 2026 is the sample project and starts on its filled dashboard.
+
+In the sidebar (Projects tab) each project lists **Dashboard** and **Chat**, with its chats under Chat. Click Dashboard for the ideas, click Chat (or a chat) to open it, **New chat** starts another, and the search box finds projects and chats. Inside a chat, **Open dashboard** goes to the dashboard, and after you add an idea the chat confirms it and offers the same link.
+
+In the chat you can: start an idea from scratch (two questions, then a draft with a quick score); explore the eight ideas and click **Add to project**; ask about scoring, policies, competitors, merging, risks, the database loop, pods, decisions or "quick win"; attach files (.txt, .md and .csv are read and drafted into an idea; other types are saved by name). The right-hand list shows the information files the answers come from; unticking one stops the chat using it. Answers are rules-based over those files, not a live AI model, and a person decides.
+
+Saving and scale: everything is saved in the browser (**Reset demo data** clears it). The sidebar list scrolls and shows 5 chats per project with "Show all". The idea list shows 100 rows at a time. At most 40 chats per project and 120 messages per chat are saved.
