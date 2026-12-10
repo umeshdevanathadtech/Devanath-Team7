@@ -16,7 +16,14 @@ from urllib.parse import unquote
 from xml.etree import ElementTree
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-import anthropic
+try:
+    import anthropic
+except ImportError:  # the Claude CLI fallback needs no Python packages
+    import types
+    class _NoSDK(Exception):
+        pass
+    anthropic = None
+    _stub = types.SimpleNamespace(AuthenticationError=_NoSDK, RateLimitError=_NoSDK, APIStatusError=_NoSDK, APIConnectionError=_NoSDK)
 
 PORT = int(os.environ.get("PORT", "8000"))
 MODEL = "claude-opus-5-5"
@@ -167,13 +174,18 @@ def redact_sensitive(text):
 CLI_SANDBOX = os.path.join(tempfile.gettempdir(), "raba7-cli")
 os.makedirs(CLI_SANDBOX, exist_ok=True)
 
-client = anthropic.Anthropic()
+client = anthropic.Anthropic() if anthropic else None
+if anthropic is None:
+    anthropic = _stub
 
 # No API key? Fall back to the Claude Code CLI, which uses the signed-in Claude account.
 def find_claude_cli():
     found = os.environ.get("CLAUDE_CLI") or shutil.which("claude")
     if found:
         return found
+    local = os.path.expanduser("~/.local/bin/claude")  # where the official installer puts it
+    if os.path.exists(local):
+        return local
     # The Claude desktop app bundles its own CLI under Claude-Data\...\claude-code\<ver>\<hash>\claude.exe
     base = os.environ.get("LOCALAPPDATA")
     if base:
@@ -301,9 +313,12 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.flush()
 
         try:
-            if not has_api_key() and CLAUDE_CLI:
+            if (not has_api_key() or client is None) and CLAUDE_CLI:
                 stream_cli(system, messages, send)
                 send("done", {"stop_reason": "end_turn"})
+                return
+            if client is None:
+                send("error", {"message": "Install the anthropic package or sign in with the Claude CLI (run `claude` once)."})
                 return
             with client.beta.messages.stream(
                 model=MODEL,
