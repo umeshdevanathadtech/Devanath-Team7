@@ -44,3 +44,8 @@ Browser `localStorage`: `raba7.exec` (decisions and edits per idea), `raba7.role
 - Idea score = weighted sum of four criteria (30, 30, 25, 15 %). Improvisations raise each criterion in proportion to the share switched on; human-added ones add 1 point each.
 - Future-proof = weighted sum of four ratings (35, 25, 25, 15 %); each human-added improvisation adds 0.1.
 - Delivery weeks = base weeks, plus 0.75 per missing pod member, minus 0.25 per extra (floor base minus 1). Compared with the from-scratch estimate.
+
+
+## Project chat (Page 1)
+
+Creating a project opens **Chat** inside it. The **Ideas / Chat** switch at the top moves between the board and the chat for any project. In the chat you can: start an idea from scratch (two questions, then a draft with a quick score); explore the eight ideas and click **Add to project**; ask about scoring, policies, competitors, merging, risks, the database loop, pods or decisions; attach files (.txt, .md and .csv are read and drafted into an idea; other types are saved by name). The right-hand list shows the information files the answers come from; unticking one stops the chat using it. Answers are rules-based over those files, not a live AI model, and a person decides.

@@ -16,7 +16,6 @@ const Icon = ({ n, s = 18, c = "currentColor", w = 1.8 }) => <svg width={s} heig
 const GROUPS = ["Environments", "Data & Security", "Finance & Ops", "Workplace"];
 const PERSONAS = [
   { id: "admin", name: "Vikramaditya Nair", role: "Admin", title: "VP Engineering", city: "Bengaluru", ini: "VN" },
-  { id: "user", name: "Ananya Sharma", role: "User", title: "QA Lead", city: "Hyderabad", ini: "AS" },
 ];
 const IDEAS0 = [
   { id: "IDEA-001", who: "Rohan Kulkarni", city: "Pune", ini: "RK", title: "Slack bot to book a staging server in 2-hour blocks", topic: "Environments", src: "Link", score: 72, cluster: true, desc: "A Slack bot that books a staging server in 2-hour blocks so QA stops colliding with Dev.", keep: "Slack 2-hr booking", problem: "QA and Dev book staging servers by shouting in chat, so two teams deploy onto the same server.", solution: "A Slack bot that books a staging server in 2-hour blocks and shows who holds it." },
@@ -98,17 +97,18 @@ function Tip({ label, children }) { return <span className="relative group inlin
 function Toast({ t }) { return t ? <div className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[80] pop" role="status"><div className="rounded-full bg-ink text-white text-[13px] font-medium px-5 py-3 shadow-2xl flex items-center gap-2.5"><Icon n="check" s={16} c="#F26522" />{t}</div></div> : null; }
 
 IC.plus = IC.plus || "M12 5v14M5 12h14"; IC.clip = IC.clip || "M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7";
+const LAB = "block text-[11px] font-semibold uppercase tracking-[.08em] text-silver mb-1.5";
 const getSession = () => { try { return JSON.parse(localStorage.getItem("raba7.session")); } catch (e) { return null; } };
 const signOut = () => { try { localStorage.removeItem("raba7.session"); } catch (e) {} location.reload(); };
 function Login({ onPick }) {
   const first = useRef(null); useEffect(() => { first.current && first.current.focus(); }, []);
-  const can = { admin: "Approve ideas, push to a project manager, decide and send the kickoff.", user: "Submit ideas, edit improvisations and confirm pod members." };
+  const can = { admin: "Add ideas, run the executive review, approve, push to a project manager and send the kickoff." };
   return (<div className="min-h-screen grid place-items-center px-4 py-10" style={{ background: "#F7F6F2", backgroundImage: "radial-gradient(rgba(68,64,60,.10) 1px,transparent 1px)", backgroundSize: "22px 22px" }}>
     <main className="w-full max-w-[460px] rise">
       <div className="flex items-center justify-center gap-3 mb-6"><img src="assets/adtech-logo.svg" alt="ADTECH" style={{ height: 26 }} /><span className="h-8 px-3.5 rounded-full bg-white border border-line grid place-items-center text-[14px] font-semibold">RABA 7</span></div>
       <div className="rounded-2xl bg-white border border-line shadow-card p-6 sm:p-7">
         <h1 className="text-[22px] font-semibold leading-tight">Sign in</h1>
-        <p className="text-[13px] text-slate2 mt-1">Choose your account to open the idea workspace.</p>
+        <p className="text-[13px] text-slate2 mt-1">Continue to open the idea workspace.</p>
         <div className="mt-5 space-y-2.5">{PERSONAS.map((p, i) => <button key={p.id} ref={i === 0 ? first : null} onClick={() => onPick(p)} className="w-full flex items-center gap-3.5 rounded-xl border border-line bg-white p-4 text-left hov focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tangerine/50"><Avatar ini={p.ini} size={44} dark /><span className="flex-1 min-w-0"><span className="block text-[14px] font-semibold leading-tight">{p.name}</span><span className="block text-[12px] text-slate2">{p.role} · {p.title}, {p.city}</span><span className="block text-[11.5px] text-silver mt-1 leading-snug">{can[p.id]}</span></span><span className="text-slate2"><Icon n="arrow" s={16} /></span></button>)}</div>
         <p className="mt-4 text-[11.5px] text-silver leading-snug">Demo sign-in: no password is needed. In production, company single sign-on replaces this screen.</p>
       </div>
@@ -417,7 +417,7 @@ function ExecApp() {
   const [step, setStep] = useState(1); const [confirmPush, setConfirmPush] = useState(false); const [sheet, setSheet] = useState(null); const [proto, setProto] = useState(false); const [toast, setToast] = useState(null);
   const [route, setRoute] = useState("public"); const [pmSel, setPmSel] = useState(0); const [editK, setEditK] = useState(null); const [draft, setDraft] = useState({ t: "", d: "" }); const [addImp, setAddImp] = useState(false); const [newImp, setNewImp] = useState({ t: "", d: "" }); const [hist, setHist] = useState({});
   const [ref, setRef] = useState(null); const [addOpen, setAddOpen] = useState(false); const [editP, setEditP] = useState(false); const [sentCard, setSentCard] = useState(false);
-  const e = EX[id]; const me = PERSONAS.find((p) => p.id === role); const isAdmin = role === "admin";
+  const e = EX[id]; const me = PERSONAS[0]; const isAdmin = true;
   const st = { applied: false, pod: e.pod, status: "Under Review", comment: "", wk: 0, prompt: null, sent: false, pushed: false, ...(per[id] || {}) };
   const upd = (o) => setPer((p) => ({ ...p, [id]: { ...st, ...o } }));
   useEffect(() => { try { localStorage.setItem(SKEY, JSON.stringify({ id, per })); } catch (x) {} }, [id, per]);

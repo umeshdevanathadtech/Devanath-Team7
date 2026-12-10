@@ -130,7 +130,7 @@ function ExecApp() {
   const [step, setStep] = useState(1); const [confirmPush, setConfirmPush] = useState(false); const [sheet, setSheet] = useState(null); const [proto, setProto] = useState(false); const [toast, setToast] = useState(null);
   const [route, setRoute] = useState("public"); const [pmSel, setPmSel] = useState(0); const [editK, setEditK] = useState(null); const [draft, setDraft] = useState({ t: "", d: "" }); const [addImp, setAddImp] = useState(false); const [newImp, setNewImp] = useState({ t: "", d: "" }); const [hist, setHist] = useState({});
   const [ref, setRef] = useState(null); const [addOpen, setAddOpen] = useState(false); const [editP, setEditP] = useState(false); const [sentCard, setSentCard] = useState(false);
-  const e = EX[id]; const me = PERSONAS.find((p) => p.id === role); const isAdmin = role === "admin";
+  const e = EX[id]; const me = PERSONAS[0]; const isAdmin = true;
   const st = { applied: false, pod: e.pod, status: "Under Review", comment: "", wk: 0, prompt: null, sent: false, pushed: false, ...(per[id] || {}) };
   const upd = (o) => setPer((p) => ({ ...p, [id]: { ...st, ...o } }));
   useEffect(() => { try { localStorage.setItem(SKEY, JSON.stringify({ id, per })); } catch (x) {} }, [id, per]);
