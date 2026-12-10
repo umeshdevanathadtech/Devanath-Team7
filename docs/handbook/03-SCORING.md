@@ -35,7 +35,7 @@ Idea score: Policy check, Problem overlap and demand, Technical feasibility and 
 Groq checks overlap and speed. Gemini checks market longevity. Claude checks policy and risk. Routing can be switched to "AdTech Copilot Suite only" for sensitive ideas.
 
 ## How improvisations change the numbers
-- Each draft improvisation has a share of the lift (for FUSION-01: 3, 2 and 2 points; future-proof 0.4, 0.3, 0.3).
+- Each draft improvisation has a share of the lift (for FUSION-01: 3, 2, 2 and 1 points; future-proof 0.4, 0.3, 0.3 and 0.1). The fourth one comes from the competitive analysis (for example, reuse Microsoft templates) and closes no gap or risk.
 - Switching some off lifts each criterion in proportion to the share still on.
 - A human-added improvisation adds **+1** to the score and **+0.1** to future-proof, tagged Human-added, and closes no policy gap or risk.
 - Policy gaps and risks close according to which improvisations are on (for example, the break-glass override closes POL-ACC-04).

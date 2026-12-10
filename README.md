@@ -23,7 +23,7 @@ Switch in the account menu (Page 1 sidebar, Page 2 header). The choice is shared
 Only the eight InnovateX ideas (IDEA-001 to IDEA-008) are used. 001, 002 and 003 merge into **IDEA-FUSION-01**. Full review data exists for FUSION-01, IDEA-007 and IDEA-004. IDEA-006 and IDEA-008 need a human. All sources, people, tickets and projects are sample data for the demo.
 
 ## How the review works (Page 2)
-1. **Overview**: problem, solution, locked company policies (read-only), live market pulse (2 articles, 1 video).
+1. **Overview**: problem, solution, locked company policies (read-only), competitive analysis, live market pulse (2 articles, 1 video).
 2. **Scoring and future-proof**: two gauges, five-step score derivation, AI improvisations a human can reword, switch on or off, or add to, **Step 3B** sample prototype, live risk grid.
 3. **Database loop**: what AdTech already has flows in; **Push Idea** goes to a project manager the Admin picks (never a vendor thread); delivery pipeline (Gantt) compares with building from scratch.
 4. **Pod, approval and kickoff**: editable pod with confirmations, governance decision, planned vs realised impact, Microsoft Teams kickoff the human sends.
@@ -50,6 +50,7 @@ Sources are in `archive/src-v7/` (`page1/`, `exec/`). See `docs/BUILD.md`.
 - `policies/`, `knowledge/`, `docs/`: policy templates, reference notes, product documents.
 
 ## Change log
+- **v8.6** Step 1 now has a **Competitive analysis** (what Microsoft already offers, where it falls short, what stays ADTECH's). Each idea has a fourth improvisation and every improvisation shows its competitive edge.
 - **v8.5** Screen sizes: checked 375 to 3840 px (phone, tablet, laptop, monitor, projector, 4K). On screens 1900 px and wider the whole interface scales up (1.15x, 1.5x at 2400 px, 2.1x at 3200 px) so it stays readable when projected.
 - **v8.4** Callout boxes (AI note, notices, confirmations) are now plain warm grey with a thin border instead of orange tint.
 - **v8.3** Full audit: no console errors, no overflow at 375, 768, 1280 and 1920 px; fixed small text, phone controls row, missing button names; clearer merged-idea panel (fused score explained, unsourced savings pill removed).

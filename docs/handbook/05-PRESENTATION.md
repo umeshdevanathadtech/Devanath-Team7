@@ -12,8 +12,8 @@ Raw ideas arrive, RABA 7 tidies, merges and scores them, a person reviews, impro
 | 0:20 | Page 1 | "Three duplicates became one." | Expand IDEA-FUSION-01: merge flow, the three authors, Undo merge. |
 | 0:40 | Page 1 | "Two ideas need a person." | Click Needs Attention (IDEA-006, 008). Toggle Rank Top 3 on, then off. |
 | 1:00 | Pre-flight | "A full review takes about three minutes." | Click Open Idea → on IDEA-FUSION-01, then Start Evaluation →. |
-| 1:10 | Step 1 | "Problem, solution, locked company policies, live market pulse." | Show the two gaps (POL-ACC-04, POL-FIN-01). |
-| 1:40 | Step 2 | "Score 86, future-proof 8.4. Click to see the maths." | Open the derivation. Then reword one improvisation, switch one off, add your own. Click Apply Improvisations; score goes to 93 and risks to zero. |
+| 1:10 | Step 1 | "Problem, solution, locked policies, then what Microsoft already offers and what stays ours." | Show the two gaps (POL-ACC-04, POL-FIN-01), then the competitive analysis and its coverage scale. |
+| 1:40 | Step 2 | "Score 86, future-proof 8.4. Click to see the maths." | Open the derivation. Then reword one improvisation, switch one off, add your own. Point at the Competitive edge line on each improvisation. Click Apply Improvisations; score goes to 93 and risks to zero. |
 | 2:20 | Step 3B | "Try the refined idea." | Launch Sample Prototype; book a server, try a deploy, run teardown. |
 | 2:40 | Step 3 | "What AdTech already has flows in. Impact flows out." | Show the loop, reuse list and the Gantt: 4.5 weeks against 10. Click a phase. |
 | 3:20 | Step 3 | "The Admin picks the project manager." | Choose Anjali Rao, confirm, watch Sent, Seen, then Simulate PM reply. |

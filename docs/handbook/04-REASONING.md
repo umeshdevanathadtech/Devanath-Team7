@@ -17,6 +17,7 @@ Employees submit many ideas. Many overlap, few are scored on the same terms, and
 ## Decisions and why
 | Decision | Reason |
 |---|---|
+| Competitive analysis in the overview; improvisations tuned to it | Reviewers see what Microsoft already offers before they judge the idea, so effort goes into what stays ADTECH's, and reuse is chosen where it exists. |
 | Merge duplicates into one fused idea, with Undo | Reviewers judge one idea, authors still get credit, and nothing is lost. |
 | Rank Top 3 is off by default | Ranking is a choice for the reviewer, not a default. |
 | Page 1 is a scan, Page 2 is a review | Different jobs: decide what to look at, then decide on it. |

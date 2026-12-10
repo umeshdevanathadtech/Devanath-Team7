@@ -14,11 +14,13 @@
 - **KPI ribbon (sticky):** Idea Confidence, Future-Proof, Open Risks, Delivery Timeline, Pod Readiness. All recalculate live.
 
 ### Step 1 · Overview
-Problem, solution, three rings (policy fit, weeks reused, demand), locked policy list (aligned or gap), live market pulse.
+Problem, solution, three rings (policy fit, weeks reused, demand), locked policy list (aligned or gap), **competitive analysis**, live market pulse.
+
+**Competitive analysis:** a three-step coverage scale (Not, Partly, Mostly covered by Microsoft), a card per Microsoft product (what it does today, where it falls short for us), a strip for what stays ADTECH's, and the recommended move (Reuse, Extend, Build). Source: `knowledge/market-watch.md`, snapshot Dec 2026. A person checks current availability.
 
 ### Step 2 · Scoring and future-proofing
 - Gauges open the five-step derivation drawer (weights, criterion values, formula, disclaimer).
-- **AI improvisations:** tick to switch on or off, pencil to reword, **Add your own** (counts as +1 score, +0.1 future-proof, tagged Human-added). **Apply Improvisations** applies the ones that are on. Score, policy gaps and risks follow. An edit log records who changed what. Reset returns to the AI draft.
+- **AI improvisations:** four per idea, each tuned to a gap in the competitive analysis and showing its **Competitive edge**. Tick to switch on or off, pencil to reword, **Add your own** (counts as +1 score, +0.1 future-proof, tagged Human-added). **Apply Improvisations** applies the ones that are on. Score, policy gaps and risks follow. An edit log records who changed what. Reset returns to the AI draft.
 - **Step 3B:** Launch Sample Prototype (staging lock, deploy guard, break-glass override simulator).
 - **Live risk reduction:** likelihood by impact grid; risks move to the safe corner when mitigated.
 
