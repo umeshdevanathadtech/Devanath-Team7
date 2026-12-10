@@ -66,7 +66,7 @@ function Gantt({ rows, total, scratch, wk = 0, owners = [], saved, reuse = [] })
       <div className="relative">
         <div className="absolute inset-y-0 left-[206px] right-0 pointer-events-none">{ticks.map((t) => <span key={t} className="absolute inset-y-0 border-l border-line/80" style={{ left: pct(t) + "%" }} />)}
           <span className="absolute inset-y-0 border-l-2 border-dashed border-tangerine/60 z-10" style={{ left: pct(total) + "%" }}><span className="absolute bottom-1 left-1.5 text-[10.5px] font-semibold text-[#C2410C] whitespace-nowrap">Go-live · Wk {fmtW(total)}</span></span>
-          {wk > 0 && <span className="absolute inset-y-0 border-l-2 border-tangerine z-20 transition-all duration-700" style={{ left: pct(done) + "%" }}><span className="absolute top-1 left-1/2 -translate-x-1/2 bg-tangerine text-white text-[11px] font-semibold rounded-full px-2 py-0.5 whitespace-nowrap">Today · Wk {fmtW(done)}</span></span>}</div>
+          {wk > 0 && <span className="absolute inset-y-0 border-l-2 border-tangerine/45 z-20 transition-all duration-700" style={{ left: pct(done) + "%" }}><span className="absolute top-1 left-1/2 -translate-x-1/2 bg-tangerine text-white text-[11px] font-semibold rounded-full px-2 py-0.5 whitespace-nowrap">Today · Wk {fmtW(done)}</span></span>}</div>
         <div className="relative divide-y divide-line/70">
           {rows.map((r, i) => { const f = clamp((done - r.s) / (r.end - r.s), 0, 1); const on = sel === i; const c = PHC[i % 4]; return (
             <button key={i} onClick={() => setSel(i)} aria-pressed={on} className={cx("w-full grid grid-cols-[190px_1fr] gap-x-4 items-center py-3 text-left transition-colors focus-visible:outline-none focus-visible:bg-stone", on ? "bg-stone/70" : "hover:bg-stone/40")}>
