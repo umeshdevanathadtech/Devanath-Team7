@@ -17,7 +17,7 @@ Warm, calm, precise. Anthropic-style warmth, Nothing-style precision, ADTECH Tan
 - Radii: cards `rounded-2xl`, inner tiles `rounded-xl`, buttons and pills fully round.
 - Numbers use tabular numerals in the page font. No dot-matrix fonts, no sparklines.
 - Motion is short and meaningful: staggered fade-in, animated gauges and bars, dashed flow lines. Respect `prefers-reduced-motion`.
-- Layout: content max width 1360 to 1440 px, side padding 16, 24, 40 px. Check 375, 768, 1280, 1920 and 2560 px; no horizontal scroll.
+- Layout: content max width 1360 to 1440 px, side padding 16, 24, 40 px. Check 375, 768, 1024, 1280, 1366, 1920, 2560 and 3840 px; no horizontal scroll. From 1900 px up the page scales with CSS `zoom` (1.15, 1.5 at 2400 px, 2.1 at 3200 px) for projectors and 4K.
 - Every control has a visible focus ring and an accessible name.
 - Copy is plain and short. No jargon, no placeholder text.
 

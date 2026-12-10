@@ -50,6 +50,7 @@ Sources are in `archive/src-v7/` (`page1/`, `exec/`). See `docs/BUILD.md`.
 - `policies/`, `knowledge/`, `docs/`: policy templates, reference notes, product documents.
 
 ## Change log
+- **v8.5** Screen sizes: checked 375 to 3840 px (phone, tablet, laptop, monitor, projector, 4K). On screens 1900 px and wider the whole interface scales up (1.15x, 1.5x at 2400 px, 2.1x at 3200 px) so it stays readable when projected.
 - **v8.4** Callout boxes (AI note, notices, confirmations) are now plain warm grey with a thin border instead of orange tint.
 - **v8.3** Full audit: no console errors, no overflow at 375, 768, 1280 and 1920 px; fixed small text, phone controls row, missing button names; clearer merged-idea panel (fused score explained, unsourced savings pill removed).
 - **v8.2** Warm grey ink, no sparklines or dot numerals, simpler improvisation cards, redesigned delivery pipeline.

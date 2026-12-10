@@ -7,8 +7,6 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 .tile{background:#F1EFEA;border:1px solid #E4E2DD;-webkit-backdrop-filter:none;backdrop-filter:none}
 .dot-font{font-weight:800}
 ::selection{background:rgba(242,101,34,.25)}
-@media (min-width:1920px){html{font-size:112.5%}}
-@media (min-width:2400px){html{font-size:125%}}
 @keyframes dashmove{to{stroke-dashoffset:-24}}.flow{stroke-dasharray:6 6;animation:dashmove 1.1s linear infinite}.flow.slow{animation-duration:2.4s}
 @keyframes spinr{to{transform:rotate(360deg)}}.spin{animation:spinr 18s linear infinite}
 .hov{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .2s}.hov:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(17,17,17,.28)}
@@ -17,3 +15,7 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 @media (prefers-reduced-motion:reduce){.flow,.spin,.step-in,.tick{animation:none!important}}
 
 .dot-font{font-family:inherit!important;font-weight:600!important;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* Large screens and projectors: scale the whole interface so text stays readable */
+@media (min-width:1900px){body{zoom:1.15}}
+@media (min-width:2400px){body{zoom:1.5}}
+@media (min-width:3200px){body{zoom:2.1}}
