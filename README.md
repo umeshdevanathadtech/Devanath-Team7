@@ -28,7 +28,7 @@ Only the eight InnovateX ideas (IDEA-001 to IDEA-008) are used. 001, 002 and 003
 3. **Database loop**: what AdTech already has flows in; **Push Idea** goes to a project manager the Admin picks (never a vendor thread); delivery pipeline (Gantt) compares with building from scratch.
 4. **Pod, approval and kickoff**: editable pod with confirmations, governance decision, planned vs realised impact, Microsoft Teams kickoff the human sends.
 
-Details for each page: `docs/PAGES-GUIDE.md`.
+Details for each page: `docs/PAGES-GUIDE.md`. Instructions, skillset, scoring, reasoning and the demo script are in `docs/handbook/`.
 
 ## Rules the product follows
 - A person confirms every decision; badges read "Needs Attention • Human-in-the-Loop".
