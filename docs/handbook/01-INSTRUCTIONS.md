@@ -7,7 +7,7 @@ How to run, use and maintain RABA 7 (Page 1 and Page 2).
 - Or serve the folder: `python3 -m http.server 8140`, then open `http://localhost:8140/raba7-page1.html`.
 
 ## Use it
-1. Choose your account: **Admin: Vikramaditya Nair** or **User: Ananya Sharma**.
+1. Sign in as **Admin: Vikram** (the only profile).
 2. On Page 1, scan the six active ideas. Filter by topic. Switch on **Rank Top 3 Ideas** to see #1 to #3.
 3. Click **Open Idea →** on IDEA-FUSION-01, IDEA-004 or IDEA-007. Read the pre-flight prompt, click **Start Evaluation →**.
 4. On Page 2 work through the four steps with **Next Step**.
