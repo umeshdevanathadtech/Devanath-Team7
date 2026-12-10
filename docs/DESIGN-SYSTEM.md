@@ -29,4 +29,4 @@ Gauge, Ring, RiskGrid, LoopDiagram, Gantt, MergeFlow (all in `archive/src-v7/exe
 Orange glass pill (`.raba-badge` in `theme.css`): gradient `#F26522` to a light tangerine at 70-90% opacity, `backdrop-filter: blur(14px)`, a white top gloss, a 1px translucent white edge and a soft orange shadow. Text is white, "RABA" in 700 weight with wide letter-spacing, the "7" in a small glass circle. It is the one place the accent is used as a large fill.
 
 ## Avatars
-Portraits are SVG illustrations defined in the `FACES` table in `page1.jsx`, keyed by initials (skin, hair, style, extras, clothing, background). Add a person by adding one row. Unknown initials fall back to a letter badge. To use real photos instead, replace the `Avatar` component's SVG with an `<img>` and only use photos you have the right to use.
+Avatars are round letter badges with the person's initials (white with ink text, or ink with white text on the account button). No photos or illustrations.
