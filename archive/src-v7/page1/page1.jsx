@@ -66,8 +66,8 @@ LIB.push(
   { id: "Oct 21 Release Retro", kind: "Meeting note", title: "Oct 21 Release Retro", desc: "Retro blamed an unreviewed schema change for the billing stall (JIRA-DB-412) and asked for earlier database checks.", tags: ["database", "migration", "release", "retro"], rel: ["IDEA-004"] },
   { id: "CloudOps Vendor", kind: "Vendor", title: "CloudOps Vendor", desc: "Approved CloudOps partner (POL-VEN-02). SLA review is pending after two missed targets.", tags: ["vendor", "sla", "cloudops", "partner"], rel: ["IDEA-001", "IDEA-003"] },
 );
-const SRC_ICON = { File: "doc", Email: "mail", Link: "link", Chat: "chat", Meeting: "meet" };
-const srcOf = (via) => (/^Email/.test(via) ? "Email" : /^Link/.test(via) ? "Link" : /^File/.test(via) ? "File" : /^Meeting/.test(via) ? "Meeting" : "Chat");
+const SRC_ICON = { Form: "doc", File: "doc", Email: "mail", Link: "link", Chat: "chat", Meeting: "meet" };
+const srcOf = (via) => (/^Form/.test(via) ? "Form" : /^Email/.test(via) ? "Email" : /^Link/.test(via) ? "Link" : /^File/.test(via) ? "File" : /^Meeting/.test(via) ? "Meeting" : "Chat");
 const isHeld = (c) => !c.fusion && !!c.attention && !c.resolved;
 /* ================= Helpers ================= */
 const STOP = new Set("a an the and or of to in on for with by from at as is are be it its this that we you our can will should would could do not so if then than into per via also have has had was were been being".split(" "));
@@ -97,6 +97,31 @@ const Avatar = ({ ini, size = 30, dark }) => <span className={cx("inline-grid pl
 function Tip({ label, children }) { return <span className="relative group inline-flex">{children}<span role="tooltip" className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-ink text-white text-[12px] font-medium px-2.5 py-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition z-50 shadow-lg">{label}</span></span>; }
 function Toast({ t }) { return t ? <div className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[80] pop" role="status"><div className="rounded-full bg-ink text-white text-[13px] font-medium px-5 py-3 shadow-2xl flex items-center gap-2.5"><Icon n="check" s={16} c="#F26522" />{t}</div></div> : null; }
 
+IC.plus = IC.plus || "M12 5v14M5 12h14"; IC.clip = IC.clip || "M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7";
+const getSession = () => { try { return JSON.parse(localStorage.getItem("raba7.session")); } catch (e) { return null; } };
+const signOut = () => { try { localStorage.removeItem("raba7.session"); } catch (e) {} location.reload(); };
+function Login({ onPick }) {
+  const first = useRef(null); useEffect(() => { first.current && first.current.focus(); }, []);
+  const can = { admin: "Approve ideas, push to a project manager, decide and send the kickoff.", user: "Submit ideas, edit improvisations and confirm pod members." };
+  return (<div className="min-h-screen grid place-items-center px-4 py-10" style={{ background: "#F7F6F2", backgroundImage: "radial-gradient(rgba(68,64,60,.10) 1px,transparent 1px)", backgroundSize: "22px 22px" }}>
+    <main className="w-full max-w-[460px] rise">
+      <div className="flex items-center justify-center gap-3 mb-6"><img src="assets/adtech-logo.svg" alt="ADTECH" style={{ height: 26 }} /><span className="h-8 px-3.5 rounded-full bg-white border border-line grid place-items-center text-[14px] font-semibold">RABA 7</span></div>
+      <div className="rounded-2xl bg-white border border-line shadow-card p-6 sm:p-7">
+        <h1 className="text-[22px] font-semibold leading-tight">Sign in</h1>
+        <p className="text-[13px] text-slate2 mt-1">Choose your account to open the idea workspace.</p>
+        <div className="mt-5 space-y-2.5">{PERSONAS.map((p, i) => <button key={p.id} ref={i === 0 ? first : null} onClick={() => onPick(p)} className="w-full flex items-center gap-3.5 rounded-xl border border-line bg-white p-4 text-left hov focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tangerine/50"><Avatar ini={p.ini} size={44} dark /><span className="flex-1 min-w-0"><span className="block text-[14px] font-semibold leading-tight">{p.name}</span><span className="block text-[12px] text-slate2">{p.role} · {p.title}, {p.city}</span><span className="block text-[11.5px] text-silver mt-1 leading-snug">{can[p.id]}</span></span><span className="text-slate2"><Icon n="arrow" s={16} /></span></button>)}</div>
+        <p className="mt-4 text-[11.5px] text-silver leading-snug">Demo sign-in: no password is needed. In production, company single sign-on replaces this screen.</p>
+      </div>
+      <p className="text-center text-[11.5px] text-silver mt-4">InnovateX 2026 · Team 7</p>
+    </main>
+  </div>);
+}
+function Gate({ children }) {
+  const [s, setS] = useState(getSession);
+  const go = (p) => { const v = { id: p.id, at: Date.now() }; try { localStorage.setItem("raba7.session", JSON.stringify(v)); localStorage.setItem("raba7.role", p.id); } catch (e) {} setS(v); };
+  if (s && PERSONAS.some((q) => q.id === s.id)) return children;
+  return <Login onPick={go} />;
+}
 function CopyRow({ label, value, icon }) {
   const [ok, setOk] = useState(false);
   const copy = async () => { try { await navigator.clipboard.writeText(value); } catch (e) { const a = document.createElement("textarea"); a.value = value; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e2) {} a.remove(); } setOk(true); setTimeout(() => setOk(false), 1600); };
@@ -278,8 +303,8 @@ function ProjectsTab({ projects, pid, bank, onSwitch, onCreate, created, onCopy 
 }
 function Drawer({ open, tab, setTab, setOpen, children, account }) {
   return (<>
-    {open && <div className="fixed inset-0 z-40 bg-ink/25 md:hidden" onClick={() => setOpen(false)} />}
-    <aside aria-label="Sidebar drawer" aria-hidden={!open} className={cx("fixed md:static inset-y-0 left-0 z-50 md:z-20 shrink-0 overflow-hidden bg-[#FBFAF7] border-r border-line transition-[transform,width,visibility] duration-300 ease-out w-[300px]", open ? "translate-x-0 md:w-[300px] visible" : "-translate-x-full md:translate-x-0 md:w-0 invisible border-r-0")}>
+    {open && <div className="fixed inset-0 z-[39] bg-ink/25 md:bg-ink/10" onClick={() => setOpen(false)} />}
+    <aside aria-label="Sidebar drawer" aria-hidden={!open} className={cx("fixed md:absolute inset-y-0 left-0 md:left-[56px] z-50 md:z-[40] shrink-0 overflow-hidden bg-[#FBFAF7] border-r border-line transition-[transform,visibility] duration-300 ease-out w-[300px] md:shadow-[10px_0_32px_-14px_rgba(68,64,60,.3)]", open ? "translate-x-0 visible" : "-translate-x-full invisible border-r-0")}>
       <div className="w-[300px] h-full flex flex-col">
         <div className="md:hidden h-12 shrink-0 px-4 flex items-center justify-between border-b border-line"><span className="text-[13px] font-semibold">RABA 7</span><button onClick={() => setOpen(false)} aria-label="Close sidebar" className="h-8 w-8 rounded-lg hover:bg-ink/[.07] grid place-items-center"><Icon n="x" s={16} /></button></div>
         <div className="p-3 pb-0"><div className="flex rounded-full bg-stone p-1" role="tablist" aria-label="Sidebar tabs">{TABS.map(([k, , l, full]) => <button key={k} role="tab" aria-selected={tab === k} aria-label={full} title={full} onClick={() => setTab(k)} className={cx("flex-1 h-8 rounded-full text-[11.5px] font-semibold transition whitespace-nowrap", tab === k ? "bg-white shadow text-ink" : "text-slate2 hover:text-ink")}>{l}</button>)}</div><div className="text-[13px] font-semibold mt-3 px-0.5">{(TABS.find((t) => t[0] === tab) || [])[3]}</div></div>
@@ -293,6 +318,35 @@ function Drawer({ open, tab, setTab, setOpen, children, account }) {
 /* ================= Idea line items ================= */
 const COLS_R = "xl:grid-cols-[48px_124px_minmax(0,1fr)_128px_86px_236px_80px_132px]";
 const COLS = "xl:grid-cols-[124px_minmax(0,1fr)_128px_86px_236px_80px_132px]";
+const KINDS = ["New tool", "Improvement", "Cost saving", "Process", "Other"];
+const NEW_TOPICS = ["Let RABA choose", "Environments", "Data & Security", "Finance & Ops", "Workplace"];
+const fmtSize = (n) => (n < 1024 ? n + " B" : n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(1) + " MB");
+function NewIdeaModal({ me, onClose, onSubmit }) {
+  const [title, setTitle] = useState(""); const [desc, setDesc] = useState(""); const [kind, setKind] = useState("New tool"); const [topic, setTopic] = useState("Let RABA choose"); const [files, setFiles] = useState([]); const [err, setErr] = useState({}); const [drag, setDrag] = useState(false);
+  const first = useRef(null);
+  useEffect(() => { first.current && first.current.focus(); const k = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  const addFiles = (list) => { const arr = [...list]; const big = arr.find((f) => f.size > 10 * 1048576); let next = [...files]; arr.filter((f) => f.size <= 10 * 1048576).forEach((f) => { if (!next.some((c) => c.name === f.name)) next.push({ name: f.name, size: fmtSize(f.size) }); }); const over = next.length > 5; next = next.slice(0, 5); setFiles(next); setErr((e) => ({ ...e, file: big ? big.name + " is over 10 MB and was skipped." : over ? "Up to 5 files." : null })); };
+  const submit = () => { const e = {}; if (title.trim().length < 5) e.title = "Give the idea a short title (at least 5 characters)."; if (desc.trim().length < 20) e.desc = "Describe the problem and your solution in a sentence or two (at least 20 characters)."; setErr(e); if (Object.keys(e).length) return; onSubmit({ title: title.trim(), desc: desc.trim(), kind, topic: topic === "Let RABA choose" ? null : topic, files }); };
+  const lab = "block text-[12px] font-semibold text-ink mb-1.5";
+  const inp = "w-full rounded-xl border border-ink/20 bg-white px-3.5 text-[13.5px] outline-none focus:border-tangerine";
+  return (<div className="fixed inset-0 z-[80] grid place-items-center bg-ink/35 p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label="New idea">
+    <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[620px] max-h-[92vh] overflow-y-auto rounded-2xl bg-white border border-line shadow-[0_24px_60px_-20px_rgba(68,64,60,.45)] pop">
+      <div className="flex items-start gap-3 p-6 pb-3"><div className="flex-1 min-w-0"><h2 className="text-[19px] font-semibold leading-tight">New idea</h2><p className="text-[12.5px] text-slate2 mt-0.5">Adding to InnovateX 2026 as {me.name}. RABA 7 checks it for copies and gives a quick first score.</p></div><button onClick={onClose} aria-label="Close" className="h-9 w-9 rounded-full hover:bg-stone grid place-items-center text-slate2 shrink-0"><Icon n="x" s={16} /></button></div>
+      <div className="px-6 pb-2 space-y-4">
+        <div><label htmlFor="ni-title" className={lab}>Title</label><input id="ni-title" ref={first} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} placeholder="One line, for example: Auto-release idle test servers" className={cx(inp, "h-11", err.title && "border-tangerine")} />{err.title && <p className="text-[12px] text-[#C2410C] mt-1">{err.title}</p>}</div>
+        <div><label htmlFor="ni-desc" className={lab}>What is the problem and what is your idea?</label><textarea id="ni-desc" value={desc} onChange={(e) => setDesc(e.target.value)} rows={4} maxLength={600} placeholder="Who is affected, what goes wrong today, and how your idea fixes it." className={cx(inp, "py-2.5 leading-snug", err.desc && "border-tangerine")} /><div className="flex justify-between mt-1"><span className="text-[12px] text-[#C2410C]">{err.desc || ""}</span><span className="text-[11px] text-silver">{desc.length} / 600</span></div></div>
+        <div><span className={lab} id="ni-kind">Type of idea</span><div className="flex flex-wrap gap-1.5" role="radiogroup" aria-labelledby="ni-kind">{KINDS.map((k) => <button key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cx("h-9 px-3.5 rounded-full border text-[12.5px] font-semibold transition", kind === k ? "bg-ink text-white border-ink" : "bg-white border-ink/15 hover:border-tangerine")}>{k}</button>)}</div></div>
+        <div><label htmlFor="ni-topic" className={lab}>Topic</label><select id="ni-topic" value={topic} onChange={(e) => setTopic(e.target.value)} className={cx(inp, "h-11")}>{NEW_TOPICS.map((k) => <option key={k}>{k}</option>)}</select></div>
+        <div><span className={lab}>Attach files <span className="font-normal text-silver">(optional, up to 5, 10 MB each)</span></span>
+          <label onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files); }} className={cx("flex items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-5 text-[12.5px] cursor-pointer transition", drag ? "border-tangerine bg-stone" : "border-ink/20 hover:border-tangerine")}><Icon n="clip" s={15} /><span><b className="font-semibold">Choose files</b> or drop them here</span><input type="file" multiple className="sr-only" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.txt,.md,.csv" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} /></label>
+          {err.file && <p className="text-[12px] text-[#C2410C] mt-1">{err.file}</p>}
+          {files.length > 0 && <ul className="mt-2 space-y-1.5">{files.map((f) => <li key={f.name} className="flex items-center gap-2.5 rounded-xl bg-stone px-3 py-2 text-[12.5px]"><Icon n="doc" s={14} /><span className="flex-1 min-w-0 truncate">{f.name}</span><span className="text-silver text-[11.5px]">{f.size}</span><button onClick={() => setFiles(files.filter((q) => q.name !== f.name))} aria-label={"Remove " + f.name} className="h-6 w-6 rounded-full hover:bg-white grid place-items-center text-slate2"><Icon n="x" s={12} /></button></li>)}</ul>}</div>
+        <p className="text-[11.5px] text-silver leading-snug">Private details such as emails and phone numbers are hidden automatically. In this demo, files stay in your browser and only their names are saved.</p>
+      </div>
+      <div className="p-6 pt-3 flex gap-2 sticky bottom-0 bg-white border-t border-line"><button onClick={submit} className="h-11 px-5 rounded-full bg-tangerine text-white text-[13.5px] font-semibold hover:bg-tangerine-hover">Submit idea</button><button onClick={onClose} className="h-11 px-5 rounded-full border border-ink/15 bg-white text-[13.5px] font-semibold hover:border-tangerine">Cancel</button></div>
+    </div>
+  </div>);
+}
 function ListHead({ rankOn, allOpen, toggleAll }) {
   return <div className={cx("hidden xl:grid gap-3 px-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[.08em] text-silver items-center", rankOn ? COLS_R : COLS)}>{rankOn && <span>Rank</span>}<span>ID</span><span>Idea</span><span>Topic</span><span>Source</span><span>Status</span><span className="text-right">Score</span><span /></div>;
 }
@@ -327,6 +381,7 @@ function IdeaBody({ c, x, held, overlap }) {
   const [admin, clar] = [c.attention === "admin", c.attention === "clarify"];
   return (<div className="pt-3">
     <div className="grid md:grid-cols-2 gap-3 max-w-[900px]"><PS k="Problem" v={c.problem || c.desc} />{(c.solution || overlap) && <PS k="Solution" v={c.solution || "Part of the booking cluster; it can be merged with the overlapping ideas."} />}</div>
+    {(c.kind || (c.files && c.files.length > 0)) && <div className="mt-3 flex flex-wrap items-center gap-1.5 max-w-[900px]">{c.kind && <Pill tone="slate">{c.kind}</Pill>}{(c.files || []).map((f) => <span key={f.name} className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-white border border-line text-[11.5px]"><Icon n="clip" s={12} />{f.name}<span className="text-silver">{f.size}</span></span>)}</div>}
     {held && <div className="mt-3 max-w-[900px] rounded-xl bg-stone border border-line px-3.5 py-2.5 text-[12.5px] leading-snug text-slate2"><b className="text-ink">AI note:</b> {c.note}</div>}
     {c.decision && <div className="mt-3 max-w-[900px] rounded-xl bg-[#F1EFEA] border border-[#44403C]/25 px-3.5 py-2.5 text-[12.5px] text-[#44403C]"><b>Decision recorded:</b> {c.decision}, by {c.decidedBy}.</div>}
     <Related c={c} openLib={x.openLib} />
@@ -473,7 +528,7 @@ function Prototype({ ideaId, me, onClose }) {
 const short = (s, n = 70) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "..." : s);
 function App() {
   const [role, setRoleS] = useState(() => localStorage.getItem("raba7.role") || "admin"); const setRole = (r) => { setRoleS(r); try { localStorage.setItem("raba7.role", r); } catch (x) {} }; const [protoId, setProtoId] = useState(null); const [tick, setTick] = useState(0);
-  useEffect(() => { const f = () => setTick((n) => n + 1); window.addEventListener("focus", f); window.addEventListener("storage", f); document.addEventListener("visibilitychange", f); return () => { window.removeEventListener("focus", f); window.removeEventListener("storage", f); document.removeEventListener("visibilitychange", f); }; }, []); const [roleOpen, setRoleOpen] = useState(false);
+  useEffect(() => { const f = () => setTick((n) => n + 1); window.addEventListener("focus", f); window.addEventListener("storage", f); document.addEventListener("visibilitychange", f); return () => { window.removeEventListener("focus", f); window.removeEventListener("storage", f); document.removeEventListener("visibilitychange", f); }; }, []); const [roleOpen, setRoleOpen] = useState(false); const [newOpen, setNewOpen] = useState(false);
   const [open, setOpen] = useState(false); const [tab, setTab] = useState("chat");
   const [projects, setProjects] = useState([DEFAULT_PROJECT]); const [pid, setPid] = useState("p1"); const [created, setCreated] = useState(null);
   const [shareOpen, setShareOpen] = useState(false); const [renamingP, setRenamingP] = useState(false); const [pName, setPName] = useState("");
@@ -539,12 +594,12 @@ function App() {
   const renameMerge = (id, name) => { setP((p) => ({ ...p, mergeName: name })); say("Merge file renamed to “" + name + "”."); };
 
   const analyse = (text) => { const clean = redact(text); const est = quickEstimate(clean); const near = ideas.map((c) => ({ c, j: jac(clean, c.title + " " + (c.desc || "")) })).sort((a, b) => b.j.pct - a.j.pct)[0]; const joins = !!((near && near.j.pct >= 0.25 && near.j.shared.length >= 2 && near.c.cluster) || (/(staging|test (server|environment))/i.test(clean) && /(lock|book|slack|alert|downtime|teardown)/i.test(clean))); return { clean, est, near, joins, hidden: clean !== text }; };
-  const addIdea = (text, via, person) => {
+  const addIdea = (text, via, person, extra) => {
     const who = person || { ini: me.ini, who: me.name, city: me.city }; const a = analyse(text); const { clean, est, near, joins } = a;
     const id = "IDEA-" + String(idc.current++).padStart(3, "0"); const title = clean.replace(/\s+/g, " ").trim().replace(/^./, (m) => m.toUpperCase()); const t = title.length > 78 ? title.slice(0, 76) + "..." : title;
     const vague = !joins && est.vague; const score = person && person.score ? person.score : joins ? Math.min(est.score, 70) : est.score;
     const idea = { id, t: tc.current++, who: who.who, city: who.city, ini: who.ini, title: t, topic: joins ? "Environments" : est.group, src: srcOf(via), score, cluster: !!joins, keep: person && person.keep, desc: person && person.desc ? person.desc : clean, problem: joins ? undefined : clean, solution: joins ? undefined : "Quick keyword estimate only; a fuller AI review is pending.", status: "Submitted", ...(vague ? { attention: "clarify", note: "Input too vague for autonomous scoring. A person needs to clarify the spec." } : {}), badge: !joins && !vague && near && near.j.pct >= 0.3 ? "Possible match " + near.c.id : undefined };
-    setP((p) => ({ ...p, ideas: [...p.ideas, idea] })); if (view) setTopic("All"); setQ("");
+    const idea2 = extra ? { ...idea, title: redact(extra.title).slice(0, 90), desc: redact(extra.desc), problem: joins ? undefined : redact(extra.desc), kind: extra.kind, files: extra.files, topic: joins ? idea.topic : (extra.topic || idea.topic) } : idea; setP((p) => ({ ...p, ideas: [...p.ideas, idea2] })); if (view) setTopic("All"); setQ("");
     if (vague) openRow(id);
     const msg = joins ? (isMerged ? "Duplicate match: joined " + FID + "." : "Duplicate match with the booking cluster: " + (cluster.length + 1) + " overlaps.") : vague ? id + " is too vague to rank. It needs a person." : id + " added (quick estimate " + score + ").";
     say(msg); setFresh(joins && isMerged ? FID : id); if (mobile()) setOpen(false);
@@ -572,7 +627,7 @@ function App() {
   const account = (
     <div className="relative">
       <button onClick={() => setRoleOpen(!roleOpen)} aria-haspopup="listbox" aria-expanded={roleOpen} className="w-full flex items-center gap-2.5 rounded-xl p-2 hover:bg-white transition text-left"><Avatar ini={me.ini} size={34} dark /><span className="flex-1 min-w-0 leading-tight"><span className="block text-[13px] font-semibold truncate">{me.role}: {me.name}</span><span className="block text-[11px] text-slate2 truncate">{me.title}, {me.city}</span></span><Icon n="down" s={14} c="#8E8E8A" /></button>
-      {roleOpen && <><div className="fixed inset-0 z-40" onClick={() => setRoleOpen(false)} /><div className="absolute left-0 right-0 bottom-full mb-2 rounded-2xl glass-strong p-1.5 pop z-50 shadow-2xl" role="listbox">{PERSONAS.map((p) => <button key={p.id} role="option" aria-selected={p.id === role} onClick={() => { setRole(p.id); setRoleOpen(false); say("Switched to " + p.name + " (" + p.role + ")."); }} className={cx("w-full flex items-center gap-3 p-2.5 rounded-2xl text-left hover:bg-stone", p.id === role && "bg-stone")}><Avatar ini={p.ini} size={32} dark /><span className="leading-tight flex-1 min-w-0"><span className="block text-[13px] font-semibold">{p.role}: {p.name}</span><span className="block text-[11px] text-slate2">{p.title}, {p.city}</span></span>{p.id === role && <Icon n="check" s={16} c="#F26522" />}</button>)}</div></>}
+      {roleOpen && <><div className="fixed inset-0 z-40" onClick={() => setRoleOpen(false)} /><div className="absolute left-0 right-0 bottom-full mb-2 rounded-2xl glass-strong p-1.5 pop z-50 shadow-2xl" role="listbox">{PERSONAS.map((p) => <button key={p.id} role="option" aria-selected={p.id === role} onClick={() => { setRole(p.id); setRoleOpen(false); say("Switched to " + p.name + " (" + p.role + ")."); }} className={cx("w-full flex items-center gap-3 p-2.5 rounded-2xl text-left hover:bg-stone", p.id === role && "bg-stone")}><Avatar ini={p.ini} size={32} dark /><span className="leading-tight flex-1 min-w-0"><span className="block text-[13px] font-semibold">{p.role}: {p.name}</span><span className="block text-[11px] text-slate2">{p.title}, {p.city}</span></span>{p.id === role && <Icon n="check" s={16} c="#F26522" />}</button>)}<div className="my-1 h-px bg-line" /><button onClick={signOut} className="w-full flex items-center gap-3 p-2.5 rounded-2xl text-left hover:bg-stone text-[13px] font-semibold text-slate2">Sign out</button></div></>}
     </div>
   );
   const topicBtn = (kk, l, extra) => <button key={kk} onClick={() => setTopic(kk)} aria-pressed={topic === kk} className={cx("shrink-0 h-9 px-3.5 rounded-full text-[12.5px] font-semibold border transition inline-flex items-center gap-1.5", topic === kk ? "bg-ink text-white border-ink" : "bg-white border-white/80 text-slate2 hover:bg-white")}>{l}{extra}</button>;
@@ -602,8 +657,8 @@ function App() {
         </div>
         <div className="md:hidden px-2 pb-2">{searchBox}</div>
       </header>
-      <div className="flex-1 min-h-0 flex">
-        <nav className="hidden md:flex w-[56px] shrink-0 flex-col items-center py-3 gap-1.5 bg-[#F7F6F2]/90 backdrop-blur-md border-r border-line z-30" aria-label="Sidebar rail">
+      <div className="flex-1 min-h-0 flex relative">
+        <nav className="hidden md:flex w-[56px] shrink-0 flex-col items-center py-3 gap-1.5 bg-[#F7F6F2]/90 backdrop-blur-md border-r border-line z-[45]" aria-label="Sidebar rail">
           {toggleBtn()}<span className="w-6 h-px bg-ink/10 my-1" />{TABS.map(([k, ic, , full]) => railBtn(k, ic, full))}<span className="flex-1" />
           <Tip label={me.role + ": " + me.name}><button onClick={() => { setOpen(true); setRoleOpen(true); }} aria-label="Account" className="rounded-full"><Avatar ini={me.ini} size={34} dark /></button></Tip>
         </nav>
@@ -639,7 +694,7 @@ function App() {
             </div>}
             {visible.length === 0 ? <div className="rounded-2xl glass px-6 py-14 text-center"><div className="text-[15px] font-semibold">{ideas.length === 0 ? "No ideas in this project yet" : attn && !q ? "All clear" : "No ideas match"}</div><p className="text-[13px] text-slate2 mt-1">{ideas.length === 0 ? "Use Share to send out the intake link or email, or add one from the sidebar." : attn && !q ? "Every idea has a score or a recorded decision. Nothing waits on a person." : "Try another search or topic."}</p>{(q || topic !== "All") && <button onClick={() => { setQ(""); setTopic("All"); }} className="mt-3 h-10 px-5 rounded-full bg-ink text-white text-[13px] font-semibold">Clear search and filters</button>}</div> :
             <div aria-label="Ideas"><ListHead rankOn={rankLive} allOpen={allOpen} toggleAll={() => setOpenIds(allOpen ? new Set() : new Set(order.map((c) => c.id)))} />
-              <div className="flex justify-end mb-1.5"><button onClick={() => setOpenIds(allOpen ? new Set() : new Set(order.map((c) => c.id)))} className="text-[12px] text-slate2 underline underline-offset-2">{allOpen ? "Collapse all" : "Expand all"}</button></div>
+              <div className="flex items-center justify-between mb-1.5"><button onClick={() => setNewOpen(true)} className="h-9 pl-3 pr-4 rounded-full bg-ink text-white text-[12.5px] font-semibold hover:bg-ink/85 inline-flex items-center gap-1.5"><Icon n="plus" s={14} c="#fff" />New idea</button><button onClick={() => setOpenIds(allOpen ? new Set() : new Set(order.map((c) => c.id)))} className="text-[12px] text-slate2 underline underline-offset-2">{allOpen ? "Collapse all" : "Expand all"}</button></div>
               <div ref={gridRef} className="space-y-3">
                 {rankLive && <div className="flex items-center gap-2 text-[12px] font-semibold text-slate2 uppercase tracking-[.08em] pt-1" data-label="1"><span className="h-px flex-1 bg-ink/10" /><span>Top {topN.length} in {topic === "All" ? "all topics" : topic}</span><span className="h-px flex-1 bg-ink/10" /></div>}
                 {order.map((c, i) => {
@@ -659,8 +714,9 @@ function App() {
         </main>
       </div>
       {protoId && <Prototype ideaId={protoId} me={me.name} onClose={() => setProtoId(null)} />}
+      {newOpen && <NewIdeaModal me={me} onClose={() => setNewOpen(false)} onSubmit={(d) => { addIdea(d.title + ". " + d.desc, "Form", null, d); setNewOpen(false); }} />}
       <Toast t={toast} />
     </div>
   );
 }
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+ReactDOM.createRoot(document.getElementById("root")).render(<Gate><App /></Gate>);
