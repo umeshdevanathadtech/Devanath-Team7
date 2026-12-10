@@ -19,3 +19,6 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 @media (min-width:1900px){body{zoom:1.15}body .h-screen{height:calc(100vh / 1.15) !important}body .min-h-screen{min-height:calc(100vh / 1.15) !important}}
 @media (min-width:2400px){body{zoom:1.5}body .h-screen{height:calc(100vh / 1.5) !important}body .min-h-screen{min-height:calc(100vh / 1.5) !important}}
 @media (min-width:3200px){body{zoom:2.1}body .h-screen{height:calc(100vh / 2.1) !important}body .min-h-screen{min-height:calc(100vh / 2.1) !important}}
+
+/* short screens: let the filter bar and footer scroll with the page so the list keeps room */
+@media (max-height:699px){main .sticky,main > .sticky{position:static !important}}
